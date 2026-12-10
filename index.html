@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #cam{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .22s ease-out}
 #plane{position:absolute;width:var(--P);height:var(--P);left:calc(var(--P)/-2);top:calc(var(--P)/-2);transform-style:preserve-3d;transform:rotateX(var(--tilt)) rotateZ(45deg)}
 #plane>div{position:absolute;transform-style:preserve-3d}
-#cells,#nums{left:0;top:0;width:100%;height:100%}
+#cells{left:0;top:0;width:100%;height:100%}
 .cell{position:absolute;width:var(--T);height:var(--T);transform-style:preserve-3d;transform:translateZ(var(--H));--c1:#6c7478;--c2:#4c5356;--c3:#383e40}
 .cell>i,.cell>.t{position:absolute;display:block}
 .cell .t{inset:1.5px;border-radius:7px;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:inset 0 2px 0 #ffffff66,inset 0 0 0 1.5px #ffffff2e,inset 0 -8px 12px #0005}
@@ -34,22 +34,23 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 @keyframes glow{to{filter:brightness(1.4)}}
 .cell.unlock{animation:unlock .5s backwards}
 @keyframes unlock{from{transform:translateZ(-40px) scale(.3)}}
-.cell.flip .t{animation:flipPop .6s}
-@keyframes flipPop{0%{filter:brightness(3)}100%{filter:brightness(1)}}
-.cell.flip .ic{animation:icPop .6s}
-@keyframes icPop{0%{transform:translateZ(8px) var(--bb) scale(.2)}60%{transform:translateZ(8px) var(--bb) scale(1.35)}100%{transform:translateZ(8px) var(--bb) scale(1)}}
-.ic{position:absolute;left:50%;top:50%;width:0;height:0;transform:translateZ(8px) var(--bb)}
-.ic>span{position:absolute;left:0;bottom:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:24px;line-height:1;white-space:nowrap;text-shadow:0 3px 3px #000a}
-.ic .lbl{font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000;margin-top:1px}
-.ic>span svg{width:31px;height:31px;display:block;filter:drop-shadow(0 3px 2px #0007)}
-.num{width:var(--T);height:var(--T);transform:translateZ(var(--H))}
-.num .bbx{position:absolute;left:50%;top:50%;width:0;height:0;transform:translateZ(30px) var(--bb)}
-.num .bbx span{position:absolute;left:0;bottom:0;transform:translate(-50%,0);display:flex;align-items:center;justify-content:center;width:23px;height:23px;background:#241f33;color:#fff;border:2px solid #5a5180;border-radius:50%;font-size:12px;font-weight:900;box-shadow:0 3px 0 #0008}
-.num.first .bbx span{background:#c83a2e;border-color:#ff8a6a}
+.tile-art{position:absolute;inset:0;width:24px;height:24px;margin:auto;transform:rotate(-45deg);pointer-events:none}
+.tile-value{position:absolute;left:50%;top:50%;width:0;height:0;transform:translateZ(8px) var(--bb)}
+.tile-value span{position:absolute;left:0;bottom:10px;transform:translateX(-50%);font-size:10px;font-weight:900;line-height:1;white-space:nowrap;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}
+.cell.coin-upgrade .t{animation:coin-upgrade-glow .62s ease-out}
+.cell.coin-upgrade .tile-value span{animation:coin-upgrade-value .62s ease-out}
+@keyframes coin-upgrade-glow{
+  35%{box-shadow:inset 0 0 0 2px #fff0a9,0 0 12px #ffcb4d;filter:brightness(1.35)}
+}
+@keyframes coin-upgrade-value{
+  40%{transform:translateX(-50%) scale(1.35);color:#fff0a9;text-shadow:0 1px 2px #321d00,0 0 7px #ffb52e}
+  78%{color:#fff0a9}
+}
 .shake{animation:shake .35s}
 @keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,2px)}}
 /* boss pit */
 #boss{transition:all .8s cubic-bezier(.5,1.6,.5,1);--wt:14px}
+#boss.bare .box,#boss.bare .chainsSvg{display:none}
 #boss .floor{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#1f1710 0,#0a0604 80%);transform:translateZ(1px)}
 #boss .chainsSvg{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(2px)}
 .chain{transition:opacity .5s}
@@ -71,9 +72,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #boss.free .chainsSvg{opacity:0}
 @keyframes rage{50%{transform:translateZ(2px) var(--bb) scale(1.1)}}
 /* token */
-#token{position:absolute;width:var(--T);height:var(--T);transform-style:preserve-3d;transform:translateZ(var(--H));transition:left .16s linear,top .16s linear}
-#token .shadow{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(#000a,transparent 70%);transform:translateZ(1px)}
-#token .k{position:absolute;left:50%;top:50%;width:46px;height:56px;margin:-54px 0 0 -23px;transform-origin:50% 100%;transform:translateZ(2px) var(--bb)}
+#token,#token2{position:absolute;width:var(--T);height:var(--T);transform-style:preserve-3d;transform:translateZ(var(--H));transition:left .16s linear,top .16s linear}
+#token .shadow,#token2 .shadow{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(#000a,transparent 70%);transform:translateZ(1px)}
+#token .k,#token2 .k{position:absolute;left:50%;top:50%;width:46px;height:56px;margin:-54px 0 0 -23px;transform-origin:50% 100%;transform:translateZ(2px) var(--bb)}
+#token2{display:none}
+#token2.on{display:block}
 #token .k svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #000a)}
 #token .k .sk{font-size:40px;display:block;text-align:center;line-height:56px}
 .k.hop{animation:hop .16s}
@@ -113,7 +116,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 
 /* Fall into the abyss */
 .cell.ty-hole{visibility:hidden}
-#token.fall-hidden{visibility:hidden}
+#token.fall-hidden,#token2.fall-hidden{visibility:hidden}
 .falling-knight{position:absolute;pointer-events:none;object-fit:contain;transform-origin:center;z-index:10;animation:fallIntoAbyss 1.15s cubic-bezier(.45,.08,.8,.7) forwards}
 @keyframes fallIntoAbyss{
   0%{transform:translate(0,0) scale(1) rotate(0);opacity:1;filter:brightness(1)}
@@ -133,6 +136,15 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #resultOv p{margin:4px 0;color:var(--muted);font-size:13px}
 
 #help{position:absolute;top:10px;right:10px}
+#dbgBtn{position:absolute;z-index:3;left:10px;top:max(94px,16%);min-width:36px;height:36px;border:2px solid #130f1c;border-radius:8px;background:linear-gradient(#403650,#21192d);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 3px #130f1c}
+#dbgOv .card{background:#162019;border:2px solid #3a5040;border-radius:16px;padding:14px 16px;width:min(94vw,360px);max-height:88vh;overflow:auto;font-size:13px}
+#dbgOv h3{margin:0 0 8px;color:var(--gold)}
+#dbgOv .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#dbgOv .row>span{min-width:76px;color:var(--muted);font-weight:800}
+#dbgOv button.d{border:1px solid #5a7060;border-radius:7px;background:#24342a;color:#fff;font-weight:800;padding:6px 9px;cursor:pointer}
+#dbgOv button.d.on{background:#e8a51c;color:#2b1a00;border-color:#ffe27a}
+#dbgOv input{width:64px;padding:5px;border-radius:6px;border:1px solid #5a7060;background:#0e1510;color:#fff}
+#dbgInfo{margin-top:8px;color:#9fb3a0;font-size:12px;white-space:pre-line}
 .mini{background:#2b3a3c;border:none;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;font-weight:800}
 #helpOv .card{background:#162019;border:2px solid #3a5040;border-radius:16px;padding:16px 18px;max-width:400px;font-size:13px;line-height:1.5;max-height:85vh;overflow:auto}
 #helpOv .card h3{margin:0 0 6px;color:var(--gold)}
@@ -153,6 +165,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .pulse{animation:pulse .4s}
 @keyframes pulse{50%{transform:scale(1.08)}}
 #xpHud{display:grid;justify-items:center;margin:8px auto 0;width:74%}
+/* Header: chỉ còn Multiplier + thanh Level, căn giữa */
+#topHud .statsRow{display:flex;justify-content:center;align-items:center;gap:10px}
+#topHud #mult{flex:0 0 auto;min-width:110px}
+#topHud #xpHud{margin:0;width:min(45%,200px)}
+#topHud #coins,#topHud #pot{display:none}
 #levelTag{background:#17141e;padding:1px 12px;font-size:11px;font-weight:900;border-radius:4px 4px 0 0}
 #xpTrack{width:100%;height:7px;border:2px solid #15111c;background:#332940}
 #xpFill{height:100%;width:0;background:#ffd450;transition:width .2s}
@@ -175,6 +192,8 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .die i.on{visibility:visible}
 .die.rolling{animation:tumble .12s infinite}
 @keyframes tumble{25%{transform:rotate(18deg) translateY(-4px)}75%{transform:rotate(-18deg) translateY(2px)}}
+.die.highlight{animation:diceGlow .6s ease-out forwards}
+@keyframes diceGlow{0%{box-shadow:0 0 0 0 #ffcb4d99;transform:scale(1)}50%{box-shadow:0 0 20px 8px #ffcb4d44;transform:scale(1.08)}100%{box-shadow:0 0 0 0 #ffcb4d00;transform:scale(1)}}
 #cashBtn{position:absolute;right:0;bottom:13%;width:min(24%,90px);min-height:44px;padding:4px 1px;border:2px solid #3b260e;border-radius:8px;background:linear-gradient(#ffe588,#dca12e);color:#30200e;font-size:clamp(8px,2.6vw,11px);font-weight:900;cursor:pointer}
 #cashBtn:disabled{opacity:.55;cursor:default}
 #cashBtn b{display:block;font-size:13px}
@@ -183,8 +202,202 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .stepper{display:flex;justify-content:center;align-items:center;gap:7px}
 .stepper button{height:24px;width:28px;border:1px solid #9486ac;border-radius:5px;background:#4e4268;color:#fff;font-weight:900;cursor:pointer}
 .stepper button:disabled{opacity:.4;cursor:default}
-#token .k img,.bossbb img{width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 3px #000a)}
-#token .k{width:65px;height:67px;margin:-66px 0 0 -32px}
+#token .k img,#token2 .k img,.bossbb img{width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 3px #000a)}
+#token .k,#token2 .k{width:65px;height:67px;margin:-66px 0 0 -32px}
+#token2 .k img{filter:hue-rotate(170deg) saturate(1.6) brightness(1.3) drop-shadow(0 0 3px #bff1ff) drop-shadow(0 0 10px #3fd6e8)}
+#token2 .shadow{background:radial-gradient(#3fd6e8cc,transparent 70%)}
+.ty-ice{--c1:#d9f6ff;--c2:#8fd3ee;--c3:#4e9bbd}
+.ty-portal{--c1:#b78cff;--c2:#6d3fc7;--c3:#432483}
+.ty-portal .t{animation:glow 1s infinite alternate}
+.ty-split{--c1:#7fe3ff;--c2:#2f9fd0;--c3:#1d6a8f}
+.ty-split .t{animation:glow .8s infinite alternate}
+.ty-empty{--c1:#8a9296;--c2:#646c70;--c3:#454b4e}
+.ty-jail{--c1:#6f7a92;--c2:#454e63;--c3:#2a3040}
+.ty-eagle{--c1:#f0c27a;--c2:#c27a2e;--c3:#7e4a18}
+.ty-eagle .t{animation:glow 1s infinite alternate}
+.ty-nest{--c1:#b98d5e;--c2:#87603a;--c3:#5a3e22}
+.ty-dungeon{--c1:#9b6bd6;--c2:#5b2f97;--c3:#361a5e}
+.ty-dungeon .t{animation:glow 1s infinite alternate}
+/* Dungeon (free game) */
+#dunOv{padding:10px;background:#080613c9;backdrop-filter:blur(3px)}
+.dun-card{
+  width:min(100%,420px);max-height:100%;overflow:auto;padding:clamp(10px,3vw,18px);text-align:center;
+  border:5px solid;border-color:#ad73df #5c3881 #39204f #7b4aa4;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 53%,#131a32ee 20%,#25113cc2 73%,#42226085),url("assets/sky-rock-face-side.png") center/cover;
+  box-shadow:0 0 0 2px #190e29,inset 0 0 0 2px #9b6bd64d,0 10px 36px #000b,0 0 26px #9b6bd657;
+}
+.dun-card h2{margin:0;color:#ffe094;font:900 clamp(24px,8vw,40px)/1 Georgia,serif;letter-spacing:.09em;text-shadow:0 3px #713a16,0 5px 8px #0009}
+.dun-sub{margin:7px 0 4px;color:#ede1fa;font-size:clamp(11px,3vw,13px)}
+.dun-ring{
+  position:relative;isolation:isolate;container-type:inline-size;
+  width:min(100%,340px,max(160px,calc(100dvh - 166px)));aspect-ratio:1;margin:10px auto 5px;
+}
+.dun-ring::before{
+  content:"";position:absolute;inset:4%;border:clamp(9px,4vw,20px) ridge #664579;border-radius:50%;
+  background:radial-gradient(circle,#291841,#182435 71%);box-shadow:inset 0 0 18px #10051d,0 4px 0 #160e24,0 7px 13px #0008;
+}
+.dun-tile{
+  position:absolute;left:0;top:0;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;
+  border:2px solid #b1752b;border-radius:12%;display:grid;place-content:center;text-align:center;
+  background:linear-gradient(150deg,#fff2a9,#ffd260 54%,#e5a638);color:#4f2b0d;
+  font-size:clamp(9px,4.6cqi,16px);line-height:1;font-weight:900;
+  box-shadow:inset 0 0 0 1px #fff3b7b0,0 4px #885128,0 6px 4px #0a0811c9;
+}
+.dun-tile.exit{
+  color:#f5e9ff;background:linear-gradient(145deg,#604080,#321b50);border-color:#9563bf;
+  box-shadow:inset 0 0 0 1px #d1a6ee42,0 4px #21142e,0 6px 4px #0a0811c9;
+  font-size:clamp(8px,3.4cqi,12px);gap:2px;
+}
+.dun-tile.exit::before{
+  content:"";display:block;margin:auto;width:clamp(9px,4.5cqi,16px);height:clamp(6px,3cqi,11px);
+  border:2px solid #ddbbff;border-bottom:0;border-radius:9px 9px 0 0;background:#271236;
+}
+.dun-tile.hit{z-index:1;animation:dun-hit .5s}
+.dun-tile.hit:not(.exit){border-color:#fff1ad;box-shadow:inset 0 0 0 1px #fff8c6,0 4px #9c5e24,0 0 14px #ffd258b0}
+.dun-tile.exit.hit{border-color:#7ef5ff;box-shadow:0 0 14px #25d6ee}
+@keyframes dun-hit{40%{transform:scale(1.12);filter:brightness(1.4)}}
+.dun-knight{position:absolute;width:21%;margin:-22% 0 0 -10.5%;pointer-events:none;transition:left .15s linear,top .15s linear;filter:drop-shadow(0 3px 3px #000a);z-index:2}
+.dun-center{position:absolute;inset:25% 23%;display:grid;justify-items:center;align-content:center;gap:5%;pointer-events:none}
+.dun-dice-lift{position:relative;display:grid;justify-items:center;padding-bottom:4px;perspective:230px}
+.dun-dice-lift::after{content:"";position:absolute;z-index:-1;bottom:0;width:147%;height:39%;border-radius:45%;border:2px solid #8053a6;background:radial-gradient(ellipse,#ae72df,#49266d 70%);box-shadow:0 4px #3b2253,0 6px 8px #0008}
+.dun-dice-lift:has(.is-rolling) .popup-die-angle{animation:dun-dice-hop .85s ease-out}
+@keyframes dun-dice-hop{35%{transform:translateY(-18px) rotateX(-12deg) rotateY(18deg)}}
+#dunDie{--die-size:clamp(23px,13cqi,46px)}
+.dun-win{
+  min-width:61%;padding:5px 7px;border:1px solid #d6a455;border-radius:7px;background:linear-gradient(#432455,#20132e);
+  color:#ffe19a;box-shadow:inset 0 0 0 1px #f7c66548,0 3px 6px #0a0611;
+}
+.dun-win small{display:block;font-size:clamp(8px,3.2cqi,11px);line-height:1.1;font-weight:900;white-space:nowrap}
+.dun-win b{display:block;font:900 clamp(14px,7.4cqi,26px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.dun-win.gain{animation:dun-total-glow .62s ease-out}
+@keyframes dun-total-glow{47%{border-color:#ffe9a9;box-shadow:0 0 15px #f9b94b}}
+.dun-spark{
+  position:absolute;z-index:3;width:6px;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:#fff3ad;box-shadow:0 0 7px 2px #ffc449;animation:dun-spark-flight .46s ease-in both;
+}
+@keyframes dun-spark-flight{
+  0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+  24%{transform:translate(calc(var(--flight-x) * .22),calc(var(--flight-y) * .22 + var(--arc))) scale(1);opacity:1}
+  to{transform:translate(var(--flight-x),var(--flight-y)) scale(.25);opacity:0}
+}
+#dunMsg{min-height:18px;margin:5px 0;font-size:12px;font-weight:900;letter-spacing:.06em;color:#ffda85}
+#dunBtn{min-height:44px;width:min(100%,218px);margin:0 0 4px;border:1px solid #ffe08d;letter-spacing:.1em}
+.dun-card.is-complete #dunBtn{visibility:hidden}
+.dun-card.is-complete .dun-win{box-shadow:0 0 18px #ecb95180}
+@media(max-height:410px){
+  .dun-card{padding:8px 12px}.dun-card h2{font-size:25px}.dun-sub{margin:4px 0}
+  .dun-ring{width:min(100%,max(140px,calc(100dvh - 192px)));margin:4px auto}
+  #dunMsg{margin:2px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .dun-knight{transition:none}
+  .dun-spark{display:none}
+  .dun-tile.hit,.dun-win.gain,.dun-dice-lift:has(.is-rolling) .popup-die-angle{animation:none}
+}
+.ty-ice .tile-value span{color:#e6fbff;font-size:12px;text-shadow:0 1px 0 #1f6d93,0 0 4px #1f6d93}
+/* Jail */
+#jailOv{padding:12px;background:#060c17cb;backdrop-filter:blur(3px)}
+.jail-card{
+  width:min(100%,370px);max-height:100%;overflow:auto;text-align:center;padding:14px;
+  border:3px solid #687b90;border-radius:18px;
+  background:repeating-linear-gradient(0deg,transparent 0 30px,#111a2588 30px 32px),linear-gradient(125deg,#3a4a60,#202b3c 48%,#141d2a);
+  box-shadow:0 0 0 2px #132030,inset 0 0 0 2px #222e40,0 10px 36px #000b,0 0 24px #46cbe128;
+}
+.jail-card h2{margin:0;color:#ffdc83;font:900 clamp(26px,7vw,40px)/1 Georgia,serif;letter-spacing:.12em;text-shadow:0 3px #6b3c19,0 5px 8px #0009}
+.jail-cost{margin:8px 0;color:#dde6f3;font-size:13px}
+.jail-scene{
+  position:relative;height:clamp(130px,30dvh,250px);overflow:hidden;isolation:isolate;
+  border:4px solid #738396;border-color:#78899a #4c5c70 #242f40;border-radius:38% 38% 9px 9px / 19% 19% 9px 9px;
+  background:radial-gradient(ellipse at 19% 29%,#f6af4f59,transparent 54%),linear-gradient(0deg,#101c2a60,#101722a0),url("assets/sky-rock-face-side.png") center 34%/cover;
+  box-shadow:inset 0 0 20px #030811,0 3px 0 #111925;
+}
+.jail-scene::before{
+  content:"";position:absolute;inset:72% 0 0;
+  background:repeating-linear-gradient(105deg,#262a32 0 2px,transparent 2px 45px),linear-gradient(#666665,#2c3544);
+  box-shadow:inset 0 4px 0 #141924;
+}
+.jail-torch{position:absolute;left:17%;top:23%;width:14px;height:25px;border:3px solid #38271f;border-radius:6px;background:#ffdc7a;box-shadow:0 0 13px 3px #fba44f,0 0 35px 11px #e98e386c}
+.jail-torch::after{content:"";position:absolute;inset:0 35%;background:#61402c}
+.jail-cell{position:absolute;inset:7% 11% 18% 8%;perspective:520px}
+.jail-knight{position:absolute;width:64%;height:94%;right:0;bottom:-5%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px #000a)}
+.jail-gate{
+  position:absolute;inset:0;border:5px solid #222b37;border-top:7px solid #414956;border-bottom:7px solid #242b34;
+  border-radius:29% 29% 3px 3px / 13% 13% 3px 3px;transform-origin:right center;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(16.67% - 8px),#161e29 calc(16.67% - 8px),#5a616b calc(16.67% - 5px),#252d38 calc(16.67% - 2px),#161e29 16.67%);
+  box-shadow:inset 0 0 0 1px #92a2b145,2px 4px 8px #070a106a;
+}
+.jail-gate::before,.jail-gate::after{content:"";position:absolute;left:0;right:0;height:7px;background:linear-gradient(#737881,#343c4a 45%,#1a222d);box-shadow:0 2px 3px #0008}
+.jail-gate::before{top:23%}.jail-gate::after{bottom:15%}
+.jail-lock{position:absolute;top:52%;left:5%;z-index:1;width:25px;height:20px;border:2px solid #3b2517;border-radius:3px;background:radial-gradient(ellipse at 50% 56%,#2d1a11 0 17%,transparent 21%),linear-gradient(#edc172,#98602e);box-shadow:1px 2px 3px #000a}
+.jail-lock::before{content:"";position:absolute;inset:-12px 3px auto;height:11px;border:3px solid #a6a7a4;border-bottom:0;border-radius:9px 9px 0 0}
+.jail-stage{position:absolute;z-index:2;left:12%;bottom:7%;width:40%;height:15%;pointer-events:none}
+.jail-plinth{
+  position:absolute;inset:0;border-radius:50% 50% 18% 18%;border:1px solid #946c42;
+  background:radial-gradient(ellipse at 50% 25%,#c5935d 0,#6b594e 51%,#38333c 74%);
+  box-shadow:inset 0 -8px #3c3538,0 4px 7px #0009;
+}
+.jail-dice-lift{position:absolute;bottom:70%;left:50%;perspective:220px;transform:translateX(-50%)}
+.popup-die-angle{transform:rotateX(-12deg) rotateY(18deg);transform-style:preserve-3d}
+.popup-die{
+  --die-size:clamp(42px,14vw,64px);--die-depth:calc(var(--die-size) / 2);
+  width:var(--die-size);height:var(--die-size);position:relative;transform-style:preserve-3d;
+  transform:rotateX(var(--die-x,0deg)) rotateY(var(--die-y,0deg));
+}
+.popup-die .popup-die-face{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:6px;padding:12%;backface-visibility:hidden;
+  background:linear-gradient(140deg,#fff7dc,#e3be80);border:1px solid #86623c;box-shadow:inset 0 0 0 2px #fff6dc75;
+  transform:var(--face-turn,rotateY(0deg)) translateZ(var(--die-depth));
+}
+.popup-die-face i{background:#30252a;box-shadow:inset 0 1px #120d11}
+.popup-die.is-rolling{animation:popup-dice-tumble .85s cubic-bezier(.16,.58,.25,1)}
+.jail-dice-lift:has(.is-rolling){animation:jail-dice-hop .85s ease-out}
+@keyframes popup-dice-tumble{
+  from{transform:rotateX(var(--from-x)) rotateY(var(--from-y))}
+  to{transform:rotateX(var(--roll-x)) rotateY(var(--roll-y))}
+}
+@keyframes jail-dice-hop{
+  31%{transform:translate(-50%,-40px)}
+  70%{transform:translate(-50%,-2px)}
+  82%{transform:translate(-50%,-10px)}
+}
+.jail-scene.is-escaped .jail-lock{animation:jail-unlock .33s ease-in both}
+.jail-scene.is-escaped .jail-gate{animation:jail-gate-open .62s .19s cubic-bezier(.18,.61,.24,1) both}
+.jail-scene.is-escaped .jail-knight{animation:jail-step-out .52s .62s ease-out both}
+@keyframes jail-unlock{to{transform:translate(-9px,28px) rotate(30deg);opacity:0}}
+@keyframes jail-gate-open{to{transform:rotateY(-78deg)}}
+@keyframes jail-step-out{
+  45%{transform:translate(-12%,-8%) scale(1.05)}
+  to{transform:translate(-22%,13%) scale(1.12)}
+}
+.jail-rules{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.jail-rules span{padding:6px 3px;border:1px solid #63718b;border-radius:5px;background:#172131;color:#e2e9f7;font-size:12px}
+.jail-rules b{color:#ffda85}
+#jailMsg{min-height:22px;margin-top:8px;font-size:14px;font-weight:900;color:#ffda85}
+#jailMsg.lose{color:#ff9fa2}
+#jailBtn{min-height:44px;width:min(100%,200px);margin:0 0 4px;border:1px solid #ffdb7d;letter-spacing:.1em}
+.jail-card.is-escaped #jailBtn{visibility:hidden}
+.jail-card.is-escaped #jailMsg:not(:empty){
+  display:grid;place-items:center;width:min(100%,200px);min-height:44px;margin:17px auto;
+  color:#39230e;background:linear-gradient(#ffe8a2,#d59835);border:1px solid #ffdb7d;
+  border-radius:9px;box-shadow:0 3px #7d4d19;font-size:17px;
+}
+.jail-card.is-escaped #jailMsg:not(:empty) + #jailBtn{display:none}
+@media(max-height:460px){
+  #jailOv{padding:8px}
+  .jail-card{padding:9px 12px}
+  .jail-card h2{font-size:27px}
+  .jail-cost{margin:5px 0}
+  .jail-scene{height:126px}
+  .jail-rules{margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .popup-die.is-rolling,.jail-dice-lift:has(.is-rolling),.jail-scene.is-escaped .jail-lock,
+  .jail-scene.is-escaped .jail-gate,.jail-scene.is-escaped .jail-knight{animation-duration:.01ms;animation-delay:0ms}
+}
+.ty-back{--c1:#ffb26b;--c2:#e0701f;--c3:#a14610}
+.ty-back .t{animation:glow 1.1s infinite alternate}
+.ty-expand{--c1:#9af0a8;--c2:#2fb85a;--c3:#1b7a3a}
+.ty-expand .t{animation:glow .9s infinite alternate}
 .bossbb img{animation:breathe 2.4s ease-in-out infinite;transform-origin:bottom}
 #boss.free .bossbb img{filter:drop-shadow(0 0 16px #ffcc3d)}
 #boss .floor{background:radial-gradient(#30374d,#151a29)}
@@ -192,10 +405,25 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .ty-start .t{background-image:url("assets/tile-start.png")}
 .ty-chain .t,.ty-broken .t{background-image:url("assets/tile-chest.png")}
 .ty-broken .t{filter:grayscale(.8) brightness(.65)}
-.ty-start .ic,.ty-chain .ic,.ty-broken .ic{display:none}
 @media(max-height:480px) and (orientation:landscape){#bottomDock{left:auto;right:10px;transform:none;width:min(36vw,285px)}}
-#boss.firebreath::after{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,#ff8a3dcc,transparent 70%);animation:firePulse .9s ease-out;pointer-events:none;z-index:5}
-@keyframes firePulse{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+.collapse-effects{position:absolute;inset:0}
+.boss-flame{position:absolute;width:clamp(78px,27vw,150px);height:26px;margin-top:-13px;transform-origin:0 50%;filter:drop-shadow(0 0 6px #ff661d);animation:flame-stream .48s ease-out both}
+.boss-flame::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff9ad,#ffd02d 35%,#ff511c 80%,#ff511c22);clip-path:polygon(0 43%,24% 29%,42% 34%,62% 10%,82% 22%,100% 0,95% 49%,100% 77%,72% 70%,58% 100%,36% 68%,0 57%)}
+@keyframes flame-stream{0%{transform:rotate(-65deg) scaleX(.02);opacity:0}25%{opacity:1}65%{transform:rotate(-65deg);opacity:1}100%{transform:rotate(-65deg);opacity:0}}
+.sky-fireball{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;isolation:isolate;background:radial-gradient(circle at 50% 68%,#fffbe1 8%,#ffe369 34%,#ff8a29 61%,#ef3c16 78%);box-shadow:0 0 16px 5px #ff6b2db3;animation:fireball-drop .54s cubic-bezier(.48,.04,.8,.56) both}
+.sky-fireball::before{content:"";position:absolute;z-index:-1;inset:-64px 0 11px;background:linear-gradient(0deg,#fff186 5%,#ff6529 43%,#e9471d00);clip-path:polygon(23% 100%,5% 78%,37% 49%,54% 0,64% 47%,94% 76%,78% 100%)}
+@keyframes fireball-drop{from{transform:translateY(var(--drop-start)) scale(.65,1.35)}to{transform:none}}
+.cell.cracked .t{animation:rock-impact .32s ease-out}
+.cell.cracked .t::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:#241511;clip-path:polygon(26% 0,33% 0,47% 34%,72% 22%,100% 24%,100% 31%,73% 29%,53% 40%,64% 62%,55% 100%,48% 100%,56% 64%,44% 47%,25% 71%,0 79%,0 71%,21% 65%,42% 39%)}
+@keyframes rock-impact{0%{filter:brightness(2.8)}38%{transform:translate(2px,-1px)}70%{transform:translate(-2px,1px)}}
+.cell.rock-fall{animation:rock-fall .65s cubic-bezier(.45,.05,.9,.6) both}
+@keyframes rock-fall{to{transform:translateZ(-230px) translateY(24px) rotateX(28deg) rotateZ(22deg) scale(.65);opacity:0}}
+.rock-chip{position:absolute;width:9px;height:8px;background:linear-gradient(#bc996a,#524b49);clip-path:polygon(20% 0,85% 8%,100% 60%,60% 100%,0 68%);animation:rock-chip-fly .74s both}
+@keyframes rock-chip-fly{
+  from{transform:translate(-50%,-50%)}
+  35%{transform:translate(var(--chip-x),var(--chip-y)) rotate(var(--chip-spin))}
+  to{transform:translate(var(--chip-end-x),80px) rotate(var(--chip-end-spin));opacity:0}
+}
 
 /* Restored boss artwork and animation overlay. */
 #bossAnimation{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
@@ -224,9 +452,67 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #boss::before{left:0;top:100%;width:100%;height:var(--arena-rock-depth);transform-origin:top;transform:rotateX(-90deg);background:url("assets/sky-rock-face.png") left top/25% 100% repeat-x}
 #boss::after{left:100%;top:0;width:var(--arena-rock-depth);height:100%;transform-origin:left;transform:rotateY(90deg);background:url("assets/sky-rock-face-side.png") left top/100% 25% repeat-y;filter:brightness(.69)}
 #boss .floor{background:repeating-linear-gradient(0deg,#131b2d55 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#131b2d55 0 1px,transparent 1px 22px),radial-gradient(ellipse,#3a455d,#202b45 70%,#172137)}
+#boss.bare{--arena-rock-depth:106px;--boss-rise:10px}
+#boss.bare::before{
+  top:calc(100% - .5px);
+  background:url("assets/sky-rock-face.png") left top/100% 145% no-repeat,linear-gradient(150deg,#747b80,#344454 60%,#1b3445);
+  clip-path:polygon(0 0,100% 0,100% 100%,77% 83%,48% 65%,21% 36%,8% 20%);
+}
+#boss.bare::after{
+  left:calc(100% - .5px);
+  background:url("assets/sky-rock-face-side.png") left top/145% 100% no-repeat,linear-gradient(25deg,#65727d,#354351 60%,#1b3445);
+  clip-path:polygon(0 0,20% 8%,36% 21%,65% 48%,83% 77%,100% 100%,0 100%);
+  filter:brightness(.78);
+}
+#boss.bare .floor{
+  transform:none;
+  background:
+    radial-gradient(ellipse at 54% 60%,#ffd37733,transparent 44%),
+    linear-gradient(125deg,#82919b 0 27%,#64727f 27% 55%,transparent 55%),
+    linear-gradient(19deg,#586572 0 25%,#6c7882 25% 51%,#79868e 51% 68%,#5e6a76 68%);
+  box-shadow:inset 0 0 0 2px #404b58,inset 0 4px #c5c4ae85,inset -3px -4px #a48a657d;
+}
+#boss.bare .bossbb{transform:translateZ(calc(2px + var(--boss-rise))) var(--bb)}
 .box .bt{background:repeating-linear-gradient(0deg,#4a3d36 0 1.5px,transparent 1.5px 15px),repeating-linear-gradient(90deg,#4a3d36 0 1.5px,transparent 1.5px 19px),linear-gradient(150deg,#ba9c77,#716a66)}
 .box .sa{background:repeating-linear-gradient(90deg,#322c2d 0 1.5px,transparent 1.5px 19px),linear-gradient(#77695d,#34323c)}
 .box .sb{background:repeating-linear-gradient(0deg,#302d35 0 1.5px,transparent 1.5px 15px),linear-gradient(90deg,#625c59,#292e3d)}
+
+/* Big coin tiles */
+.cell.big .t{box-shadow:inset 0 2px 0 #fff8,inset 0 0 0 2px #fff3a6,inset 0 -8px 12px #0005,0 0 12px 2px #ffd34ccc;animation:bigcoin 1.1s ease-in-out infinite alternate}
+.cell.big .tile-art{transform:rotate(-45deg) scale(1.22)}
+.cell.big .tile-value span{font-size:12px;color:#fff3a6;text-shadow:0 1px 0 #000,0 0 5px #ff9d1c}
+@keyframes bigcoin{to{filter:brightness(1.3)}}
+
+/* Round history */
+#histBar{display:flex;align-items:center;gap:3px;width:calc(100% - 10px);min-height:25px;margin:6px auto 0;padding:3px 5px;background:#111522a6;border:1px solid #2c3550;border-radius:8px;cursor:pointer}
+#histBar .hl{font-size:9px;font-weight:900;letter-spacing:.05em;color:#b9c3dd;margin-right:3px;white-space:nowrap}
+/* Nút reset: ngay bên phải nút ROLL */
+#resetBtn{position:absolute;left:calc(50% + var(--roll) / 2 + 8px);top:50%;transform:translateY(-50%);width:clamp(38px,10vw,48px);aspect-ratio:1;border:2px solid #130f1c;border-radius:10px;background:linear-gradient(#5d5079,#3a3052);box-shadow:inset 0 0 0 1px #9486ac,0 3px #130f1c;color:#fff;font-size:clamp(18px,5vw,24px);font-weight:900;cursor:pointer;line-height:1}
+#resetBtn:active{transform:translateY(calc(-50% + 2px))}
+#resetBtn:disabled{opacity:.5;cursor:default}
+#histBar .he{font-size:10px;color:#8e98b3}
+.hchip{flex:1;min-width:0;max-width:44px;height:18px;line-height:18px;text-align:center;border-radius:5px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #0008;box-shadow:inset 0 0 0 1px #ffffff30}
+.hchip.lose{background:#8a2c38}.hchip.part{background:#9a7420}.hchip.win{background:#1f8a4a}
+.hchip.big{background:linear-gradient(#ffd45a,#d9901a);color:#3b2500;text-shadow:none;box-shadow:0 0 8px #ffc83d99,inset 0 0 0 1px #fff6}
+.hchip.new{animation:pulse .5s}
+#histOv .card{background:#162019;border:2px solid #3a5040;border-radius:16px;padding:14px 16px;width:min(92vw,430px);max-height:85vh;overflow:auto}
+#histOv h3{margin:0 0 8px;color:var(--gold)}
+#histOv table{width:100%;border-collapse:collapse;font-size:12px}
+#histOv th{color:var(--muted);font-weight:800;font-size:10px;letter-spacing:.04em;padding:2px 4px}
+#histOv td{padding:5px 4px;border-top:1px solid #ffffff14;white-space:nowrap}
+#histOv th,#histOv td{text-align:right}
+#histOv th:nth-child(-n+2),#histOv td:nth-child(-n+2){text-align:left}
+#histOv .pos{color:#69e394;font-weight:800}#histOv .neg{color:#ff7d86;font-weight:800}
+#histOv .empty{padding:14px 0;text-align:center;color:var(--muted)}
+
+/* Boss speech bubble */
+#bossBubble{position:absolute;left:0;top:0;z-index:9;min-width:90px;max-width:190px;padding:7px 11px;border-radius:12px;background:#fff6dc;color:#2b1c10;border:2px solid #3a2616;font-size:12.5px;font-weight:800;line-height:1.3;text-align:center;box-shadow:0 4px 0 #0006;pointer-events:none;visibility:hidden;opacity:0;transform:translate(-50%,-100%) scale(.6);transform-origin:var(--tx,50%) 100%;transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.5,1),visibility 0s .22s}
+/* Jackpot dưới chân Boss */
+#bossJackpot{position:absolute;left:0;top:0;z-index:7;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;padding:3px 12px 4px;border-radius:10px;background:linear-gradient(#3a2a0c,#1d1406);border:2px solid #ffcc3d;box-shadow:0 0 12px #ffcc3d66,0 3px 0 #0008;pointer-events:none;white-space:nowrap;line-height:1.1}
+#bossJackpot small{font-size:9px;font-weight:900;letter-spacing:.12em;color:#ffe9a8}
+#bossJackpot b{font-size:clamp(14px,4.2vw,19px);font-weight:900;color:var(--gold);text-shadow:0 2px 0 #000}
+#bossBubble.show{visibility:visible;opacity:1;transform:translate(-50%,-100%) scale(1);transition-delay:0s}
+#bossBubble::after{content:"";position:absolute;left:var(--tx,50%);top:100%;width:12px;height:12px;background:#fff6dc;border-right:2px solid #3a2616;border-bottom:2px solid #3a2616;transform:translate(-50%,-6px) rotate(45deg)}
 </style>
 </head>
 <body>
@@ -234,10 +520,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <div id="topHud">
     <div class="statsRow">
       <div class="big hudStat" id="mult"><small>MULTIPLIER</small><b>x1</b></div>
+      <div id="xpHud"><div id="levelTag">LV. 1</div><div id="xpTrack"><div id="xpFill"></div></div></div>
       <div class="big hudStat" id="coins"><small>COIN</small><b>0</b></div>
       <div class="big hudStat" id="pot"><small>PAYOUT</small><b>0</b></div>
     </div>
-    <div id="xpHud"><div id="levelTag">LV. 1</div><div id="xpTrack"><div id="xpFill"></div></div></div>
+    <div id="histBar" role="button" aria-label="Lịch sử các round gần nhất"></div>
 
   </div>
   <div id="boardWrap">
@@ -265,13 +552,14 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 
           </div>
         </div>
-        <div id="nums"></div>
         <div id="token"><div class="k"></div><div class="shadow"></div></div>
+        <div id="token2"><div class="k"></div><div class="shadow"></div></div>
       </div></div>
       <canvas id="bossAnimation" aria-hidden="true"></canvas>
-      <div id="fx"></div>
+      <div id="fx"><div id="bossBubble"></div><div id="bossJackpot"><small>JACKPOT</small><b>0</b></div></div>
     </div>
   </div>
+  <button id="dbgBtn" title="Debug" aria-label="Debug">🐞</button>
   <aside id="chainHud" aria-label="Chains released">
     <span class="chain-symbol" aria-hidden="true"></span><div id="chainTrack"><div id="chainFill"></div></div><b id="chainCount">0/4</b>
   </aside>
@@ -280,6 +568,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
     <div id="controls">
       <div id="mainActions">
         <button id="rollBtn"><span id="dice" aria-hidden="true"><span class="die" id="d0"></span><span class="die" id="d1"></span></span><span id="rollLbl">ROLL</span></button>
+        <button id="resetBtn" title="Reset game" aria-label="Reset game">⟲</button>
         <button id="cashBtn" disabled hidden>CASH OUT<b id="cashV">0</b></button>
       </div>
       <div class="economyRow">
@@ -300,52 +589,148 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 </div>
 
 
+<div class="ov" id="jailOv"><div class="card jail-card" role="dialog" aria-modal="true" aria-labelledby="jailTitle" tabindex="-1">
+  <h2 id="jailTitle">JAIL</h2>
+  <p class="jail-cost">Each roll costs 1 bet (<b id="jailBet">1</b>).</p>
+  <div class="jail-scene" id="jailScene">
+    <div class="jail-torch" aria-hidden="true"></div>
+    <div class="jail-cell" aria-hidden="true">
+      <img class="jail-knight" id="jailKnight" src="assets/knight.png" alt="">
+      <div class="jail-gate"><div class="jail-lock"></div></div>
+    </div>
+    <div class="jail-stage">
+      <div class="jail-plinth" aria-hidden="true"></div>
+      <div class="jail-dice-lift">
+        <div class="popup-die-angle">
+          <div class="popup-die" id="jailDie" role="img" aria-label="Die showing 1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="jail-rules">
+    <span><b id="jailFailRange">1–3</b> · Stay in jail</span>
+    <span><b id="jailWinRange">4–6</b> · Escape · <b id="jailReward">1.5×</b></span>
+  </div>
+  <div id="jailMsg" role="status"></div>
+  <button class="btn" id="jailBtn" type="button">ROLL</button>
+</div></div>
+
+<div class="ov" id="dbgOv"><div class="card">
+  <h3>🐞 Debug</h3>
+  <div class="row"><span>Xúc xắc</span><div id="dbgDice"></div></div>
+  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Ép giá trị cho mọi lượt tung sau (bàn chính, nhà tù, dungeon). "RNG" = ngẫu nhiên thật.</small></div>
+  <div class="row"><span>Đáp vào ô</span><div id="dbgLand"></div></div>
+  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Đứng ngay trước ô đó rồi ROLL thật 1 bước (vẫn tốn 1 bet, chạy đúng luồng game).</small></div>
+  <div class="row"><span>Dịch chuyển</span><input id="dbgPos" type="number" min="0" max="43" value="0"><button class="d" id="dbgTp">Tới ô</button></div>
+  <div class="row"><span>Khác</span><button class="d" id="dbgMoney">+1000 ví</button><button class="d" id="dbgClose">Đóng</button></div>
+  <div id="dbgInfo"></div>
+</div></div>
+
+<div class="ov" id="dunOv"><div class="card dun-card" role="dialog" aria-modal="true" aria-labelledby="dunTitle" tabindex="-1">
+  <h2 id="dunTitle">DUNGEON</h2>
+  <p class="dun-sub">Free rolls. Collect gold until you land on <b>EXIT</b>.</p>
+  <div class="dun-ring" id="dunRing">
+    <img class="dun-knight" id="dunKnight" src="assets/knight.png" alt="">
+    <div class="dun-center">
+      <div class="dun-dice-lift"><div class="popup-die-angle"><div class="popup-die" id="dunDie" role="img" aria-label="Die showing 1"></div></div></div>
+      <div class="dun-win" id="dunWin" role="status" aria-label="Total win 0"><small>TOTAL WIN</small><b id="dunTotal" aria-hidden="true">0</b></div>
+    </div>
+  </div>
+  <div id="dunMsg" role="status"></div>
+  <button class="btn" id="dunBtn" type="button">FREE ROLL</button>
+</div></div>
+
 <div class="ov" id="resultOv"><div class="card"><h2 id="rsT"></h2><div class="amt" id="rsA"></div><div id="rsP"></div><button class="btn" id="rsBtn">CHƠI LẠI</button></div></div>
+
+<div class="ov" id="histOv"><div class="card">
+  <h3>Lịch sử 10 round gần nhất</h3>
+  <div id="histBody"></div>
+  <div style="text-align:center"><button class="btn" id="histClose">OK</button></div>
+</div></div>
 
 <div class="ov" id="helpOv"><div class="card">
   <h3>Luật chơi</h3>
-  • Đặt cược rồi tung 2 xúc xắc, nhân vật đi theo tổng điểm (chiều kim đồng hồ quanh Boss).<br>
+  • Mỗi lượt tung <b>1 xúc xắc</b>, nhân vật đi đúng số ô đó (chiều kim đồng hồ quanh Boss).<br>
+  • Giá trị coin <b>tăng dần</b> theo đường đi: càng xa ô xuất phát càng nhiều tiền.<br>
   • Bàn 3D isometric: camera đi theo nhân vật.<br>
-  • Payout = <b>Multiplier × Coin đã nhặt</b>. Bấm <b>CASH OUT</b> bất cứ lúc nào để chốt.<br>
-  • Qua 1 vòng (ô 🏁): Boss khè lửa phá vài ô trên bàn thành Vực sâu, giá trị vàng còn lại trên bàn tăng lên, và multiplier cũng tăng.<br><br>
-  🪙 <b>Coin</b>: cộng coin. Sau khi ăn, ô có xác suất sập thành Vực sâu (tăng dần theo vòng), còn lại thì trống<br>
-  💀 <b>Vực sâu</b>: rơi xuống vực khi đáp vào ô – mất cược và coin đã nhặt, ván kết thúc<br>
-  🧲 <b>Nam châm</b>: hút toàn bộ vàng ở 2 ô liền kề (trước và sau) khi bạn đáp vào<br>
-  ⛓️ <b>Xích</b> (4 xích, mỗi cạnh tối đa 1 ô): tháo đủ <b>4/4</b> thì Boss thoát xích, mở rương và vào vòng quay Jackpot 3 level (Đồng → Bạc → Vàng, trúng NEXT thì lên level cao hơn). Xích đã tháo được giữ lại suốt ván. Sau vòng quay, ván kết thúc và bạn nhận cả payout coin lẫn Jackpot.<br><br>
-  <i>Bàn cố định 11×11: ma trận không đổi, chỉ có 1 Vực sâu mỗi cạnh lúc đầu, mỗi vòng Boss phá thêm ô khiến bàn ngày càng nguy hiểm hơn.</i>
+  <span id="ruleBet">• Payout = <b>Multiplier × Coin đã nhặt</b>. Bấm <b>CASH OUT</b> bất cứ lúc nào để chốt.<br></span>
+  • Qua 1 vòng (ô 🏁): Boss khè lửa, cầu lửa từ trên trời rơi xuống làm vài ô nứt và rơi xuống vực. Giá trị vàng còn lại trên bàn và multiplier đều tăng.<br><br>
+  🪙 <b>Coin</b>: chỉ nhận vàng của ô bạn đáp vào (đi ngang qua không tính). Ô vàng vẫn giữ nguyên sau khi nhặt<span id="ruleCoin"></span><br>
+  💀 <b id="ruleHole">Vực sâu</b><span id="ruleHoleTxt">: rơi xuống vực khi đáp vào ô – mất cược và coin đã nhặt, ván kết thúc</span><br>
+  🧊 <b>Băng trơn</b> (2 ô): đáp vào là trượt thêm đúng số ô ghi trên ô băng (2 hoặc 3). Cộng tiền <b>mọi ô vàng trượt qua</b> – nhưng trượt xuống vực thì mất hết<br>
+  ↩️ <b>Quay về</b> (3 ô): đáp vào là bị đưa về ô Start, lượt đó không có thưởng và không tính qua vòng<br>
+  🦅 <b>Đại bàng</b> (2 con, chung 1 tổ ở mũi trên): đáp vào ô đại bàng là bị gắp về ô tổ (🪺 có mũi tên) – con đầu đường chở bạn bay tới, con ở vòng dưới gắp bạn lùi lại. Lượt đó không có thưởng<br>
+  ⬜ <b>Ô 0x</b>: không chết, đứng yên tại chỗ, nhưng lượt đó không có thưởng (0x)<br>
+  🔒 <b>Nhà tù</b> (3 ô): đáp vào là vào tù. Mỗi lượt sau (tốn 1 bet) tung xúc xắc: <b>4–6</b> ra tù và nhận <b>1.5x</b>, <b>1–3</b> ở lại tù<br>
+  🏰 <b>Dungeon</b> (1 ô, lửa Boss không đốt): đáp vào là vào bản đồ mini hình tròn toàn ô vàng. Roll <b>miễn phí</b> (không tốn bet), mỗi lần đáp ô vàng nhận ngay giá trị ô × bet (không nhân multiplier). Đáp ô <b>EXIT</b> (1/6 số ô) là ra, quay lại ô Dungeon trên bàn<br>
+  🏁 <b>Ô Start</b>: đi hết vòng và về đúng ô Start thì nhận <b>1x</b> (hoà)<br>
+  <span id="ruleFire">🔥 <b>Lửa Boss</b>: Boss có thể phun lửa trúng chỗ bạn đứng bất cứ lúc nào – hãy biết lúc CASH OUT! (không bắn khi bạn đang đứng ở ô xuất phát)<br></span>
+  ⛓️ <b>Xích</b> (4 xích: mũi trên, mũi dưới và 2 ô ở eo giữa): tháo đủ <b>4/4</b> thì Boss thoát xích, mở rương và vào vòng quay Jackpot 3 level (Đồng → Bạc → Vàng, trúng NEXT thì lên level cao hơn). Xích đã tháo được giữ lại suốt ván. <span id="ruleChainEnd">Sau vòng quay, ván kết thúc và bạn nhận cả payout coin lẫn Jackpot.</span><br><br>
+  <i>Bàn cố định hình số 8 (44 ô, 2 vòng chồng nhau nối qua eo giữa): bố cục không đổi, lúc đầu có 1 Vực sâu, mỗi vòng Boss khè lửa biến 1 ô 0x thành Vực sâu khiến bàn ngày càng nguy hiểm hơn.</i>
   <div style="text-align:center"><button class="btn" onclick="$('helpOv').classList.remove('show')">OK</button></div>
 </div></div>
 
-<script src="assets/boss-animation.js"></script>
+<script src="assets/boss-animation.js?v=gold-mound-chest-center"></script>
 <script>
 // ===================== CONFIG (chỉnh số ở đây) =====================
 const CFG = {
   startBalance: 1000,
   bets: [1, 2, 5, 10, 20, 50, 100],
-  grid: 11,
+  grid: 12,                // kích thước ma trận (ô). Ring ngoài cùng = grid x grid
   coinScale: 1,            // hệ số nhân tiền ô coin (tune RTP)
   jackpotScale: 10,        // hệ số nhân toàn bộ vòng quay Boss
   lapMult: [1, 1.5, 1.8, 1.9, 3.3, 11, 60, 140, 300, 660],   // multiplier sau k vòng (tune bằng mô phỏng: payout ≈ RTP / P(sống))
   lapMultGrowth: 2.2,      // sau khi hết bảng: mỗi vòng nhân thêm
   chainTotal: 4,           // đủ 4 xích -> Boss thoát -> vòng quay Jackpot
+  // Crash point định trước mỗi ván: P(crash >= x) = rtp / x  ->  mọi chiến lược cash out đều có RTP <= rtp.
+  // Payout (x bet) không bao giờ được vượt crash; lượt tung nào sẽ vượt thì xúc xắc được chọn để chết.
+  betMode: 'perRoll',      // 'perRoll' = mỗi ROLL tốn 1 bet, trả thưởng ngay | 'perRound' = 1 bet/ván, cash out trước crash point
+  // Chế độ perRoll: multiplier tăng nhẹ theo vòng, RTP ~96% tune bằng coinScale (giá trị ô coin) qua mô phỏng.
+  maxEmptyRun: 4,          // tối đa 4 ô 0x liên tiếp
+  dice: 1,               // số xúc xắc mỗi lượt (khi đang Phân thân vẫn tung 2: mỗi nhân vật 1 viên)
+  // ramp: giá trị coin tăng dần theo vị trí trên đường đi (ô càng xa Start càng nhiều tiền), không còn ngẫu nhiên
+  // ramp pow 3: coin thấp nhất 1x (coinScale giữ = 1 để không ô nào < 1x), tăng chậm ở đầu, dồn mạnh về các ô cuối (~x8).
+  // Bàn cố định 14 ô vàng / 12 ô 0x / 2 đại bàng / 1 vực / 1 Dungeon. RTP ~97% = maingame ~73% + jackpot ~6.4% + dungeon ~17.3%. Tune bằng ramp.from/ramp.to (xem GAME_CONFIG.md)
+  perRoll: { coinScale: 1, ramp: { from: 1.05, to: 3.12, pow: 3 }, bigCoin: { chance: 0, range: [2.5, 4.3] }, lapMult: [1, 1.2, 1.5, 1.9, 2.4, 3, 3.8, 4.8, 6, 7.5], lapGrowth: 1.2 },
+  crash: { rtp: 0.96, max: 2000 },
+  ice: { slide: [2, 3] },  // 🧊 Băng trơn: mỗi ô băng mang 1 số cố định (2-3) = số ô trượt thêm. Tiền các ô coin trượt qua được cộng hết nếu còn sống
+  jail: { winMin: 4, pay: 1.5 },   // 🔒 Nhà tù (perRoll): mỗi lượt tốn 1 bet, roll >= winMin thì ra tù và nhận pay × bet, thấp hơn thì ở lại tù
+  // 🏰 Dungeon (free game, perRoll): vòng tròn mini, roll miễn phí nhận vàng (× bet, không nhân multiplier) đến khi đáp ô Exit ('E').
+  // Exit cách đều 6 ô (1/6 số ô) -> mỗi lượt đúng 1/6 cơ hội ra, trung bình 6 lượt; EV 1 lần vào = tổng 5 giá trị giữa 2 Exit.
+  dungeon: { tiles: ['E', 1, 1, 1.2, 1.5, 2, 'E', 1, 1, 1.2, 1.5, 2] },
+  startPay: 1,             // về đúng ô Start khi qua vòng: nhận startPay × bet (1x = hoà, không nhân multiplier)
+  split: { ttl: 3 },       // ✂️ Phân thân: tồn tại 3 lượt, A đi theo xúc xắc 1, B theo xúc xắc 2
   mode: 'static',          // 'expand' = ma trận mở rộng | 'static' = bàn cố định
-  static: {                // chế độ bàn cố định 11x11
-    ringIdx: 3,            // 3 = ma trận 11x11 (40 ô)
-    flip: true,            // vàng bị ăn -> ô biến thành Vực sâu hoặc trống
-    holeChance: { base: 0.05, perLap: 0.01, max: 0.2 },   // khi ăn vàng: xác suất ô đó hóa thành Vực sâu (còn lại thành ô trống)
-    boardBurn: 2,            // số ô bị Boss khè lửa phá thành Vực sâu mỗi khi qua vòng
+  static: {                // chế độ bàn cố định 12x12
+    ringIdx: 3,            // 3 = ma trận 12x12 (44 ô)
+    // BẢN ĐỒ CỐ ĐỊNH (không random): 44 ô theo thứ tự đường đi, bắt đầu từ Start, mỗi cạnh 11 ô (ô cuối cạnh = góc xích X).
+    // S=Start  C=vàng  0=ô 0x  H=vực  J=nhà tù  B=quay về Start  E=đại bàng  N=tổ (ô ra của đại bàng)  I2/I3=băng trượt 2/3 ô  X=xích  D=Dungeon (lửa không đốt)
+    // Ràng buộc: đại bàng cách mọi ô B >= 6 ô (ngoại lệ: đại bàng ô 1 – chủ ý cho bay tắt lên tổ ô 19), các nhà tù cách nhau >= 6 ô, không quá 3 ô 0x liên tiếp. Bỏ layout -> quay lại map random.
+    // Bàn số 8: Boss đứng ở eo giữa. Xích X0/X1 = 2 ô eo (tay trái/phải), X3 = mũi trên, X2 = mũi dưới (2 chân)
+    layout: [
+      'S E 0 C 0 B C C J C X0',     // ô 0-10   (ô 10 = eo trái)
+      '0 0 I3 C B C 0 0 N C X3',    // ô 11-21  (ô 21 = mũi trên)
+      '0 J C 0 D C E 0 C H X1',     // ô 22-32  (ô 32 = eo phải)
+      '0 I2 C C J 0 B C 0 C X2',    // ô 33-43  (ô 43 = mũi dưới)
+    ].join(' '),
+    // Thứ tự cố định các ô 0x bị lửa Boss đốt thành vực mỗi khi qua vòng (bỏ qua ô đã không còn là 0x)
+    burnOrder: [25, 15, 41, 7, 29, 2, 33, 18, 22, 11, 38, 4, 26, 3, 12],
+    shape: 'eight',          // 'eight' = bàn hình số 8 dọc (2 vòng chồng nhau, nối qua eo, không có ô giao) | 'square' = vòng vuông 12x12
+    boardBurn: 1,            // số ô 0x bị Boss khè lửa phá thành Vực sâu mỗi khi qua vòng (lửa chỉ phá ô 0x)
     coinLapGrowth: 1.18,     // giá trị vàng còn lại trên bàn tăng thêm % mỗi khi qua vòng
     coin: [0.06, 0.125],
+    extraHoles: 2,           // Vực sâu đặt ngẫu nhiên, cộng thêm holeSide ô mỗi cạnh (hiện holeSide 0 -> tổng 2 ô lúc đầu)
     jackpotScale: 7.7,
-    lapMult: [1, 1.5, 4, 5.8, 9.8, 29, 130, 290, 640, 1400],   // tune bằng mô phỏng (bàn cố định 11x11)
+    lapMult: [1, 1.5, 4, 5.8, 9.8, 29, 130, 290, 640, 1400],   // RTP do crash quyết định; bảng này chỉ chỉnh tốc độ payout tăng
   },
   creep: { from: 1, max: 8 },  // Death creep: từ vòng 2 trở đi, mỗi vòng thêm 1 Vực sâu (tối đa +8) -> càng xa càng nguy hiểm
-  // Ma trận mở dần. holeSide = số Vực sâu TỐI THIỂU trên MỖI cạnh (4 cạnh)
+  // Ma trận mở dần. holeSide = số Vực sâu TỐI THIỂU trên MỖI cạnh (4 cạnh). size phải cùng chẵn/lẻ với grid
   rings: [
-    { size: 5,  holeSide: 1, magnet: 1, coin: [0.45, 0.95] },
-    { size: 7,  holeSide: 1, magnet: 1, coin: [0.45, 0.95] },
-    { size: 9,  holeSide: 1, magnet: 2, coin: [0.45, 0.95] },
-    { size: 11, holeSide: 1, magnet: 2, coin: [0.45, 0.95] },
+    { size: 6,  holeSide: 1, magnet: 1, ice: 1, coin: [0.45, 0.95] },
+    { size: 8,  holeSide: 1, magnet: 1, ice: 2, coin: [0.45, 0.95] },
+    { size: 10, holeSide: 1, magnet: 1, ice: 1, portal: 2, empty: 3, coin: [0.45, 0.95] },
+    // coinSides: ép thêm ô vàng trên cạnh 2 (side 1) và cạnh 4 (side 3), lấy chỗ từ ô 0x
+    { size: 12, holeSide: 0, magnet: 0, ice: 2, eagle: 1, jail: 3, back: 1, empty: 17, coinSides: { 1: 2, 3: 2 }, coin: [0.45, 0.95] },
   ],
   // Vòng quay Boss: 3 level, ô NEXT lên level kế. Giá trị = x * jackpotScale * bet
   wheel: [
@@ -354,6 +739,15 @@ const CFG = {
     { name: 'VÀNG', segs: [{x:15},{x:20},{x:30},{x:50},{x:15},{x:25},{x:100,w:0.5},{x:20}] },
   ],
 };
+
+function mulberry32(a) {
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
 
 function ringCells(size, grid) {
   const o = (grid - size) / 2, s = size, out = [];
@@ -368,25 +762,56 @@ function ringCells(size, grid) {
 class DiceGame {
   constructor(cfg, rng = Math.random) { this.cfg = cfg; this.rng = rng; this.alive = false; }
   ri(a, b) { return a + Math.floor(this.rng() * (b - a + 1)); }
+  // Xúc xắc chính / nhà tù / dungeon. Chỉ để test: forced = hàng đợi dùng 1 lần, forceDie = ép cố định mọi lượt
+  nextDie() { return this.forced?.shift() || this.forceDie || this.ri(1, 6); }
   rf(a, b) { return a + this.rng() * (b - a); }
   shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   mult(l = this.laps) {
-    const m = this.cfg.mode === 'static' ? this.cfg.static.lapMult : this.cfg.lapMult;
-    return l < m.length ? m[l] : m[m.length - 1] * Math.pow(this.cfg.lapMultGrowth, l - m.length + 1);
+    const pr = this.cfg.betMode === 'perRoll' ? this.cfg.perRoll : null;
+    const m = pr ? pr.lapMult : this.cfg.mode === 'static' ? this.cfg.static.lapMult : this.cfg.lapMult;
+    const g = pr ? pr.lapGrowth : this.cfg.lapMultGrowth;
+    return l < m.length ? m[l] : m[m.length - 1] * Math.pow(g, l - m.length + 1);
   }
   start(bet) {
-    this.bet = bet; this.laps = 0; this.ringIdx = this.cfg.mode === 'static' ? this.cfg.static.ringIdx : 0;
-    this.coins = 0; this.jackpot = 0; this.pos = 0; this.rolls = 0; this.alive = true;
-    this.chains = 0; this.brokenChains = new Set(); this.victory = false;
-    this.board = this.makeBoard(this.ringIdx);
+    this.bet = bet; this.rolls = 0; this.alive = true; this.rollGold = 0; this.noLap = false;
+    const c = this.cfg.crash;
+    this.crash = Math.min(c.max, c.rtp / (1 - this.rng()));
+    this.newRun();
   }
-  newCoin(R) {
-    const rg = this.cfg.mode === 'static' ? this.cfg.static.coin : R.coin;
-    return { type: 'coin', val: Math.round(this.rf(rg[0], rg[1]) * this.cfg.coinScale * 100) / 100 };
+  newRun() {
+    this.laps = 0; this.ringIdx = this.cfg.mode === 'static' ? this.cfg.static.ringIdx : 0;
+    this.coins = 0; this.jackpot = 0; this.pos = 0;
+    this.chains = 0; this.brokenChains = new Set(); this.victory = false; this.clone = null; this.jailed = false; this.dungeon = null;
+    this.board = this.makeBoard(this.ringIdx);
+    this.baseBoard = this.board.map(t => ({ ...t }));
+  }
+  // Rơi vực: giữ nguyên bố cục bản đồ, hoàn lại mọi thiệt hại (ô bị lửa phá, giá coin đã tăng) và xích đã tháo.
+  restoreMap() {
+    this.chains = 0; this.brokenChains = new Set();
+    this.board = this.baseBoard.map(t => ({ ...t, ...(t.type === 'broken' ? { type: 'chain' } : {}) }));
+  }
+  collect(v) { this.coins += v; this.rollGold += v; }
+  state() { const { cfg, rng, ...s } = this; return s; }
+  load(s) {
+    Object.assign(this, s, { board: s.board.map(t => ({ ...t })), brokenChains: new Set(s.brokenChains), clone: s.clone && { ...s.clone } });
+  }
+  payoutX() { return this.mult() * this.coins + this.jackpot / this.bet; }
+  newCoin(R, i = 0, n = 1) {
+    const pr = this.cfg.betMode === 'perRoll' ? this.cfg.perRoll : null;
+    let rg = this.cfg.mode === 'static' ? this.cfg.static.coin : R.coin;
+    const big = !!(pr && pr.bigCoin && pr.bigCoin.chance > 0 && this.rng() < pr.bigCoin.chance);
+    if (big) rg = pr.bigCoin.range;
+    const scale = pr ? pr.coinScale : this.cfg.coinScale;
+    let base;
+    if (pr && pr.ramp && !big) base = pr.ramp.from + (pr.ramp.to - pr.ramp.from) * Math.pow(i / Math.max(1, n - 1), pr.ramp.pow);
+    else base = this.rf(rg[0], rg[1]);
+    const coin = { type: 'coin', val: Math.round(base * scale * 1000) / 1000 };
+    if (big) coin.big = true;
+    return coin;
   }
   holeCount(ri) {
     const R = this.cfg.rings[ri], c = this.cfg.creep;
-    if (this.cfg.mode === 'static') return 4 * R.holeSide;
+    if (this.cfg.mode === 'static') return 4 * R.holeSide + (this.cfg.static.extraHoles || 0);
     return 4 * R.holeSide + Math.min(c.max, Math.max(0, this.laps - c.from));
   }
   makeBoard(ri) {
@@ -399,46 +824,217 @@ class DiceGame {
       const index = (k + 1) * L - 1;
       t[index] = { type: this.brokenChains.has(chainId) ? 'broken' : 'chain', chainId };
     }
+    const lay = this.cfg.mode === 'static' && ri === this.cfg.static.ringIdx && this.cfg.static.layout;
+    if (lay) return this.fixedBoard(R, t, lay);
     const side = [[], [], [], []];
     for (let i = 1; i < n; i++) if (!t[i]) side[Math.floor((i + 1) / L) % 4].push(i);
     side.forEach(a => this.shuffle(a));
     for (let k = 0; k < 4; k++) for (let j = 0; j < R.holeSide; j++) t[side[k].pop()] = { type: 'hole' };
+    if (R.portal) for (const k of [1, 3]) t[side[k].pop()] = { type: 'portal' };   // 2 cổng ở 2 cạnh đối diện
+    // 🦅 Đại bàng (1 cặp): ô vào và ô ra ở 2 cạnh khác nhau; ô ra luôn nằm PHÍA SAU ô vào trên đường đi -> bị gắp lùi lại
+    if (R.eagle) {
+      const [k1, k2] = this.shuffle([0, 1, 2, 3]), a = side[k1].pop(), b = side[k2].pop();
+      t[Math.max(a, b)] = { type: 'eagle' }; t[Math.min(a, b)] = { type: 'nest' };
+    }
+    // ↩️ Ô quay về Start: đặt trên cạnh 1 (cạnh đầu tiên tính từ Start). Không tính qua vòng, lượt đó 0x
+    if (R.back) for (let j = 0; j < R.back && side[0].length; j++) t[side[0].pop()] = { type: 'back' };
+    // Nhà tù: mỗi cạnh tối đa 1 ô, rải trên các cạnh khác nhau (chọn ngẫu nhiên), không nằm cạnh nhau
+    if (R.jail) this.shuffle([0, 1, 2, 3]).slice(0, Math.min(R.jail, 4)).forEach(k => { if (side[k].length) t[side[k].pop()] = { type: 'jail' }; });
+    // Ô vàng ép thêm theo cạnh (coinSides: { chỉ số cạnh trong code: số ô }). Cạnh 1 (đi đầu tiên) = side[0] ... cạnh 4 = side[3]
+    const forcedCoins = [];
+    for (const [k, c] of Object.entries(R.coinSides || {})) for (let j = 0; j < c && side[k].length; j++) forcedCoins.push(side[k].pop());
     const free = this.shuffle([].concat(...side));
     // 3) additional holes
     const extra = this.holeCount(ri) - 4 * R.holeSide;
     for (let i = 0; i < extra && free.length; i++) t[free.pop()] = { type: 'hole' };
     const put = (k, f) => { for (let i = 0; i < k && free.length; i++) t[free.pop()] = f(); };
+    put(R.expand || 0, () => ({ type: 'expand' }));
     put(R.magnet, () => ({ type: 'magnet' }));
-    put(free.length, () => this.newCoin(R));
+    put(R.ice || 0, () => ({ type: 'ice', n: this.ri(...this.cfg.ice.slide) }));
+    put(R.split || 0, () => ({ type: 'split' }));
+    // Ô 0x và ô coin xen kẽ ĐỀU theo thứ tự trên đường đi (kiểu Bresenham, lệch pha ngẫu nhiên mỗi bàn):
+    // ô 0x thứ k rơi vào khoảng [k*m/E, (k+1)*m/E) của các ô trống còn lại -> không dồn cục
+    const rest = free.slice().sort((a, b) => a - b), m = rest.length, E = Math.min(R.empty || 0, m), ph = this.rng();
+    const cs = [];
+    rest.forEach((i, k) => {
+      if (Math.floor((k + 1 + ph) * E / m) > Math.floor((k + ph) * E / m)) t[i] = { type: 'empty' };
+      else cs.push(i);
+    });
+    // coin: giá trị tăng dần đều theo thứ tự trên đường đi (ô coin sau luôn lớn hơn ô coin trước)
+    cs.push(...forcedCoins); cs.sort((a, b) => a - b);
+    cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });
     return t;
   }
+  // Dựng bàn từ layout cố định trong CFG.static.layout (xem chú thích ở CFG). t đã có sẵn Start + 4 góc xích.
+  fixedBoard(R, t, lay) {
+    const tok = lay.trim().split(/\s+/), n = t.length;
+    if (tok.length !== n) throw new Error(`layout có ${tok.length} ô, bàn cần đúng ${n} ô`);
+    const MAP = { C: 'coin', 0: 'empty', H: 'hole', J: 'jail', B: 'back', E: 'eagle', N: 'nest', P: 'portal', D: 'dungeon' };
+    const cs = [];
+    // 'X0'..'X3' = xích đặt ở vị trí bất kỳ, số = khớp Boss nối tới (0 tay trái, 1 tay phải, 2 chân trước, 3 chân sau).
+    // Khi layout dùng Xn thì bỏ 4 xích góc mặc định; 'X' trơn vẫn là xích góc như bàn vuông.
+    if (tok.some(c => /^X\d$/.test(c))) {
+      t.forEach((x, i) => { if (x && x.chainId !== undefined) t[i] = null; });
+      const ids = tok.filter(c => /^X\d$/.test(c)).map(c => +c[1]);
+      if (ids.length !== 4 || new Set(ids).size !== 4 || ids.some(d => d > 3)) throw new Error('layout cần đúng 4 xích X0, X1, X2, X3');
+    }
+    tok.forEach((c, i) => {
+      if (/^X\d$/.test(c)) { const chainId = +c[1]; t[i] = { type: this.brokenChains.has(chainId) ? 'broken' : 'chain', chainId }; return; }
+      if (c === 'S' || c === 'X') {
+        if ((c === 'S') !== (i === 0) || (c === 'X') !== (t[i]?.type === 'chain' || t[i]?.type === 'broken'))
+          throw new Error(`layout ô ${i}: '${c}' sai vị trí (Start phải ở ô 0, X ở 4 góc)`);
+        return;
+      }
+      if (c === 'C') cs.push(i);
+      else if (c[0] === 'I') t[i] = { type: 'ice', n: +c.slice(1) || 2 };
+      else if (MAP[c]) t[i] = { type: MAP[c] };
+      else throw new Error(`layout ô ${i}: không hiểu ký hiệu '${c}'`);
+    });
+    cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });      // giá trị tăng dần theo thứ tự đường đi
+    return t;
+  }
+  // Mở rộng bản đồ: dựng ma trận lớn hơn, giữ nguyên tỉ lệ vị trí người chơi trên đường đi
+  expandMap() {
+    const oldN = this.board.length, frac = this.pos / oldN;
+    this.ringIdx++;
+    this.board = this.makeBoard(this.ringIdx);
+    this.baseBoard = this.board.map(t => ({ ...t }));
+    const n = this.board.length, ok = i => this.board[i].type === 'coin' || this.board[i].type === 'empty';
+    let p = Math.max(1, Math.round(frac * n));
+    for (let k = 0; k < n && !ok(p % n); k++) p++;
+    this.pos = p % n || 1;
+    if (this.clone) { this.clone = null; }
+  }
+  // Thử cả 36 cặp xúc xắc (cùng seed nên trượt băng, lửa Boss... cũng y hệt). Đường đi tự nhiên = 1 cặp không rơi vực,
+  // chọn KHÔNG phụ thuộc crash (nếu không người chơi được "lách" dưới crash và RTP vượt mục tiêu).
+  // Nếu đường đi đó làm payout vượt crash -> đổi sang 1 cặp rơi vực; không có cặp nào rơi vực -> Boss phun lửa.
   roll() {
-    const d = [this.ri(1, 6), this.ri(1, 6)], ev = [];
+    if (this.cfg.betMode === 'perRoll') return this.rollPaid();
+    const seed = this.rng() * 4294967296 >>> 0, base = this.state(), rng = this.rng, opts = [];
+    for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) {
+      this.load(base); this.rng = mulberry32(seed);
+      const res = this.play([a, b]);
+      opts.push({ res, st: this.state(), dead: !this.alive && !this.victory, over: this.payoutX() > this.crash });
+    }
+    this.rng = rng;
+    const pick = a => a[Math.floor(this.rng() * a.length)];
+    const live = opts.filter(o => !o.dead), kill = opts.filter(o => o.dead);
+    let o = live.length ? pick(live) : pick(kill);
+    if (o.over && kill.length) o = pick(kill);
+    this.load(o.st);
+    if (!o.over || o.dead) return o.res;
+    if (this.pos === 0) {      // đang ở ô xuất phát: không bắn ở đây, chạy lại cùng xúc xắc nhưng dừng trước vạch
+      this.load(base); this.rng = mulberry32(seed); this.noLap = true;
+      o = { res: this.play(o.res.dice) };
+      this.noLap = false; this.rng = rng;
+      if (!this.alive && !this.victory) return o.res;      // trên đường đã rơi vực thật
+    }
+    const events = o.res.events.filter(e => e.t !== 'bossFree' && e.t !== 'victory');
+    this.alive = false; this.victory = false; this.jackpot = 0; this.clone = null;
+    events.push({ t: 'strike' }, { t: 'dead', cause: 'strike' });
+    return { dice: o.res.dice, events };
+  }
+  // Mỗi ROLL là một lượt cược: thưởng = vàng nhặt trong lượt × multiplier lúc bắt đầu lượt. Rơi vực / thắng Boss = ván mới.
+  // Đang ở tù: lượt này (vẫn tốn 1 bet) là 1 lần tung 1 xúc xắc để ra tù, nhân vật không di chuyển
+  // Dungeon: lượt miễn phí (không tốn bet), đi vòng quanh bản đồ mini; đáp ô Exit thì ra, về lại ô Dungeon trên bàn chính
+  dungeonRoll() {
+    const tiles = this.cfg.dungeon.tiles, n = tiles.length, dg = this.dungeon, d = this.nextDie(), path = [];
+    for (let i = 1; i <= d; i++) path.push((dg.pos + i) % n);
+    dg.pos = path[d - 1]; dg.rolls++;
+    const exit = tiles[dg.pos] === 'E';
+    const payout = exit ? 0 : Math.round(tiles[dg.pos] * dg.bet * 100) / 100;
+    dg.total = Math.round((dg.total + payout) * 100) / 100;
+    if (exit) this.dungeon = null;
+    return { dice: [d], events: [{ t: 'dungeonRoll', d, path, exit, rolls: dg.rolls, total: dg.total }], payout, jackpot: 0, x: 1, free: true };
+  }
+  jailRoll() {
+    const d = this.nextDie(), j = this.cfg.jail, free = d >= j.winMin;
     this.rolls++;
-    this.advance(d[0] + d[1], ev, 'walk');
+    if (free) this.jailed = false;
+    const payout = free ? Math.round(j.pay * this.bet * 100) / 100 : 0;
+    return { dice: [d], events: [{ t: 'jailRoll', d, free }], payout, jackpot: 0, x: 1, jail: true };
+  }
+  rollPaid() {
+    if (this.dungeon) return this.dungeonRoll();
+    if (this.jailed) return this.jailRoll();
+    const d = [this.nextDie(), this.ri(1, 6)], x = this.mult();
+    this.rollGold = 0; this.rollFlat = 0;
+    if (!this.clone && this.cfg.dice === 1) d.length = 1;      // 1 xúc xắc (Phân thân thì 2: mỗi nhân vật 1 viên)
+    const events = this.play(d).events.filter(e => e.t !== 'dead' && e.t !== 'victory');
+    const died = !this.alive && !this.victory, won = this.victory;
+    if (died || events.some(e => e.t === 'empty')) events.forEach(e => { if (e.gold) e.gold = 0; });
+    const jackpot = won ? this.jackpot : 0;
+    const payout = died ? 0 : Math.round((this.rollGold * x + this.rollFlat) * this.bet * 100) / 100 + jackpot;
+    if (died && !won) {      // rơi vực: giữ nguyên bản đồ, chỉ quay về ô xuất phát và multiplier về x1
+      this.alive = true; this.pos = 0; this.clone = null; this.laps = 0; this.restoreMap();
+      events.push({ t: 'reset', why: 'hole', keep: true, pos: 0, ringIdx: this.ringIdx, board: this.board.map(t => ({ ...t })) });
+    } else if (won) {
+      this.alive = true; this.newRun();
+      events.push({ t: 'reset', why: 'boss', board: this.board.map(t => ({ ...t })), ringIdx: this.ringIdx });
+    }
+    return { dice: d, events, payout, jackpot, x };
+  }
+  play(d) {
+    const ev = [];
+    this.rolls++;
+    if (!this.clone) { this.step(this.cfg.dice === 1 ? d[0] : d[0] + d[1], 'A', ev); return { dice: d, events: ev }; }
+    this.clone.ttl--;
+    this.step(d[0], 'A', ev);
+    if (this.alive) {
+      if (this.clone) { this.swap(); this.step(d[1], 'B', ev); if (this.clone) this.swap(); }
+      else if (ev.some(e => e.t === 'lost')) this.step(d[1], 'A', ev);
+    }
+    if (this.alive && this.clone && (this.clone.pos === this.pos || this.clone.ttl <= 0)) {
+      this.clone = null; ev.push({ t: 'merge', pos: this.pos });
+    }
     return { dice: d, events: ev };
   }
-  advance(steps, ev, mode) {
-    const n = this.board.length, path = [], from = this.pos;
+  swap() { [this.pos, this.clone.pos] = [this.clone.pos, this.pos]; }
+  step(steps, who, ev, kind = 'move') {
+    const n = this.board.length, path = [];
     let lapped = false;
-    for (let i = 1; i <= steps; i++) { const p = (this.pos + i) % n; path.push(p); if (p === 0) { lapped = true; break; } }
-    this.pos = path[path.length - 1];
-    ev.push({ t: mode === 'walk' ? 'move' : 'teleport', from, path });
-    if (lapped) return this.doLap(ev);
-    this.resolve(ev, mode);
+    for (let i = 1; i <= steps; i++) {
+      const p = (this.pos + i) % n;
+      if (p === 0 && this.noLap) break;
+      path.push(p);
+      if (p === 0) { lapped = true; break; }
+    }
+    if (path.length) this.pos = path[path.length - 1];
+    // Mỗi lượt là 1 bet riêng: đi bộ chỉ nhận tiền của ô DỪNG LẠI. Riêng trượt băng: cộng tiền mọi ô coin trượt qua
+    const land = path.length ? this.board[path[path.length - 1]] : null;
+    const gold = kind === 'slide'
+      ? path.reduce((s, p) => s + (this.board[p].type === 'coin' ? this.board[p].val : 0), 0)
+      : land && land.type === 'coin' ? land.val : 0;
+    this.collect(gold);
+    ev.push({ t: kind, who, path, gold });
+    if (!path.length) return;
+    if (lapped) {      // dừng đúng ô Start: nhận startPay × bet (không nhân multiplier)
+      this.rollFlat = (this.rollFlat || 0) + (this.cfg.startPay || 0);
+      return this.doLap(ev);
+    }
+    this.resolve(ev, who, kind);
   }
   doLap(ev) {
     this.laps++;
+    if (this.clone) { this.clone = null; ev.push({ t: 'merge', pos: 0 }); }
     if (this.cfg.mode === 'static') {      // bàn giữ nguyên: Boss khè lửa phá vài ô, giá trị vàng còn lại tăng lên
       const st = this.cfg.static;
       const burnable = [];
-      this.board.forEach((t, i) => { if (t.type !== 'start' && t.type !== 'chain' && t.type !== 'broken' && t.type !== 'hole') burnable.push(i); });
-      const burnt = this.shuffle(burnable).slice(0, st.boardBurn || 0);
+      this.board.forEach((t, i) => { if (t.type === 'empty') burnable.push(i); });      // lửa chỉ phá ô 0x
+      const burnt = st.layout && st.burnOrder      // bàn cố định: đốt theo thứ tự cố định, không random
+        ? st.burnOrder.filter(i => this.board[i]?.type === 'empty').slice(0, st.boardBurn || 0)
+        : this.shuffle(burnable).slice(0, st.boardBurn || 0);
       burnt.forEach(i => { this.board[i] = { type: 'hole' }; });
       const g = st.coinLapGrowth || 1;
-      this.board.forEach(t => { if (t.type === 'coin') t.val = Math.round(t.val * g * 100) / 100; });
+      const goldGrowth = [];
+      this.board.forEach((tile, pos) => {
+        if (tile.type !== 'coin') return;
+        const previous = tile.val;
+        tile.val = Math.round(previous * g * 100) / 100;
+        if (tile.val > previous) goldGrowth.push({ pos, previous, value: tile.val });
+      });
       this.pos = 0;
-      ev.push({ t: 'lap', laps: this.laps, mult: this.mult(), grow: false, ringIdx: this.ringIdx, board: this.board.map(x => ({ ...x })), holes: this.holeCount(this.ringIdx), burnt: burnt.length });
+      ev.push({ t: 'lap', laps: this.laps, mult: this.mult(), grow: false, ringIdx: this.ringIdx, board: this.board.map(x => ({ ...x })), burnt, goldGrowth });
       return;
     }
     const grow = this.cfg.mode !== 'static' && this.ringIdx < this.cfg.rings.length - 1;
@@ -447,26 +1043,63 @@ class DiceGame {
     ev.push({ t: 'lap', laps: this.laps, mult: this.mult(), grow, ringIdx: this.ringIdx,
       board: this.board.map(x => ({ ...x })), holes: this.holeCount(this.ringIdx) });
   }
-  resolve(ev, mode) {
+  resolve(ev, who, kind = 'move') {
     const tile = this.board[this.pos];
     switch (tile.type) {
-      case 'coin': {
-        this.coins += tile.val; const ev0 = { t: 'coin', val: tile.val, coins: this.coins, pos: this.pos };
-        if (this.cfg.mode === 'static' && this.cfg.static.flip) {
-          const rc = this.cfg.static.holeChance, pR = Math.min(rc.max, rc.base + rc.perLap * this.laps);
-          this.board[this.pos] = this.rng() < pR ? { type: 'hole' } : { type: 'empty' }; ev0.flip = { ...this.board[this.pos] };
-        }
-        ev.push(ev0); break;
+      case 'hole':
+        if (this.clone) {         // còn phân thân: chỉ mất token này, token kia thành nhân vật chính
+          this.pos = this.clone.pos; this.clone = null;
+          ev.push({ t: 'lost', who, pos: this.pos });
+        } else { this.alive = false; ev.push({ t: 'hole' }); ev.push({ t: 'dead', cause: 'hole' }); }
+        break;
+      case 'ice': this.step(tile.n ?? this.ri(...this.cfg.ice.slide), who, ev, 'slide'); break;
+      case 'empty':     // ô 0x: đứng yên tại chỗ nhưng lượt này không có thưởng
+        if (kind === 'slide') break;      // trượt băng dừng ở ô 0x: vẫn giữ tiền trượt (chỉ mất khi rơi vực)
+        this.rollGold = 0; ev.push({ t: 'empty', who }); break;
+      case 'eagle': {   // đại bàng gắp nhân vật thả xuống ô ra (phía sau). Lượt này không có thưởng
+        const to = this.board.findIndex(t => t.type === 'nest');
+        if (to >= 0) { ev.push({ t: 'eagle', who, from: this.pos, to }); this.pos = to; }
+        break;
       }
-      case 'hole': this.alive = false; ev.push({ t: 'hole' }); ev.push({ t: 'dead', cause: 'hole' }); break;
+      case 'jail':      // nhà tù: lượt sau phải tung xúc xắc để ra (chỉ có ở chế độ perRoll)
+        if (this.cfg.betMode === 'perRoll') { this.jailed = true; ev.push({ t: 'jail', who }); }
+        break;
+      case 'dungeon':   // vào Dungeon: các lượt sau miễn phí cho tới khi đáp ô Exit (chỉ có ở chế độ perRoll)
+        if (this.cfg.betMode === 'perRoll' && this.cfg.dungeon) { this.dungeon = { pos: 0, rolls: 0, total: 0, bet: this.bet }; ev.push({ t: 'dungeon', who }); }
+        break;
+      case 'back':      // quay về ô xuất phát (không tính là qua vòng)
+        ev.push({ t: 'back', who, from: this.pos }); this.pos = 0; break;
+      case 'expand': {  // mở rộng bản đồ thêm đường đi
+        if (this.ringIdx >= this.cfg.rings.length - 1) break;
+        this.expandMap();
+        ev.push({ t: 'expand', ringIdx: this.ringIdx, pos: this.pos, board: this.board.map(x => ({ ...x })) });
+        break;
+      }
+      case 'portal': {
+        const to = this.board.findIndex((t, i) => t.type === 'portal' && i !== this.pos);
+        if (to >= 0) { ev.push({ t: 'portal', who, from: this.pos, to }); this.pos = to; }
+        break;
+      }
+      case 'split': {
+        if (this.clone) { this.clone.ttl = this.cfg.split.ttl; ev.push({ t: 'splitRefresh' }); break; }
+        const n = this.board.length;
+        for (let k = 0; k < n; k++) {      // phân thân xuất hiện ở ô an toàn gần nhất phía đối diện bàn
+          const q = (this.pos + Math.floor(n / 2) + k) % n;
+          if (q !== this.pos && (this.board[q].type === 'coin' || this.board[q].type === 'magnet')) {
+            this.clone = { pos: q, ttl: this.cfg.split.ttl };
+            ev.push({ t: 'split', pos: q });
+            break;
+          }
+        }
+        break;
+      }
       case 'magnet': {
         const n = this.board.length, pulled = [];
         for (const d of [-1, 1]) {
           const p = (this.pos + d + n) % n;
           if (this.board[p] && this.board[p].type === 'coin') {
             pulled.push({ pos: p, val: this.board[p].val });
-            this.coins += this.board[p].val;
-            this.board[p] = { type: 'empty' };
+            this.collect(this.board[p].val);
           }
         }
         ev.push({ t: 'magnet', pulled, coins: this.coins });
@@ -475,7 +1108,7 @@ class DiceGame {
       case 'chain':
         this.chains++; this.brokenChains.add(tile.chainId);
         this.board[this.pos] = { type: 'broken', chainId: tile.chainId };
-        ev.push({ t: 'chain', n: this.chains, id: tile.chainId });
+        ev.push({ t: 'chain', n: this.chains, id: tile.chainId, ringIdx: this.ringIdx, board: this.board.map(x => ({ ...x })) });
         if (this.chains >= this.cfg.chainTotal) {       // đủ 4 xích: Boss thoát -> vòng quay Jackpot
           const r = this.spinWheel(); this.jackpot = r.prize; this.alive = false; this.victory = true;
           ev.push({ t: 'bossFree', spins: r.spins, prize: r.prize }); ev.push({ t: 'victory' });
@@ -507,49 +1140,133 @@ class DiceGame {
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en', { maximumFractionDigits: 2 });
-const G = new DiceGame(CFG);
+// Reward hiển thị dạng multiplier (x của bet), đã nhân multiplier vòng hiện tại = đúng bằng payout nếu chỉ nhặt ô đó
+const dispMult = () => PER_ROLL ? hudMult : G.mult();
+const fx = v => 'x' + (Math.round(v * dispMult() * 100) / 100);
+// RNG thật cho xúc xắc / vòng quay: crypto.getRandomValues (CSPRNG của trình duyệt) thay cho Math.random
+const trueRng = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+const G = new DiceGame(CFG, trueRng);
 let balance = CFG.startBalance, betIdx = 2, busy = false, playing = false, curBoard = null, curRing = 0;
 const cellEls = {};
-const T = 40, P = 440, COS = Math.cos(32 * Math.PI / 180);
-let curIdx = 0;
-const ringOf = (x, y) => Math.max(Math.abs(x - 5), Math.abs(y - 5));
+const EIGHT = CFG.mode === 'static' && CFG.static.shape === 'eight';
+// Bàn hình số 8 dọc: viền của 2 hình vuông [0..m]² (vòng trên) và [d..d+m]² (vòng dưới), chồng nhau (m-d+1)² ô.
+// Là 1 vòng kín 4(m+d) = 44 ô, không có ô giao; 2 vòng nối qua 2 ô eo (m,d) và (d,m), giữa 2 ô eo là khoảng trống cho Boss.
+// m=7, d=4: eo rộng (2 ô eo cách nhau 6 ô theo chiều ngang màn hình).
+// Xoay để Start (index 0) nằm cạnh mũi dưới; 4 xích (index 10/21/32/43) rơi đúng 2 mũi trên/dưới và 2 ô eo.
+function eightCells(m = 7, d = 4) {
+  const s = [];
+  for (let x = 0; x <= m; x++) s.push([x, 0]);
+  for (let y = 1; y < d; y++) s.push([m, y]);
+  for (let x = m; x <= m + d; x++) s.push([x, d]);
+  for (let y = d + 1; y <= d + m; y++) s.push([m + d, y]);
+  for (let x = d + m - 1; x >= d; x--) s.push([x, d + m]);
+  for (let y = d + m - 1; y > m; y--) s.push([d, y]);
+  for (let x = d; x >= 0; x--) s.push([x, m]);
+  for (let y = m - 1; y >= 1; y--) s.push([0, y]);
+  return s.slice(23).concat(s.slice(0, 23));
+}
+const EIGHT_CELLS = EIGHT ? eightCells() : null;
+const EIGHT_BOSS = { x: 5, y: 5, w: 2, h: 2, bw: 150 };      // Bệ vừa đủ cho Boss ở khoảng trống giữa hai ô eo
+const GRID = EIGHT ? 12 : CFG.grid, T = 40, P = GRID * T, COS = Math.cos(32 * Math.PI / 180);
+document.documentElement.style.setProperty('--P', P + 'px');
+let curIdx = 0, boardOverview = false;
+const PER_ROLL = CFG.betMode === 'perRoll';
+let hudMult = 1, hudLap = 0, hudChains = 0, lastWin = 0, totalWin = 0;
+if (PER_ROLL) { $('coins').firstChild.textContent = 'LAST WIN'; $('pot').firstChild.textContent = 'TOTAL WIN'; }
+// Kích thước ring (cạnh hình vuông, tính bằng ô) chứa ô (x, y): ring ngoài cùng = GRID
+const ringOf = (x, y) => 2 * Math.max(Math.abs(x - (GRID - 1) / 2), Math.abs(y - (GRID - 1) / 2)) + 1;
 const cellPos = (x, y) => ({ left: x * T + 'px', top: y * T + 'px' });
 const KNIGHT = `<img src="assets/knight.png" alt="">`;
-const SP = {
- flag:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="34" rx="8" ry="2.2" fill="#0004"/><rect x="18" y="8" width="2.6" height="26" rx="1.2" fill="#6b7076"/><path d="M20.6 9 h12 l-3 4 l3 4 h-12Z" fill="#e5484d"/></svg>`,
- coin:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="34" rx="9" ry="2.3" fill="#0004"/><circle cx="20" cy="19" r="11.5" fill="#caa028"/><circle cx="20" cy="19" r="11.5" fill="none" stroke="#9a7416" stroke-width="2"/><circle cx="20" cy="19" r="7.3" fill="#f3cf5e"/><text x="20" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#976a11">$</text></svg>`,
- magnet:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="35" rx="9" ry="2.3" fill="#0004"/><path d="M13 9 a7 7 0 0 1 14 0 v11 h-5 v-11 a2 2 0 0 0-4 0 v11 h-5Z" fill="#c23b3b" stroke="#7a1f1f" stroke-width="1.4"/><rect x="8" y="20" width="5" height="7.5" rx="1.3" fill="#d7dade" stroke="#8d9299" stroke-width="1.2"/><rect x="27" y="20" width="5" height="7.5" rx="1.3" fill="#d7dade" stroke="#8d9299" stroke-width="1.2"/></svg>`,
- chest:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="35" rx="12" ry="2.6" fill="#0004"/><rect x="8" y="18" width="24" height="15" rx="2" fill="#8a5a2b"/><path d="M8 18 Q8 9 20 9 Q32 9 32 18Z" fill="#a66d34"/><rect x="8" y="22" width="24" height="3.2" fill="#5c3a16"/><rect x="6" y="15.5" width="28" height="3.2" rx="1.6" fill="#f0c04a"/><rect x="17" y="21" width="6" height="7.5" rx="1" fill="#f0c04a"/><circle cx="20" cy="25" r="1.5" fill="#5c3a16"/><rect x="10" y="30" width="20" height="1.6" fill="#f0c04a" opacity=".5"/></svg>`
+const TILE_ART = {
+  coin: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <circle cx="14" cy="14" r="11.5" fill="#caa028" stroke="#8b6214" stroke-width="2"/>
+    <circle cx="14" cy="14" r="8" fill="#ffe382"/>
+    <text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="900" fill="#80540d">$</text>
+  </svg>`,
+  magnet: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M4 24V13a10 10 0 0 1 20 0v11h-6V13a4 4 0 0 0-8 0v11Z"
+          fill="#c23b3b" stroke="#7a1f1f" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M4 19h6v5H4Zm14 0h6v5h-6Z"
+          fill="#eef1f6" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>`,
+  ice: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" filter="drop-shadow(0 0 1px #1f6d93)">
+      <path d="M14 3v22M4.5 8.5l19 11M4.5 19.5l19-11"/>
+      <path d="M11 5l3 3 3-3M11 23l3-3 3 3M4 12l4-1-1-4M24 16l-4 1 1 4M4 16l4 1-1 4M24 12l-4-1 1-4"/>
+    </g>
+  </svg>`,
+  portal: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <circle cx="14" cy="14" r="11" fill="#2a0f5c" stroke="#e2c9ff" stroke-width="2"/>
+    <path d="M14 5a9 9 0 0 1 9 9 6 6 0 0 1-6 6 4 4 0 0 1-4-4 2.5 2.5 0 0 1 2.5-2.5" fill="none" stroke="#c8a2ff" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14 23a9 9 0 0 1-9-9 6 6 0 0 1 6-6 4 4 0 0 1 4 4" fill="none" stroke="#7fe3ff" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`,
+  back: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M22 20v-6a5 5 0 0 0-5-5H8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12.5 4 6 9l6.5 5Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>`,
+  expand: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="drop-shadow(0 0 1px #0b4a22)">
+      <path d="M5 11V5h6M23 11V5h-6M5 17v6h6M23 17v6h-6"/><path d="M14 9v10M9 14h10"/>
+    </g>
+  </svg>`,
+  eagle: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M14 11c-3-5-8-6-12-5 3 1 5 3 6 6-2 0-4 1-5 3 3-1 6 0 8 2l3 4 3-4c2-2 5-3 8-2-1-2-3-3-5-3 1-3 3-5 6-6-4-1-9 0-12 5Z"
+          fill="#5a3a1c" stroke="#2a1a0a" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="14" cy="10.5" r="2.6" fill="#f4efe6" stroke="#2a1a0a" stroke-width="1"/>
+    <path d="M14 12l1.6 1.4L14 14.6Z" fill="#ffc22e" stroke="#7a5a10" stroke-width=".6"/>
+    <path d="M12 21l-1 3M16 21l1 3" stroke="#ffc22e" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`,
+  nest: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <ellipse cx="14" cy="17" rx="10" ry="5.5" fill="#8a5a2b" stroke="#4a2e12" stroke-width="1.4"/>
+    <path d="M5 16c3 2 6 2.5 9 2.5s6-.5 9-2.5M6 19c3 1.5 5.5 2 8 2s5-.5 8-2" stroke="#c48a4a" stroke-width="1.1" fill="none"/>
+    <path d="M14 4v8M10.5 8.5 14 12l3.5-3.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  jail: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <rect x="4" y="5" width="20" height="19" rx="2" fill="#2b2f3a" stroke="#11131a" stroke-width="1.5"/>
+    <path d="M4 9h20M4 20h20" stroke="#9aa3b5" stroke-width="2"/>
+    <path d="M8.5 5v19M14 5v19M19.5 5v19" stroke="#d7dce6" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="11" y="12" width="6" height="5" rx="1" fill="#ffcc3d" stroke="#7a5a10" stroke-width="1"/>
+  </svg>`,
+  dungeon: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M4 25V12l3-3v-4h3v3h2V5h4v3h2V5h3v4l3 3v13Z" fill="#6c6f7c" stroke="#262833" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M10 25v-7a4 4 0 0 1 8 0v7Z" fill="#1a0f2e" stroke="#ffcc3d" stroke-width="1.4"/>
+    <circle cx="14" cy="20" r="1.6" fill="#ffcc3d"/>
+  </svg>`,
+  split: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <g fill="#ffffff" stroke="#0e4a66" stroke-width="1.4">
+      <circle cx="9" cy="8" r="3.6"/><path d="M3.5 22c0-5 2.4-8 5.5-8s5.5 3 5.5 8Z"/>
+      <circle cx="19" cy="8" r="3.6" fill="#bff1ff"/><path d="M13.5 22c0-5 2.4-8 5.5-8s5.5 3 5.5 8Z" fill="#bff1ff"/>
+    </g>
+  </svg>`
 };
-const resetToken = () => { const token = $('token'), k = token.firstChild; token.classList.remove('fall-hidden'); k.className = 'k'; k.innerHTML = KNIGHT; };
+const tok = who => $(who === 'B' ? 'token2' : 'token');
+const resetToken = () => {
+  for (const id of ['token', 'token2']) { const token = $(id), k = token.firstChild; token.classList.remove('fall-hidden'); k.className = 'k'; k.innerHTML = KNIGHT; }
+  $('token2').classList.remove('on'); boardOverview = false;
+};
 resetToken();
 
 // build cells (3 faces each: top, +y side, +x side)
-for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
-  if (ringOf(x, y) < 2) continue;
+const EIGHT_SET = new Set((EIGHT_CELLS || []).map(c => c.join(',')));
+for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
+  if (EIGHT ? !EIGHT_SET.has(x + ',' + y) : ringOf(x, y) < CFG.rings[0].size) continue;
   const d = document.createElement('div'); d.className = 'cell locked'; Object.assign(d.style, cellPos(x, y));
-  d.innerHTML = '<i class="sa"></i><i class="sb"></i><div class="t"></div><div class="ic"><span></span></div>';
+  d.innerHTML = '<i class="sa"></i><i class="sb"></i><div class="t"></div><div class="tile-value"><span></span></div>';
   $('cells').appendChild(d); cellEls[x + ',' + y] = d;
 }
 // dice pips
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function setDie(el, v) { el.innerHTML = [...Array(9)].map((_, i) => `<i class="${PIPS[v].includes(i) ? 'on' : ''}"></i>`).join(''); }
-setDie($('d0'), 6); setDie($('d1'), 6);
+function setDieStart(el) { el.innerHTML = '<i style="grid-column:2;grid-row:2;font-size:0.6em;color:#ffcf6a;text-shadow:0 0 3px #000">★</i>'; }
+setDie($('d0'), 6); setDie($('d1'), 6); if (CFG.dice === 1) $('d1').style.display = 'none';
 
-function tileHTML(t) {
-  const b = G.bet || CFG.bets[betIdx];
-  switch (t.type) {
-    case 'start': return SP.flag;
-    case 'coin': return `${SP.coin}<span class="lbl">${fmt(t.val * b)}</span>`;
-    case 'hole': return '';
-    case 'empty': return '';
-    case 'magnet': return SP.magnet;
-    case 'chain': return SP.chest;
-    case 'broken': return `<span style="opacity:.45">${SP.chest}</span>`;
-  }
-  return '';
+function renderTileContent(el, tile) {
+  el.querySelector('.t').innerHTML = TILE_ART[tile?.type] ?? '';
+  el.querySelector('.tile-value span').textContent =
+    tile?.type === 'coin' ? fx(tile.val)
+    : tile?.type === 'ice' && tile.n ? '»' + tile.n      // số ô sẽ trượt
+    : tile?.type === 'start' && PER_ROLL && CFG.startPay ? 'x' + CFG.startPay : '';
 }
-const icOf = el => el.querySelector('.ic>span');
 
 function bindBossArtwork(board, cells) {
   const anchors = [];
@@ -563,105 +1280,130 @@ function bindBossArtwork(board, cells) {
 
 function renderBoard(board, ringIdx, animate) {
   curBoard = board; curRing = ringIdx;
-  const r = ringIdx + 2, cells = ringCells(CFG.rings[ringIdx].size, 11);
+  if (EIGHT) return renderEight(board, animate);
+  const r = CFG.rings[ringIdx].size, cells = ringCells(r, GRID);
   for (const k in cellEls) {
     const [x, y] = k.split(',').map(Number), el = cellEls[k], rr = ringOf(x, y);
     el.className = 'cell ' + (rr > r ? 'locked' : rr < r ? 'inner' : ''); el.style.animationDelay = '';
-    icOf(el).innerHTML = '';
+    if (rr !== r) renderTileContent(el);
   }
   cells.forEach(([x, y], i) => {
     const el = cellEls[x + ',' + y];
-    el.className = 'cell ty-' + board[i].type + (animate ? ' unlock' : '');
+    el.className = 'cell ty-' + board[i].type + (board[i].big ? ' big' : '') + (animate ? ' unlock' : '');
     el.style.animationDelay = animate ? (i * 25) + 'ms' : '';
-    icOf(el).innerHTML = tileHTML(board[i]);
+    renderTileContent(el, board[i]);
   });
   bindBossArtwork(board, cells);
   // boss pit covers everything inside the ring
-  const inner = ringIdx + 1, b = $('boss'), lo = (5 - inner) * T, sz = (2 * inner + 1) * T;
+  const b = $('boss'), lo = ((GRID - r) / 2 + 1) * T, sz = (r - 2) * T;
   Object.assign(b.style, { left: lo + 'px', top: lo + 'px', width: sz + 'px', height: sz + 'px' });
   b.style.setProperty('--bw', Math.min(sz * 0.57, 210) + 'px');
 }
-function setTile(pos, tile) {
-  const [x, y] = tileXY(pos), el = cellEls[x + ',' + y];
-  el.className = 'cell ty-' + tile.type + ' flip'; icOf(el).innerHTML = tileHTML(tile);
-  updateHUD(); setTimeout(() => el.classList.remove('flip'), 700);
+function renderEight(board, animate) {
+  EIGHT_CELLS.forEach(([x, y], i) => {
+    const el = cellEls[x + ',' + y];
+    el.className = 'cell ty-' + board[i].type + (board[i].big ? ' big' : '') + (animate ? ' unlock' : '');
+    el.style.animationDelay = animate ? (i * 25) + 'ms' : '';
+    renderTileContent(el, board[i]);
+  });
+  bindBossArtwork(board, EIGHT_CELLS);
+  const b = $('boss'), r = EIGHT_BOSS;
+  Object.assign(b.style, { left: r.x * T + 'px', top: r.y * T + 'px', width: r.w * T + 'px', height: r.h * T + 'px' });
+  b.style.setProperty('--bw', r.bw + 'px');
+  b.classList.add('bare');
 }
-function tileXY(i) { return ringCells(CFG.rings[curRing].size, 11)[i]; }
+function tileXY(i) { return EIGHT ? EIGHT_CELLS[i] : ringCells(CFG.rings[curRing].size, GRID)[i]; }
 const proj = (x, y) => ({ x: (x - y) * 0.7071, y: (x + y) * 0.7071 * COS });
 function updateCamera() {
   const { clientWidth: width, clientHeight: height } = $('board');
+  const camera = $('cam');
+  if (boardOverview) {
+    const k = P / 440;      // 675/660 được chỉnh cho bàn 11x11 (440px): co theo kích thước bàn hiện tại
+    const scale = Math.min(1.5, width / (675 * k), height / (660 * k));
+    camera.style.transform = `translateY(${height * (EIGHT ? -.07 : .02)}px) scale(${scale})`;      // bàn số 8 dọc cao hơn: đẩy lên cho khỏi bị nút ROLL che
+    return;
+  }
   const position = $('token')._p || { x: P / 2, y: P / 2 };
   const point = proj(position.x - P / 2, position.y - P / 2);
   const scale = Math.min(1.5, Math.max(.50, Math.min(width / 485, height / 590)));
   const anchorX = width * (curIdx === 0 && width < height ? .72 : .48);
   const anchorY = height * (curIdx === 0 ? .68 : .59);
-  $('cam').style.transform = `translate(${anchorX - width / 2}px,${anchorY - height / 2}px) scale(${scale}) translate(${-point.x}px,${-point.y}px)`;
+  camera.style.transform = `translate(${anchorX - width / 2}px,${anchorY - height / 2}px) scale(${scale}) translate(${-point.x}px,${-point.y}px)`;
 }
-function placeToken(i) {
-  const [x, y] = tileXY(i), t = $('token');
-  curIdx = i; t.style.left = x * T + 'px'; t.style.top = y * T + 'px'; t._p = { x: x * T + T / 2, y: y * T + T / 2 }; updateCamera();
+function placeToken(i, who = 'A') {
+  const [x, y] = tileXY(i), t = tok(who);
+  t.style.left = x * T + 'px'; t.style.top = y * T + 'px'; t._p = { x: x * T + T / 2, y: y * T + T / 2 };
+  if (who === 'A') { curIdx = i; updateCamera(); }
 }
-function tokenCenter() {
-  const r = $('token').firstChild.getBoundingClientRect(), v = $('board').getBoundingClientRect();
+function jumpToken(i, who = 'A') {
+  const t = tok(who);
+  t.style.transitionDuration = '0ms'; placeToken(i, who); void t.offsetWidth; t.style.transitionDuration = '';
+}
+function tokenCenter(who = 'A') {
+  const r = tok(who).firstChild.getBoundingClientRect(), v = $('board').getBoundingClientRect();
   return { x: r.left + r.width / 2 - v.left, y: r.top + r.height / 2 - v.top };
 }
-function floatTxt(txt, color) {
-  const c = tokenCenter(), d = document.createElement('div'); d.className = 'float';
+function floatTxt(txt, color, who = 'A') {
+  const c = tokenCenter(who), d = document.createElement('div'); d.className = 'float';
   d.style.left = c.x + 'px'; d.style.top = c.y + 'px'; d.style.color = color; d.textContent = txt;
   $('fx').appendChild(d); setTimeout(() => d.remove(), 1200);
-}
-function updateNums() {
-  $('nums').innerHTML = '';
-  if (!playing) return;
-  const n = curBoard.length;
-  for (let d = 2; d <= 12; d++) {
-    const i = (G.pos + d) % n; const [x, y] = tileXY(i);
-    const e = document.createElement('div'); e.className = 'num' + (d === 2 ? ' first' : ''); Object.assign(e.style, cellPos(x, y));
-    e.innerHTML = `<div class="bbx"><span>${d}</span></div>`; $('nums').appendChild(e);
-    if (i === 0) break;
-  }
 }
 function bump(id) { const e = $(id); e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
 function updateHUD() {
   const bet = CFG.bets[betIdx];
   $('bal').textContent = fmt(balance); $('betV').textContent = bet;
-  $('levelTag').textContent = 'LV. ' + (playing ? G.laps + 1 : 1);
+  $('levelTag').textContent = 'LV. ' + (playing ? (PER_ROLL ? hudLap : G.laps) + 1 : 1);
   $('xpFill').style.width = (playing ? curIdx / curBoard.length * 100 : 0) + '%';
-  $('mult').lastChild.textContent = 'x' + (playing ? G.mult() : 1);
-  $('coins').lastChild.textContent = fmt(playing ? G.coins * G.bet : 0);
-  $('pot').lastChild.textContent = fmt(playing ? G.cashValue() : 0);
-  $('cashV').textContent = fmt(playing ? G.cashValue() : 0);
-  $('cashBtn').disabled = !playing || busy || G.coins <= 0;
-  $('rollBtn').disabled = busy || (!playing && balance < bet);
-  $('rollLbl').textContent = 'ROLL';
-  $('betDn').disabled = $('betUp').disabled = playing || busy;
-  const used = playing ? G.chains : 0;
+  $('mult').lastChild.textContent = 'x' + (playing ? (PER_ROLL ? hudMult : G.mult()) : 1);
+  const used = playing ? (PER_ROLL ? hudChains : G.chains) : 0;
   $('chainCount').textContent = `${used}/${CFG.chainTotal}`;
   $('chainFill').style.height = `${used / CFG.chainTotal * 100}%`;
-  $('cashBtn').hidden = !playing;
+  if (PER_ROLL) {
+    $('coins').lastChild.textContent = fmt(lastWin);
+    $('pot').lastChild.textContent = fmt(totalWin);
+    $('rollBtn').disabled = busy || balance < bet;
+    $('betDn').disabled = $('betUp').disabled = busy;
+    $('cashBtn').hidden = true;
+  } else {
+    $('coins').lastChild.textContent = fmt(playing ? G.coins * G.bet : 0);
+    $('pot').lastChild.textContent = fmt(playing ? G.cashValue() : 0);
+    $('cashV').textContent = fmt(playing ? G.cashValue() : 0);
+    $('cashBtn').disabled = !playing || busy || G.coins <= 0;
+    $('rollBtn').disabled = busy || (!playing && balance < bet);
+    $('betDn').disabled = $('betUp').disabled = playing || busy;
+    $('cashBtn').hidden = !playing;
+  }
+  $('rollLbl').textContent = 'ROLL';
 }
 function banner(t, s) { $('bnT').textContent = t; $('bnS').textContent = s || ''; const b = $('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function log(t) { $('log').textContent = t; }
 
-async function rollDice(d) {
+// landOnStart: lượt này về tới Start (xúc xắc thừa bước cũng dừng ở Start) -> mặt xúc xắc hiện ★ thay cho số
+async function rollDice(d, landOnStart = false) {
+  const two = d.length > 1;
+  $('d1').style.display = two ? '' : 'none';
   $('d0').classList.add('rolling'); $('d1').classList.add('rolling');
   for (let i = 0; i < 9; i++) { setDie($('d0'), 1 + (Math.random() * 6 | 0)); setDie($('d1'), 1 + (Math.random() * 6 | 0)); await sleep(60); }
   $('d0').classList.remove('rolling'); $('d1').classList.remove('rolling');
-  setDie($('d0'), d[0]); setDie($('d1'), d[1]);
-  await sleep(200);
+  if (landOnStart) { setDieStart($('d0')); if (two) setDieStart($('d1')); }
+  else { setDie($('d0'), d[0]); if (two) setDie($('d1'), d[1]); }
+  // Highlight dice before moving
+  $('d0').classList.add('highlight'); if (two) $('d1').classList.add('highlight');
+  await sleep(700);
+  $('d0').classList.remove('highlight'); if (two) $('d1').classList.remove('highlight');
 }
-async function hopPath(path) {
-  $('nums').innerHTML = '';
-  const token = $('token'), k = token.firstChild;
+async function hopPath(path, who = 'A', slide = false) {
+  const token = tok(who), k = token.firstChild;
   let skipped = 0;
   for (let i = 0; i < path.length; i++) {
     const p = path[i], finalStep = i === path.length - 1;
     // A hole is crossed in a longer jump unless it is the actual roll destination.
     if (!finalStep && curBoard[p].type === 'hole') { skipped++; continue; }
-    const duration = 170 + skipped * 90;
+    const duration = (slide ? 120 : 170) + skipped * 90;
     token.style.transitionDuration = (duration - 10) + 'ms';
     k.style.animationDuration = duration + 'ms';
-    placeToken(p); k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop');
+    placeToken(p, who);
+    if (!slide) { k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); }
     await sleep(duration);
     skipped = 0;
   }
@@ -714,8 +1456,8 @@ async function playWheel(ev) {
 }
 
 // ===================== ABYSS FALL =====================
-async function playFall() {
-  const token = $('token'), knight = token.firstChild.querySelector('img');
+async function playFall(who = 'A') {
+  const token = tok(who), knight = token.firstChild.querySelector('img');
   if (!knight) return;
   const r = knight.getBoundingClientRect(), board = $('board').getBoundingClientRect();
   const falling = knight.cloneNode();
@@ -726,39 +1468,268 @@ async function playFall() {
   await sleep(1150);
   falling.remove();
 }
+async function vanish(who) {
+  const k = tok(who).firstChild;
+  k.classList.add('tp-out'); await sleep(350); k.classList.remove('tp-out');
+}
+async function appear(who, to) {
+  const k = tok(who).firstChild;
+  jumpToken(to, who); k.classList.add('tp-in'); await sleep(400); k.classList.remove('tp-in');
+}
+function setOverview(on) { boardOverview = on; updateCamera(); }
+async function playStrike() {
+  const effects = document.createElement('div');
+  effects.className = 'collapse-effects';
+  $('fx').appendChild(effects);
+  try {
+    await dropFireball(effects, cellEls[tileXY(curIdx).join(',')], effects.getBoundingClientRect());
+    await sleep(250);
+  } finally {
+    effects.remove();
+  }
+  if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
+  await playFall('A');
+}
 
 // ===================== EVENTS =====================
+function waitForAnimation(el, name, timeout) {
+  return new Promise(resolve => {
+    const finish = () => {
+      clearTimeout(timer);
+      el.removeEventListener('animationend', onEnd);
+      resolve();
+    };
+    const onEnd = event => {
+      if (event.target === el && event.animationName === name) finish();
+    };
+    const timer = setTimeout(finish, timeout);
+    el.addEventListener('animationend', onEnd);
+  });
+}
+
+async function playRockCollapse(positions) {
+  const effects = document.createElement('div');
+  effects.className = 'collapse-effects';
+  $('fx').appendChild(effects);
+  try {
+    const bounds = effects.getBoundingClientRect();
+    const boss = document.querySelector('.bossbb').getBoundingClientRect();
+    const mouth = BossAnimation.breatheFire?.() ?? {
+      x: boss.left + boss.width * .45,
+      y: boss.bottom - boss.width * .30
+    };
+    const flame = document.createElement('div');
+    flame.className = 'boss-flame';
+    Object.assign(flame.style, { left: mouth.x - bounds.left + 'px', top: mouth.y - bounds.top + 'px' });
+    effects.appendChild(flame);
+    await waitForAnimation(flame, 'flame-stream', 560);
+    flame.remove();
+
+    const targets = positions.map(pos => cellEls[tileXY(pos).join(',')]);
+    const impactBounds = effects.getBoundingClientRect();
+    await Promise.all(targets.map(cell => dropFireball(effects, cell, impactBounds)));
+    await sleep(320);
+    await Promise.all(targets.map(cell => {
+      cell.classList.add('rock-fall');
+      return waitForAnimation(cell, 'rock-fall', 730);
+    }));
+  } finally {
+    effects.remove();
+  }
+}
+
+async function dropFireball(effects, cell, bounds) {
+  const face = cell.querySelector('.t').getBoundingClientRect();
+  const x = face.left + face.width / 2 - bounds.left;
+  const y = face.top + face.height / 2 - bounds.top;
+  const fireball = document.createElement('div');
+  fireball.className = 'sky-fireball';
+  Object.assign(fireball.style, { left: x + 'px', top: y + 'px' });
+  fireball.style.setProperty('--drop-start', -y - 24 + 'px');
+  effects.appendChild(fireball);
+  await waitForAnimation(fireball, 'fireball-drop', 620);
+  fireball.remove();
+  cell.classList.add('cracked');
+
+  for (const [dx, dy] of [[-25, -15], [-13, -24], [12, -23], [24, -12]]) {
+    const chip = document.createElement('div');
+    chip.className = 'rock-chip';
+    Object.assign(chip.style, { left: x + 'px', top: y + 'px' });
+    chip.style.setProperty('--chip-x', dx + 'px');
+    chip.style.setProperty('--chip-y', dy + 'px');
+    chip.style.setProperty('--chip-spin', dx * 4 + 'deg');
+    chip.style.setProperty('--chip-end-x', dx * 2 + 'px');
+    chip.style.setProperty('--chip-end-spin', dx * 12 + 'deg');
+    effects.appendChild(chip);
+  }
+}
+
+async function playGoldGrowth(growth) {
+  const coins = growth.map(({ pos, previous, value }) => {
+    const cell = cellEls[tileXY(pos).join(',')];
+    const label = cell.querySelector('.tile-value span');
+    label.textContent = fx(previous);
+    cell.classList.add('coin-upgrade');
+    return { cell, label, previous, value };
+  });
+  for (let step = 1; step <= 6; step++) {
+    await sleep(85);
+    for (const { label, previous, value } of coins) {
+      label.textContent = fx(previous + (value - previous) * step / 6);
+    }
+  }
+  await sleep(110);
+  coins.forEach(({ cell }) => cell.classList.remove('coin-upgrade'));
+}
+
 async function playEvents(events) {
   for (const e of events) {
     switch (e.t) {
-      case 'move': await hopPath(e.path); break;
-      case 'lap': {
-        if (CFG.mode === 'static') {
-          $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
-          const b = $('boss'); b.classList.remove('firebreath'); void b.offsetWidth; b.classList.add('firebreath');
+      case 'move':
+      case 'slide':
+        if (e.t === 'slide') { floatTxt('🧊 TRƯỢT!', '#bff1ff', e.who); log('🧊 Băng trơn – trượt thêm ' + e.path.length + ' ô, nhặt hết vàng trên đường trượt!'); await sleep(250); }
+        await hopPath(e.path, e.who, e.t === 'slide');
+        if (e.gold > 0) {
+          const amount = fx(e.gold);
+          floatTxt('+' + amount, '#ffd84a', e.who);
+          bump('coins'); bump('pot'); updateHUD(); log(`Nhặt thưởng ${amount}`);
         }
-        banner(`QUA VÒNG ${e.laps}!  x${e.mult}`, CFG.mode === 'static' ? `🔥 Boss khè lửa phá ${e.burnt} ô! Giá trị vàng tăng lên` : (e.grow ? `Ma trận mở rộng ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}` : 'Multiplier tăng'));
-        bump('mult'); await sleep(700);
-        renderBoard(e.board, e.ringIdx, e.grow);
-        placeToken(0); updateHUD(); await sleep(e.grow ? 1200 : 600);
+        break;
+      case 'empty':
+        floatTxt('0x', '#c9d1d6', e.who); log('⬜ Ô 0x – đứng yên tại chỗ nhưng lượt này không có thưởng'); await sleep(350); break;
+      case 'jail':
+        floatTxt('🔒 VÀO TÙ!', '#d7dce6', e.who); banner('🔒 VÀO TÙ!', 'Lượt sau phải tung xúc xắc để ra tù');
+        log('🔒 Nhà tù – lượt sau phải tung xúc xắc để ra'); bossSay(0.7); await sleep(900); break;
+      case 'dungeon':
+        floatTxt('🏰 DUNGEON!', '#d9b8ff', e.who); banner('🏰 DUNGEON!', 'Free game – roll miễn phí đến khi gặp ô EXIT');
+        log('🏰 Vào Dungeon – roll miễn phí nhận vàng'); await sleep(1000); break;
+      case 'back':
+        log('↩️ Ô Quay về – bạn bị đưa về vị trí xuất phát!');
+        floatTxt('↩️ VỀ START', '#ff9d5c', e.who);
+        await vanish(e.who);
+        await appear(e.who, 0);
+        break;
+      case 'expand':
+        banner('🛤️ MỞ ĐƯỜNG!', `Bản đồ mở rộng ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size} – thêm đường đi mới`);
+        log('🛤️ Bản đồ được mở rộng thêm đường đi!');
+        if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
+        boardOverview = true; updateCamera();
+        await sleep(500);
+        renderBoard(e.board, e.ringIdx, true);
+        jumpToken(e.pos, 'A');
+        await sleep(1300);
+        boardOverview = false; updateCamera();
+        bossSay(0.6);
+        break;
+      case 'portal':
+        log('🌀 Cổng dịch chuyển!');
+        await vanish(e.who);
+        await appear(e.who, e.to);
+        break;
+      case 'eagle':
+        floatTxt('🦅 ĐẠI BÀNG!', '#ffc27a', e.who);
+        log(e.to > e.from ? `🦅 Đại bàng chở bạn bay tới ${e.to - e.from} ô!` : `🦅 Đại bàng gắp bạn lùi ${e.from - e.to} ô!`);
+        await sleep(350);
+        await vanish(e.who);
+        await appear(e.who, e.to);
+        bossSay(0.5);
+        break;
+      case 'split':
+        banner('✂️ PHÂN THÂN!', `Mỗi nhân vật đi theo 1 xúc xắc trong ${CFG.split.ttl} lượt`);
+        log('✂️ Bạn bị chia đôi! Rơi vực chỉ mất 1 phân thân.');
+        $('token2').classList.add('on');
+        bossSay(0.5);
+        setOverview(true);
+        await appear('B', e.pos);
+        await sleep(700);
+        break;
+      case 'splitRefresh':
+        floatTxt('✂️ +' + CFG.split.ttl + ' lượt', '#7fe3ff'); await sleep(300); break;
+      case 'lost':
+        log('Một phân thân rơi xuống vực! Bạn vẫn còn 1 nhân vật.');
+        await playFall(e.who);
+        if (e.who === 'A') { $('token2').classList.remove('on'); jumpToken(e.pos, 'A'); $('token').classList.remove('fall-hidden'); }
+        $('token2').classList.remove('on', 'fall-hidden');
+        setOverview(false);
+        break;
+      case 'merge':
+        if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
+        if (curIdx !== e.pos) jumpToken(e.pos, 'A');
+        setOverview(false);
+        log('✂️ Hai phân thân hợp nhất.');
+        break;
+      case 'strike':
+        log('🔥 Boss phun lửa trúng chỗ bạn đứng!');
+        await playStrike();
+        bossSay(0.9);
+        break;
+      case 'reset': {
+        if (e.keep) {
+          banner('💀 RƠI XUỐNG VỰC', 'Mất thưởng lượt này – về ô xuất phát, multiplier về x1');
+          await sleep(1100);
+          resetBoss(); resetToken(); hudMult = 1; hudLap = 0; hudChains = 0; setOverview(false);
+          renderBoard(e.board, e.ringIdx, false);
+          jumpToken(0); updateHUD(); await sleep(400);
+          break;
+        }
+        const fell = e.why === 'hole';
+        banner(fell ? '💀 RƠI XUỐNG VỰC' : '👑 BOSS MỚI', fell ? 'Mất thưởng lượt này – về vòng 1, bàn mới' : 'Nhận Jackpot – bắt đầu ván mới');
+        await sleep(1100);
+        resetBoss(); resetToken();
+        hudMult = 1; hudLap = 0; hudChains = 0;
+        renderBoard(e.board, e.ringIdx, true); jumpToken(0);
+        updateHUD(); await sleep(700);
+        break;
+      }
+      case 'lap': {
+        const burnt = e.burnt ?? [];
+        const growth = e.goldGrowth ?? [];
+        const message = burnt.length ? `🔥 Boss khè lửa phá ${burnt.length} ô!`
+          : e.grow ? `Ma trận mở rộng ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}` : 'Multiplier tăng';
+        boardOverview = burnt.length > 0 || growth.length > 0;
+        if (!boardOverview) banner(`QUA VÒNG ${e.laps}!  x${e.mult}`, message);
+        try {
+          if (boardOverview) {
+            updateCamera();
+            await sleep(240);
+          } else {
+            await sleep(700);
+          }
+          if (burnt.length) {
+            try {
+              await playRockCollapse(burnt);
+            } catch (error) {
+              console.error('Could not play the tile collapse animation', error);
+            }
+          }
+          renderBoard(e.board, e.ringIdx, e.grow);
+          if (growth.length) await playGoldGrowth(growth);
+          if (boardOverview) banner(`QUA VÒNG ${e.laps}!  x${e.mult}`, message);
+        } finally {
+          boardOverview = false;
+          placeToken(0);
+        }
+        hudMult = e.mult; hudLap = e.laps;
+        renderBoard(e.board, e.ringIdx, false);      // cập nhật nhãn multiplier theo vòng mới
+        bossSay(0.6);
+        bump('mult');
+        updateHUD(); await sleep(e.grow ? 1200 : 600);
         log(`Hoàn thành vòng ${e.laps} – multiplier x${e.mult}`);
         break;
       }
-      case 'coin': floatTxt('+' + fmt(e.val * G.bet) + ' 🪙', '#ffd84a'); bump('coins'); bump('pot'); log(`Nhặt ${fmt(e.val * G.bet)} coin`); updateHUD(); await sleep(450); if (e.flip) { setTile(e.pos, e.flip); if (e.flip.type === 'hole') { floatTxt('TILE COLLAPSED!', '#ff785c'); log('The tile collapsed into the abyss!'); } await sleep(450); } break;
       case 'magnet': {
         if (e.pulled.length) {
-          floatTxt('+' + fmt(e.pulled.reduce((a, p) => a + p.val, 0) * G.bet) + ' 🧲', '#7fd4ff');
-          log(`🧲 Nam châm hút ${e.pulled.length} ô vàng xung quanh!`);
-          e.pulled.forEach(p => setTile(p.pos, { type: 'empty' }));
+          floatTxt('+' + fx(e.pulled.reduce((a, p) => a + p.val, 0)) + ' 🧲', '#7fd4ff');
+          log(`🧲 Nam châm nhận vàng từ ${e.pulled.length} ô xung quanh!`);
           bump('coins'); bump('pot');
         } else log('🧲 Không có vàng xung quanh để hút.');
         updateHUD(); await sleep(450); break;
       }
       case 'chain': {
-        BossAnimation.breakChain(e.id);
+        BossAnimation.breakChain(e.id); hudChains = e.n;
         floatTxt(`⛓️‍💥 ${e.n}/4`, '#ffb43d'); updateHUD(); log(`Tháo xích ${e.n}/4`);
-        if (e.n < 4) { banner(`⛓️ XÍCH ${e.n}/4`, `Còn ${4 - e.n} xích nữa để giải thoát Boss`); }
-        renderBoard(G.board, G.ringIdx, false); placeToken(G.pos);
+        if (e.n < 4) { banner(`⛓️ XÍCH ${e.n}/4`, `Còn ${4 - e.n} xích nữa để giải thoát Boss`); bossSay(0.9); }
+        renderBoard(e.board, e.ringIdx ?? G.ringIdx, false);
         await sleep(e.n < 4 ? 1300 : 600); break;
       }
       case 'bossFree': {
@@ -767,7 +1738,7 @@ async function playEvents(events) {
         await playWheel(e); break;
       }
       case 'victory': return 'victory';
-      case 'hole': log('Rơi xuống vực!'); await playFall(); break;
+      case 'hole': log('Rơi xuống vực!'); await playFall(); bossSay(0.85); break;
       case 'dead': return e.cause;
     }
   }
@@ -777,54 +1748,462 @@ async function playEvents(events) {
 // ===================== FLOW =====================
 async function onRoll() {
   if (busy) return;
-  if (!playing) {
-    const bet = CFG.bets[betIdx]; if (balance < bet) return;
+  const bet = CFG.bets[betIdx];
+  if (PER_ROLL) {
+    if (balance < bet) return;
+    if (!playing) {
+      G.start(bet); playing = true; lastWin = totalWin = 0; hudMult = 1; hudLap = 0; hudChains = 0;
+      resetBoss(); resetToken();
+      renderBoard(G.board, G.ringIdx, true); placeToken(0);
+    }
+    if (G.dungeon) { openDungeon(); return; }  // đang trong Dungeon: roll miễn phí trong popup
+    if (G.jailed) { openJail(); return; }      // đang ở tù: phải roll trong popup nhà tù
+    G.bet = bet; balance -= bet; lastWin = 0;
+  } else if (!playing) {
+    if (balance < bet) return;
     balance -= bet; G.start(bet); playing = true;
     resetBoss();
     resetToken();
-    renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD(); updateNums();
+    renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD();
     log('Tung xúc xắc để bắt đầu phiêu lưu!'); return;
   }
   busy = true; updateHUD();
-  const res = G.roll();
-  await rollDice(res.dice);
-  log(`🎲 ${res.dice[0]} + ${res.dice[1]} = ${res.dice[0] + res.dice[1]}`);
-  const cause = await playEvents(res.events);
-  busy = false;
-  if (cause) return endRound(cause === 'victory', cause);
-  updateHUD(); updateNums();
+  bossSay(0.1);
+  try {
+    const split = !!G.clone, res = G.roll();
+    await rollDice(res.dice, res.events.some(e => e.t === 'move' && e.who === 'A' && e.path.at(-1) === 0));
+    log(split ? `🎲 Phân thân A đi ${res.dice[0]} · B đi ${res.dice[1]}` : res.dice.length === 1 ? `🎲 Đi ${res.dice[0]} ô` : `🎲 ${res.dice[0]} + ${res.dice[1]} = ${res.dice[0] + res.dice[1]}`);
+    const cause = await playEvents(res.events);
+    if (PER_ROLL) {
+      lastWin = res.payout; totalWin += res.payout; balance += res.payout;
+      if (res.payout > 0) { floatTxt('+' + fmt(res.payout), '#7dffa0'); bump('coins'); bump('pot'); }
+      log(res.payout > 0 ? `Thưởng lượt này: +${fmt(res.payout)} (x${res.x})` : 'Lượt này không có thưởng');
+      pushHistory({ label: split ? `🎲 ${res.dice[0]} | ${res.dice[1]}` : res.dice.length === 1 ? `🎲 ${res.dice[0]}` : `🎲 ${res.dice[0]}+${res.dice[1]}`, bet, payout: res.payout, note: eventIcons(res.events) });
+      coldStreak = res.payout > 0 ? 0 : coldStreak + 1;
+      if (res.payout >= 5 * bet) bossSay(0.9); else if (coldStreak >= 3) bossSay(0.4);
+    } else if (cause) endRound(cause === 'victory', cause);
+  } finally {
+    busy = false;
+    updateHUD();
+  }
+  if (PER_ROLL && G.dungeon) openDungeon();
+  else if (PER_ROLL && G.jailed) openJail();
 }
+
+// ===================== POPUP DICE =====================
+const popupDieFaces = [
+  { turn: 'rotateY(0deg)', x: 0, y: 0 },
+  { turn: 'rotateY(90deg)', x: 0, y: -90 },
+  { turn: 'rotateX(90deg)', x: -90, y: 0 },
+  { turn: 'rotateX(-90deg)', x: 90, y: 0 },
+  { turn: 'rotateY(-90deg)', x: 0, y: 90 },
+  { turn: 'rotateY(180deg)', x: 0, y: 180 }
+];
+
+function buildPopupDie(die) {
+  for (const [index, { turn }] of popupDieFaces.entries()) {
+    const face = document.createElement('span');
+    face.className = 'die popup-die-face';
+    face.style.setProperty('--face-turn', turn);
+    face.setAttribute('aria-hidden', 'true');
+    setDie(face, index + 1);
+    die.appendChild(face);
+  }
+  showPopupDie(die, 1);
+}
+
+function showPopupDie(die, value) {
+  const { x, y } = popupDieFaces[value - 1];
+  die.style.setProperty('--die-x', x + 'deg');
+  die.style.setProperty('--die-y', y + 'deg');
+  die.dataset.face = value;
+  die.setAttribute('aria-label', 'Die showing ' + value);
+}
+
+async function rollPopupDie(die, value) {
+  const previous = popupDieFaces[Number(die.dataset.face) - 1];
+  const result = popupDieFaces[value - 1];
+  die.style.setProperty('--from-x', previous.x + 'deg');
+  die.style.setProperty('--from-y', previous.y + 'deg');
+  die.style.setProperty('--roll-x', result.x + 720 + 'deg');
+  die.style.setProperty('--roll-y', result.y + 360 + 'deg');
+  die.classList.add('is-rolling');
+  try {
+    await waitForAnimation(die, 'popup-dice-tumble', 950);
+    showPopupDie(die, value);
+  } finally {
+    die.classList.remove('is-rolling');
+  }
+}
+buildPopupDie($('jailDie'));
+
+// ===================== DUNGEON (free game) =====================
+const dunTiles = [];
+function dunXY(i) {
+  const a = i / CFG.dungeon.tiles.length * 2 * Math.PI - Math.PI / 2;
+  return { left: 50 + 41 * Math.cos(a) + '%', top: 50 + 41 * Math.sin(a) + '%' };
+}
+function buildDungeon() {
+  if (dunTiles.length || !CFG.dungeon) return;
+  CFG.dungeon.tiles.forEach((v, i) => {
+    const el = document.createElement('div');
+    el.className = 'dun-tile' + (v === 'E' ? ' exit' : '');
+    el.textContent = v === 'E' ? 'EXIT' : fmt(v) + '×';
+    Object.assign(el.style, dunXY(i));
+    $('dunRing').appendChild(el); dunTiles.push(el);
+  });
+  buildPopupDie($('dunDie'));
+}
+function placeDunKnight(i) { Object.assign($('dunKnight').style, dunXY(i)); }
+
+function showDunTotal(value) {
+  const amount = fmt(value);
+  $('dunTotal').textContent = amount;
+  $('dunWin').setAttribute('aria-label', 'Total win ' + amount);
+}
+
+async function playDunGain(tile, previous, total) {
+  const ring = $('dunRing'), panel = $('dunWin');
+  const bounds = ring.getBoundingClientRect();
+  const from = tile.getBoundingClientRect(), to = panel.getBoundingClientRect();
+  const x = from.left + from.width / 2, y = from.top + from.height / 2;
+  const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+  const sparks = [-14, 0, 12].map((arc, i) => {
+    const spark = document.createElement('span');
+    spark.className = 'dun-spark';
+    spark.setAttribute('aria-hidden', 'true');
+    Object.assign(spark.style, { left: x - bounds.left + 'px', top: y - bounds.top + 'px', animationDelay: i * 42 + 'ms' });
+    spark.style.setProperty('--flight-x', dx + 'px');
+    spark.style.setProperty('--flight-y', dy + 'px');
+    spark.style.setProperty('--arc', arc + 'px');
+    ring.appendChild(spark);
+    return spark;
+  });
+  panel.classList.add('gain');
+  try {
+    for (let step = 1; step <= 6; step++) {
+      await sleep(65);
+      $('dunTotal').textContent = fmt(previous + (total - previous) * step / 6);
+    }
+    await sleep(165);
+  } finally {
+    showDunTotal(total);
+    panel.classList.remove('gain');
+    sparks.forEach(spark => spark.remove());
+  }
+}
+
+function openDungeon() {
+  buildDungeon();
+  const dg = G.dungeon;
+  const dialog = $('dunOv').querySelector('.dun-card');
+  dialog.classList.remove('is-complete');
+  dunTiles.forEach(tile => tile.classList.remove('hit'));
+  if (!dg.rolls) showPopupDie($('dunDie'), 1);
+  placeDunKnight(dg.pos);
+  showDunTotal(dg.total);
+  $('dunMsg').textContent = '';
+  $('dunBtn').disabled = false;
+  $('dunOv').classList.add('show');
+  $('dunBtn').focus({ preventScroll: true });
+}
+async function onDungeonRoll() {
+  if (busy || !G.dungeon) return;
+  busy = true; $('dunBtn').disabled = true; $('dunMsg').textContent = '';
+  const { bet, total: previousTotal } = G.dungeon;
+  try {
+    const res = G.roll(), e = res.events[0];
+    await rollPopupDie($('dunDie'), e.d);
+    await sleep(250);
+    for (const p of e.path) { placeDunKnight(p); await sleep(170); }
+    const tile = dunTiles[e.path[e.path.length - 1]];
+    dunTiles.forEach(el => el.classList.remove('hit'));
+    lastWin = res.payout; totalWin += res.payout; balance += res.payout;
+    updateHUD();
+    tile.classList.add('hit');
+    if (e.exit) {
+      showDunTotal(e.total);
+      $('dunOv').querySelector('.dun-card').classList.add('is-complete');
+      $('dunMsg').textContent = 'DUNGEON COMPLETE';
+      log(`🏰 Ra khỏi Dungeon sau ${e.rolls} lượt – tổng +${fmt(e.total)}`);
+      pushHistory({ label: `🏰 Dungeon · ${e.rolls} lượt`, bet, payout: e.total, note: '🏰', free: true });
+      if (e.total > 0) { bump('coins'); bump('pot'); }
+      await sleep(1400);
+      $('dunOv').classList.remove('show');
+    } else {
+      await playDunGain(tile, previousTotal, e.total);
+      log(`🏰 Dungeon: tung ${e.d} – +${fmt(res.payout)}`);
+    }
+  } finally {
+    busy = false; updateHUD();
+    $('dunBtn').disabled = !G.dungeon;
+    ($('dunOv').classList.contains('show') ? $('dunBtn') : $('rollBtn')).focus({ preventScroll: true });
+  }
+}
+$('dunBtn').onclick = onDungeonRoll;
+document.addEventListener('keydown', e => {
+  if (!$('dunOv').classList.contains('show')) return;
+  if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); onDungeonRoll(); }
+}, true);
+
+// ===================== NHÀ TÙ =====================
+function openJail() {
+  const bet = CFG.bets[betIdx], w = CFG.jail.winMin;
+  $('jailBet').textContent = fmt(bet);
+  $('jailFailRange').textContent = `1–${w - 1}`;
+  $('jailWinRange').textContent = `${w}–6`;
+  $('jailReward').textContent = fmt(CFG.jail.pay) + '×';
+  $('jailScene').classList.remove('is-escaped');
+  const dialog = $('jailOv').querySelector('.jail-card');
+  dialog.classList.remove('is-escaped');
+  $('jailMsg').textContent = ''; $('jailMsg').className = '';
+  showPopupDie($('jailDie'), 1);
+  $('jailBtn').disabled = balance < bet;
+  if (balance < bet) $('jailMsg').textContent = 'Not enough balance to roll.';
+  $('jailOv').classList.add('show');
+  (balance < bet ? dialog : $('jailBtn')).focus({ preventScroll: true });
+}
+async function onJailRoll() {
+  const bet = CFG.bets[betIdx];
+  if (busy || !G.jailed || balance < bet) return;
+  busy = true; $('jailBtn').disabled = true;
+  $('jailMsg').textContent = 'Rolling…';
+  $('jailMsg').className = '';
+  G.bet = bet; balance -= bet; lastWin = 0; updateHUD();
+  try {
+    const res = G.roll(), d = res.dice[0];
+    await rollPopupDie($('jailDie'), d);
+    lastWin = res.payout; totalWin += res.payout; balance += res.payout;
+    const free = res.events[0].free;
+    log(free ? `🔓 Tung ${d} – ra tù, nhận +${fmt(res.payout)} (${CFG.jail.pay}x)` : `🔒 Tung ${d} – vẫn ở tù, lượt sau tung lại`);
+    pushHistory({ label: `🔒 🎲 ${d}`, bet, payout: res.payout, note: free ? '🔓' : '🔒' });
+    updateHUD();
+    if (free) {
+      $('jailMsg').textContent = '';
+      $('jailScene').classList.add('is-escaped');
+      $('jailOv').querySelector('.jail-card').classList.add('is-escaped');
+      await waitForAnimation($('jailKnight'), 'jail-step-out', 1250);
+      $('jailMsg').textContent = `ESCAPED! +${fmt(res.payout)}`;
+      bump('coins'); bump('pot');
+      await sleep(850);
+      $('jailOv').classList.remove('show');
+    } else {
+      $('jailMsg').className = 'lose';
+      $('jailMsg').textContent = `Rolled ${d}. Still in jail.`;
+    }
+  } finally {
+    busy = false; updateHUD();
+    $('jailBtn').disabled = !G.jailed || balance < CFG.bets[betIdx];
+    if (G.jailed && balance < CFG.bets[betIdx]) $('jailMsg').textContent += ' Not enough balance to roll.';
+    const focusTarget = !$('jailOv').classList.contains('show') ? $('rollBtn')
+      : $('jailBtn').disabled ? $('jailOv').querySelector('.jail-card') : $('jailBtn');
+    focusTarget.focus({ preventScroll: true });
+  }
+}
+$('jailBtn').onclick = onJailRoll;
+// Hết tiền thì cho đóng popup bằng cách bấm ra ngoài (vẫn ở tù, bấm ROLL sẽ mở lại)
+$('jailOv').onclick = e => { if (e.target === $('jailOv') && !busy && $('jailBtn').disabled) $('jailOv').classList.remove('show'); };
+// capture: chạy trước handler Space chung, để 1 lần bấm không vừa mở popup vừa roll luôn
+document.addEventListener('keydown', e => {
+  if (!$('jailOv').classList.contains('show')) return;
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const focusTarget = $('jailBtn').disabled ? $('jailOv').querySelector('.jail-card') : $('jailBtn');
+    focusTarget.focus({ preventScroll: true });
+  }
+  if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); onJailRoll(); }
+}, true);
 function endRound(win, cause) {
   playing = false; busy = false;
-  if (cause === 'hole') {
-    log('Rơi xuống vực - mất ' + fmt(G.coins * G.bet) + ' coin và tiền cược ' + fmt(G.bet));
-    updateHUD(); updateNums();
+  if (cause === 'hole' || cause === 'strike') {
+    log((cause === 'strike' ? 'Trúng lửa Boss' : 'Rơi xuống vực') + ' - mất ' + fmt(G.coins * G.bet) + ' coin và tiền cược ' + fmt(G.bet));
+    pushHistory({ label: `${G.rolls} lượt · ${G.laps} vòng`, bet: G.bet, payout: 0, note: cause === 'strike' ? '🔥' : '💀' });
+    updateHUD();
     previewBoard();
     return;
   }
   const jp = G.jackpot, coinPay = G.cashout(), total = coinPay + (cause === 'victory' ? jp : 0);
   balance += total;
+  pushHistory({ label: `${G.rolls} lượt · ${G.laps} vòng`, bet: G.bet, payout: total, note: cause === 'victory' ? '👑' : '💰' });
   $('rsT').textContent = cause === 'victory' ? '👑 BOSS THOÁT XÍCH!' : '🏆 CASH OUT!'; $('rsT').style.color = '#ffcc3d';
   $('rsA').textContent = '+' + fmt(total);
   $('rsP').innerHTML = `<p>${fmt(G.coins * G.bet)} coin × x${G.mult()} = ${fmt(coinPay)}</p>` + (cause === 'victory' ? `<p style="color:#ffcf6a">Jackpot Boss: +${fmt(jp)}</p>` : '');
   $('rsP').innerHTML += `<p>Vòng đã qua: ${G.laps} · Xích đã tháo: ${G.chains}/4 · Lượt tung: ${G.rolls}</p>`;
   $('resultOv').classList.add('show');
-  updateHUD(); updateNums();
+  updateHUD();
 }
 $('rollBtn').onclick = onRoll;
 $('cashBtn').onclick = () => { if (playing && !busy && G.coins > 0) endRound(true); };
 $('rsBtn').onclick = () => { $('resultOv').classList.remove('show'); previewBoard(); };
-$('betUp').onclick = () => { betIdx = Math.min(CFG.bets.length - 1, betIdx + 1); previewBoard(); };
-$('betDn').onclick = () => { betIdx = Math.max(0, betIdx - 1); previewBoard(); };
+function changeBet(i) {
+  betIdx = Math.max(0, Math.min(CFG.bets.length - 1, i));
+  if (PER_ROLL && playing) { G.bet = CFG.bets[betIdx]; renderBoard(G.board, G.ringIdx, false); updateHUD(); }
+  else previewBoard();
+}
+$('betUp').onclick = () => changeBet(betIdx + 1);
+$('betDn').onclick = () => changeBet(betIdx - 1);
 addEventListener('resize', updateCamera);
-document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); onRoll(); } });
+document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!document.querySelector('.ov.show')) onRoll(); } });
+
+if (PER_ROLL) {
+  $('ruleBet').innerHTML = '• Mỗi lần <b>ROLL</b> tốn <b>1 bet</b> và trả thưởng ngay: <b>Multiplier × Coin nhặt được trong lượt đó</b>. Không có cash out, bạn dừng lúc nào cũng được.<br>';
+  $('ruleHoleTxt').textContent = ': rơi xuống vực khi đáp vào ô – mất thưởng lượt đó, về ô xuất phát (multiplier về x1), bản đồ giữ nguyên. Bấm nút ⟲ để chơi lại từ đầu với bản đồ mới';
+  $('ruleChainEnd').textContent = 'Sau vòng quay bạn nhận Jackpot và bắt đầu ván mới với Boss mới.';
+  $('ruleFire').remove();
+  $('ruleCoin').textContent = '. Giá trị tăng dần đều theo đường đi: ô coin sau luôn lớn hơn ô coin trước';
+}
+// ===================== ROUND HISTORY =====================
+// perRoll: 1 round = 1 lần ROLL. perRound: 1 round = cả ván (đến khi cash out / chết).
+const HISTORY_MAX = 10, roundLog = [];
+let roundNo = 0;
+const EVENT_ICON = { dungeon: '🏰', eagle: '🦅', jail: '🔒', back: '↩️', expand: '🛤️', hole: '💀', strike: '🔥', lap: '🏁', slide: '🧊', portal: '🌀', split: '✂️', magnet: '🧲', chain: '⛓️' };
+function eventIcons(events) {
+  const out = [];
+  for (const e of events) {
+    const icon = e.t === 'reset' ? (e.why === 'boss' ? '👑' : '') : EVENT_ICON[e.t];
+    if (icon && !out.includes(icon)) out.push(icon);
+  }
+  return out.slice(0, 4).join('');
+}
+// Cùng cách làm tròn với giá trị trên ô coin (fx): 2 chữ số thập phân
+const fmtX = r => r <= 0 ? '0' : 'x' + (Math.round(r * 100) / 100);
+function pushHistory(rec) {
+  rec.n = ++roundNo; rec.net = Math.round((rec.payout - (rec.free ? 0 : rec.bet)) * 100) / 100;
+  roundLog.unshift(rec); roundLog.length = Math.min(roundLog.length, HISTORY_MAX);
+  renderHistory(true);
+}
+function renderHistory(flash) {
+  $('histBar').innerHTML = '<span class="hl">LỊCH SỬ</span>' + (roundLog.length
+    ? roundLog.map((r, i) => {
+        const x = r.payout / r.bet, cls = x <= 0 ? 'lose' : x < 1 ? 'part' : x >= 10 ? 'big' : 'win';
+        return `<span class="hchip ${cls}${flash && !i ? ' new' : ''}">${fmtX(x)}</span>`;
+      }).join('')
+    : '<span class="he">chưa có round nào – bấm để xem</span>');
+  $('histBody').innerHTML = roundLog.length
+    ? `<table><thead><tr><th>#</th><th>${PER_ROLL ? 'XÚC XẮC' : 'VÁN'}</th><th>BET</th><th>THƯỞNG</th><th>LÃI/LỖ</th><th></th></tr></thead><tbody>${
+        roundLog.map(r => `<tr><td>${r.n}</td><td>${r.label}</td><td>${r.free ? 'FREE' : fmt(r.bet)}</td><td>${fmt(r.payout)}</td><td class="${r.net >= 0 ? 'pos' : 'neg'}">${r.net >= 0 ? '+' : ''}${fmt(r.net)}</td><td>${r.note}</td></tr>`).join('')
+      }</tbody></table>`
+    : '<div class="empty">Chưa có round nào.</div>';
+}
+$('resetBtn').onclick = () => {
+  if (busy) return;
+  if (!confirm('Reset game? Về ô Start, bản đồ khôi phục, multiplier về x1 (số dư giữ nguyên).')) return;
+  playing = false; lastWin = totalWin = 0; hudMult = 1; hudLap = 0; hudChains = 0;
+  $('wheelOv').classList.remove('show'); previewBoard(); log('Đã reset game.');
+};
+$('histBar').onclick = () => $('histOv').classList.add('show');
+$('histClose').onclick = () => $('histOv').classList.remove('show');
+$('histOv').onclick = e => { if (e.target === $('histOv')) $('histOv').classList.remove('show'); };
+renderHistory();
+
+// ===================== BOSS SPEECH BUBBLE =====================
+const BOSS_LINES = ['help me', 'release me, I will award you'];
+const BUBBLE_COOLDOWN = 5000;
+let lastSay = 0, bubbleTimer = 0, bubbleRaf = 0, coldStreak = 0;
+const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function placeBubble() {
+  const el = $('bossBubble'), r = document.querySelector('.bossbb').getBoundingClientRect(), b = $('board').getBoundingClientRect();
+  if (!r.width) return;
+  const s = r.width / 390;                                   // 390 = chiều rộng sprite Boss trong boss-animation.js
+  const ax = r.left + r.width / 2 - b.left, ay = r.bottom - 305 * s - b.top;   // 305 = chiều cao sprite -> đỉnh đầu Boss
+  const w = el.offsetWidth, h = el.offsetHeight, left = clampN(ax, w / 2 + 8, b.width - w / 2 - 8);
+  el.style.left = left + 'px';
+  el.style.top = clampN(ay - 2, 112 + h, b.height - 260) + 'px';
+  el.style.setProperty('--tx', clampN(ax - (left - w / 2), 16, w - 16) + 'px');
+}
+function bossSay(chance = 1) {
+  if (Math.random() > chance) return;
+  if (Date.now() - lastSay < BUBBLE_COOLDOWN || $('boss').classList.contains('free') || document.querySelector('.ov.show')) return;
+  const el = $('bossBubble'), text = BOSS_LINES[Math.floor(Math.random() * BOSS_LINES.length)];
+  lastSay = Date.now();
+  el.textContent = text; placeBubble(); el.classList.add('show');
+  cancelAnimationFrame(bubbleRaf);
+  const follow = () => { placeBubble(); bubbleRaf = requestAnimationFrame(follow); };
+  bubbleRaf = requestAnimationFrame(follow);
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => { el.classList.remove('show'); cancelAnimationFrame(bubbleRaf); }, 2400 + text.length * 40);
+}
+let nextIdleSay = Date.now() + 9000 + Math.random() * 8000;
+setInterval(() => {
+  if (busy || Date.now() < nextIdleSay) return;
+  bossSay(); nextIdleSay = Date.now() + 14000 + Math.random() * 12000;
+}, 1000);
 
 function resetBoss() { BossAnimation.reset(); $('boss').classList.remove('free'); }
+
+// ===================== JACKPOT DƯỚI CHÂN BOSS =====================
+// Hiển thị mức Jackpot cao nhất của vòng quay (ô x lớn nhất × jackpotScale × bet hiện tại), bám theo chân Boss khi camera di chuyển
+function jackpotMax(bet) {
+  const scale = CFG.mode === 'static' ? CFG.static.jackpotScale : CFG.jackpotScale;
+  const maxX = Math.max(...CFG.wheel.flatMap(l => l.segs.map(s => s.x || 0)));
+  return maxX * scale * bet;
+}
+(function followJackpot() {
+  const el = $('bossJackpot'), r = document.querySelector('.bossbb').getBoundingClientRect(), b = $('board').getBoundingClientRect();
+  if (r.width) {
+    el.lastChild.textContent = fmt(jackpotMax(playing ? G.bet : CFG.bets[betIdx]));
+    el.style.left = (r.left + r.width / 2 - b.left) + 'px';
+    // bàn số 8: Boss đứng trên eo đường đi -> đặt nhãn trên đầu để không che ô eo
+    el.style.top = (EIGHT ? r.top - b.top + r.height * .12 - el.offsetHeight : r.bottom - b.top + 4) + 'px';
+  }
+  requestAnimationFrame(followJackpot);
+})();
+// ===================== DEBUG =====================
+function dbgInfo(msg) {
+  const st = playing ? `Ô ${G.pos} · vòng ${G.laps} (x${G.mult()}) · xích ${G.chains}/4${G.jailed ? ' · ĐANG Ở TÙ' : ''}${G.dungeon ? ' · ĐANG Ở DUNGEON' : ''}` : 'Chưa bắt đầu ván';
+  $('dbgInfo').textContent = (msg ? msg + '\n' : '') + st;
+}
+function dbgEnsurePlaying() {
+  if (playing) return;
+  G.start(CFG.bets[betIdx]); playing = true; lastWin = totalWin = 0; hudMult = 1; hudLap = 0; hudChains = 0;
+  resetBoss(); resetToken(); renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD();
+}
+function dbgBlocked() {
+  if (busy) return 'Đang chạy hiệu ứng, đợi chút.';
+  if (playing && (G.jailed || G.dungeon)) return 'Đang ở tù / Dungeon – hãy roll xong trong popup trước.';
+  return '';
+}
+function dbgSetDie(v) {
+  G.forceDie = v;
+  $('dbgDice').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+  $('dbgBtn').textContent = v ? '🐞' + v : '🐞';
+}
+const DBG_LAND = [['dungeon', '🏰 Dungeon'], ['jail', '🔒 Tù'], ['eagle', '🦅 Đại bàng'], ['ice', '🧊 Băng'], ['back', '↩️ Quay về'],
+  ['hole', '💀 Vực'], ['chain', '⛓️ Xích'], ['start', '🏁 Start (qua vòng)'], ['coin', '🪙 Vàng']];
+async function dbgLand(type) {
+  const why = dbgBlocked(); if (why) return dbgInfo(why);
+  if (balance < CFG.bets[betIdx]) return dbgInfo('Không đủ tiền – bấm +1000 ví.');
+  dbgEnsurePlaying();
+  const n = G.board.length, i = type === 'start' ? 0 : G.board.findIndex((t, k) => k > 0 && t.type === type);
+  if (i < 0) return dbgInfo(`Bàn hiện không còn ô "${type}".`);
+  const from = (i - 1 + n) % n;
+  G.pos = from; jumpToken(from);
+  G.forced = [1];
+  $('dbgOv').classList.remove('show');
+  await onRoll();
+}
+$('dbgDice').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(v => `<button class="d" data-v="${v}">${v || 'RNG'}</button>`).join(' ');
+$('dbgDice').onclick = e => { const b = e.target.closest('button'); if (b) { dbgSetDie(+b.dataset.v); dbgInfo(); } };
+dbgSetDie(0);
+$('dbgLand').innerHTML = DBG_LAND.map(([t, l]) => `<button class="d" data-t="${t}">${l}</button>`).join(' ');
+$('dbgLand').onclick = e => { const b = e.target.closest('button'); if (b) dbgLand(b.dataset.t); };
+$('dbgTp').onclick = () => {
+  const why = dbgBlocked(); if (why) return dbgInfo(why);
+  dbgEnsurePlaying();
+  const n = G.board.length, p = ((Math.floor(+$('dbgPos').value) || 0) % n + n) % n;
+  G.pos = p; jumpToken(p);
+  dbgInfo(`Đã tới ô ${p} (${G.board[p].type}) – không kích hoạt hiệu ứng ô.`);
+};
+$('dbgMoney').onclick = () => { balance += 1000; updateHUD(); dbgInfo('+1000 vào ví.'); };
+$('dbgClose').onclick = () => $('dbgOv').classList.remove('show');
+$('dbgOv').onclick = e => { if (e.target === $('dbgOv')) $('dbgOv').classList.remove('show'); };
+$('dbgBtn').onclick = () => { $('dbgPos').max = (G.board?.length || 44) - 1; dbgInfo(); $('dbgOv').classList.add('show'); };
+
 function previewBoard() {
   resetBoss();
   const p = new DiceGame(CFG); p.start(CFG.bets[betIdx]); G.bet = CFG.bets[betIdx];
   resetToken();
-  renderBoard(p.board, p.ringIdx, false); placeToken(0); updateHUD(); updateNums();
+  renderBoard(p.board, p.ringIdx, false); placeToken(0); updateHUD();
 }
 previewBoard();
 </script>

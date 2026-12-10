@@ -4,8 +4,10 @@ const canvas=document.getElementById('bossAnimation');
 const ctx=canvas.getContext('2d');
 const board=document.getElementById('board');
 const billboard=document.querySelector('.bossbb');
-const boss=new Image(),chest=new Image();
+const arena=billboard.parentElement;
+const boss=new Image(),chest=new Image(),goldMound=new Image();
 boss.src='assets/tree-boss.png';chest.src='assets/tile-chest.png';
+goldMound.src='assets/boss-gold-mound.png';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -21,6 +23,9 @@ function link(x,y,angle,size=12,edge=false){
  ctx.restore();
 }
 const sprite={x:185,y:122,w:390,h:305};
+const ground={x:sprite.x+sprite.w/2,y:sprite.y+sprite.h};
+const guardedChest={x:ground.x,y:ground.y+55};
+const jackpotChest={x:ground.x,y:396};
 // Independent artwork layers, in the original 512 x 400 sprite coordinates.
 const rigSize={w:512,h:400};
 const arms=[
@@ -152,30 +157,59 @@ function cuff(p,side,broken,alpha){
  for(const x of [-7,7]){ctx.beginPath();ctx.arc(x,1,1.8,0,7);ctx.fillStyle='#d5d7d9';ctx.fill()}
  ctx.restore();
 }
-function drawChest(t){
+function drawGoldMound(){
+ if(!goldMound.naturalWidth)return;
+ const width=282,height=205;
+ ctx.drawImage(goldMound,ground.x-width/2,ground.y-79,width,height);
+}
+function drawFootShadows(t,scale,alpha){
+ if(!goldMound.naturalWidth||alpha<=0)return;
+ const transform=rigTransform(t,scale);
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#60340f66';
+ for(const foot of [{x:153,y:387},{x:353,y:387}]){
+   const p=worldPoint(foot,transform);
+   ctx.beginPath();ctx.ellipse(p.x,p.y,22*scale,6*scale,0,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+function drawChest(t,position,guarded){
  if(!chest.complete||!chest.naturalWidth)return;
- const a=smooth(.95,1.75,t), scale=mix(.55,1,a);
- ctx.save();ctx.globalAlpha=a;ctx.translate(380,396);ctx.scale(scale,scale);
- const glow=ctx.createRadialGradient(0,-57,4,0,-57,110);glow.addColorStop(0,'#ffdc6499');glow.addColorStop(1,'#ffd04b00');
+ const reveal=smooth(.95,1.75,t);
+ const scale=guarded?mix(.82,1.02,reveal):mix(.55,1,reveal);
+ ctx.save();ctx.globalAlpha=guarded?1:reveal;ctx.translate(position.x,position.y);ctx.scale(scale,scale);
+ const glow=ctx.createRadialGradient(0,-57,4,0,-57,110);
+ glow.addColorStop(0,guarded&&t<0?'#ffdc6459':'#ffdc6499');glow.addColorStop(1,'#ffd04b00');
  ctx.fillStyle=glow;ctx.fillRect(-116,-170,232,220);
+ if(guarded){
+  ctx.beginPath();ctx.ellipse(0,-5,56,9,0,0,Math.PI*2);
+  ctx.fillStyle='#542c0e80';ctx.fill();
+ }
  ctx.save();ctx.translate(0,-6);
  // The chest comes from the existing tile art; clip off the stone base.
  ctx.beginPath();ctx.moveTo(-54,0);ctx.lineTo(-54,-57);ctx.lineTo(-40,-96);ctx.lineTo(40,-96);ctx.lineTo(54,-57);ctx.lineTo(54,0);ctx.closePath();ctx.clip();
  ctx.drawImage(chest,52/298*chest.naturalWidth,67/303*chest.naturalHeight,181/298*chest.naturalWidth,161/303*chest.naturalHeight,-55,-98,110,98);
  ctx.restore();ctx.restore();
 }
-function sparkle(t){
+function sparkle(t,position){
  const a=smooth(.15,.45,t)*(1-smooth(.5,1.4,t));
  ctx.save();ctx.globalAlpha=a;
- for(let i=0;i<26;i++){const theta=i*2.399,r=15+(i%7)*9+100*t;const x=380+Math.cos(theta)*r,y=319+Math.sin(theta)*r*.7;ctx.fillStyle=i%2?'#e1b961':'#f7e8ac';ctx.fillRect(x,y,2+i%3,2+i%3)}
+ for(let i=0;i<26;i++){const theta=i*2.399,r=15+(i%7)*9+100*t;const x=position.x+Math.cos(theta)*r,y=position.y-77+Math.sin(theta)*r*.7;ctx.fillStyle=i%2?'#e1b961':'#f7e8ac';ctx.fillRect(x,y,2+i%3,2+i%3)}
  ctx.restore();
 }
 
-let start=performance.now(), activeAt=null, anchorElements=[], brokenAt=[null,null,null,null];
-function reset(){start=performance.now();activeAt=null;anchorElements=[];brokenAt=[null,null,null,null]}
+let start=performance.now(), activeAt=null, fireAt=null, anchorElements=[], brokenAt=[null,null,null,null];
+function reset(){start=performance.now();activeAt=null;fireAt=null;anchorElements=[];brokenAt=[null,null,null,null]}
 function setAnchors(elements){anchorElements=elements}
 function breakChain(id){if(Number.isInteger(id)&&id>=0&&id<4&&brokenAt[id]===null)brokenAt[id]=performance.now()}
 function activate(){activeAt=performance.now();for(let i=0;i<4;i++)breakChain(i)}
+function breatheFire(){
+ const rect=billboard.getBoundingClientRect();
+ fireAt=performance.now();
+ const scale=rect.width/sprite.w;
+ const mouth=worldPoint({x:231,y:248},rigTransform((fireAt-start)/1000,1));
+ return {x:rect.left+rect.width/2+(mouth.x-sprite.x-sprite.w/2)*scale,
+  y:rect.bottom+(mouth.y-sprite.y-sprite.h)*scale};
+}
 function draw(now){
  requestAnimationFrame(draw);
  const bounds=board.getBoundingClientRect(), rect=billboard.getBoundingClientRect();
@@ -190,7 +224,9 @@ function draw(now){
  const y=rect.bottom-bounds.top-(sprite.y+sprite.h)*scale;
  ctx.setTransform(scale*dpr,0,0,scale*dpr,x*dpr,y*dpr);
  const t=(now-start)/1000,phase=t%10;
- const rage=activeAt===null&&t>=10&&phase<2.2?phase/2.2:0;
+ const fire=fireAt===null?1:(now-fireAt)/620;
+ const idleRage=activeAt===null&&t>=10&&phase<2.2?phase/2.2:0;
+ const rage=fire<1?.16+fire*.84:idleRage;
  const active=activeAt===null?-1:(now-activeAt)/1000;
  const alpha=active<0?1:1-smooth(.35,1.15,active);
  const bossScale=active<0?1:1-.16*smooth(.45,1.2,active);
@@ -201,12 +237,17 @@ function draw(now){
    return {x:(r.left+r.width/2-bounds.left-x)/scale,y:(r.top+r.height/2-bounds.top-y)/scale};
  });
  const breaks=brokenAt.map(value=>value===null?-1:Math.max(0,(now-value)/1000));
+ const guarded=arena.classList.contains('bare');
+ const chestPosition=guarded?guardedChest:jackpotChest;
+ if(guarded)drawGoldMound();
  if(anchors[3])chain(anchors[3],points[3],t,rage,breaks[3]);
+ if(guarded)drawFootShadows(t,bossScale,alpha);
  drawBoss(t,rage,alpha,bossScale);
  for(let i=0;i<3;i++)if(anchors[i])chain(anchors[i],points[i],t,rage,breaks[i]);
  points.forEach((p,i)=>{const a=alpha*(breaks[i]<0?1:1-smooth(0,.45,breaks[i]));if(a>0)cuff(p,i===0?-1:i===1?1:0,false,a)});
- if(active>=0){sparkle(active);drawChest(active)}
+ if(active>=0)sparkle(active,chestPosition);
+ if(guarded||active>=0)drawChest(active,chestPosition,guarded);
 }
-window.BossAnimation={reset,setAnchors,breakChain,activate};
+window.BossAnimation={reset,setAnchors,breakChain,activate,breatheFire};
 requestAnimationFrame(draw);
 })();
