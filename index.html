@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Dice Dungeon – Boss Chest</title>
+<link rel="preload" as="image" href="assets/loading-splash.jpg" fetchpriority="high">
 <style>
 :root{
   --bg1:#1d2b1f; --bg2:#0f1a12; --ink:#f4ecd8; --muted:#9fb3a0;
@@ -513,10 +514,42 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #bossJackpot b{font-size:clamp(14px,4.2vw,19px);font-weight:900;color:var(--gold);text-shadow:0 2px 0 #000}
 #bossBubble.show{visibility:visible;opacity:1;transform:translate(-50%,-100%) scale(1);transition-delay:0s}
 #bossBubble::after{content:"";position:absolute;left:var(--tx,50%);top:100%;width:12px;height:12px;background:#fff6dc;border-right:2px solid #3a2616;border-bottom:2px solid #3a2616;transform:translate(-50%,-6px) rotate(45deg)}
+
+/* Entry screen */
+#app[inert]{visibility:hidden}
+#loadingScreen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#16374b,#091829 72%,#06101c)}
+#loadingScreen[hidden],#loadingScreen [hidden]{display:none}
+.loading-splash{position:relative;width:min(100%,52.8dvh);height:100%;background:url("assets/loading-splash.jpg") center/cover no-repeat #0a1e33;box-shadow:0 0 58px #040b16a6}
+@media(min-aspect-ratio:2/5) and (max-aspect-ratio:3/5){.loading-splash{width:100%;background-size:100% 100%}}
+@media(max-aspect-ratio:2/5){.loading-splash{background-position:center top;background-size:100% auto}}
+.loading-actions{position:absolute;left:0;right:0;bottom:max(7%,calc(env(safe-area-inset-bottom) + 18px));min-height:64px;display:grid;place-content:center;justify-items:center;gap:9px;text-align:center}
+#loadingTitle,#loadingStatus:not(.load-error){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#loadingStatus.load-error{margin:0;padding:3px 8px;border-radius:5px;background:#111b2cdd;color:#fff2dc;font-size:13px}
+.loading-meter{display:grid;justify-items:center;gap:6px;width:min(65vw,34dvh);font-size:clamp(16px,4.7vw,24px);font-weight:900;color:#fff;text-shadow:0 2px 4px #0a1122;font-variant-numeric:tabular-nums}
+.loading-track{width:100%;height:clamp(16px,2.3dvh,23px);padding:2px;border:2px solid #a5acce;border-radius:16px;background:#2b2c4e;box-shadow:inset 0 2px 4px #000a,0 3px 8px #071426b3;overflow:hidden}
+#loadingFill{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(#fff3a3 0%,#ffcc42 50%,#ee9b1e 100%);box-shadow:inset 0 0 0 1px #fff0b46b;transition:width .2s ease-out}
+#startGameBtn,#retryLoadBtn{margin-top:0;min-width:140px;text-transform:uppercase}
+#startGameBtn{padding:12px 42px;border:2px solid #ffebaa;border-radius:12px;font-size:clamp(18px,5vw,24px);font-weight:900;box-shadow:0 5px 0 #674420,0 9px 16px #08101db3;text-shadow:0 1px #fff4ab}
+#startGameBtn:focus-visible,#retryLoadBtn:focus-visible{outline:2px solid #fff8da;outline-offset:5px}
+@media(prefers-reduced-motion:reduce){#loadingFill{transition:none}}
 </style>
 </head>
 <body>
-<div id="app">
+<section id="loadingScreen" aria-labelledby="loadingTitle">
+  <div class="loading-splash">
+    <h1 id="loadingTitle">Dice Dungeon</h1>
+    <div class="loading-actions">
+      <p id="loadingStatus" role="status">Đang tải tài nguyên…</p>
+      <div id="loadingMeter" class="loading-meter" role="progressbar" aria-label="Tiến độ tải tài nguyên" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="loading-track"><span id="loadingFill"></span></div>
+        <span id="loadingPercent" aria-hidden="true">0%</span>
+      </div>
+      <button id="startGameBtn" class="btn" type="button" hidden>Start</button>
+      <button id="retryLoadBtn" class="btn" type="button" hidden>Thử lại</button>
+    </div>
+  </div>
+</section>
+<div id="app" inert>
   <div id="topHud">
     <div class="statsRow">
       <div class="big hudStat" id="mult"><small>MULTIPLIER</small><b>x1</b></div>
@@ -670,7 +703,6 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <div style="text-align:center"><button class="btn" onclick="$('helpOv').classList.remove('show')">OK</button></div>
 </div></div>
 
-<script src="assets/boss-animation.js?v=gold-mound-chest-center"></script>
 <script>
 // ===================== CONFIG (chỉnh số ở đây) =====================
 const CFG = {
@@ -2043,7 +2075,11 @@ function changeBet(i) {
 $('betUp').onclick = () => changeBet(betIdx + 1);
 $('betDn').onclick = () => changeBet(betIdx - 1);
 addEventListener('resize', updateCamera);
-document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!document.querySelector('.ov.show')) onRoll(); } });
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || $('app').hasAttribute('inert')) return;
+  e.preventDefault();
+  if (!document.querySelector('.ov.show')) onRoll();
+});
 
 if (PER_ROLL) {
   $('ruleBet').innerHTML = '• Mỗi lần <b>ROLL</b> tốn <b>1 bet</b> và trả thưởng ngay: <b>Multiplier × Coin nhặt được trong lượt đó</b>. Không có cash out, bạn dừng lúc nào cũng được.<br>';
@@ -2125,7 +2161,7 @@ function bossSay(chance = 1) {
 }
 let nextIdleSay = Date.now() + 9000 + Math.random() * 8000;
 setInterval(() => {
-  if (busy || Date.now() < nextIdleSay) return;
+  if ($('app').hasAttribute('inert') || busy || Date.now() < nextIdleSay) return;
   bossSay(); nextIdleSay = Date.now() + 14000 + Math.random() * 12000;
 }, 1000);
 
@@ -2138,7 +2174,7 @@ function jackpotMax(bet) {
   const maxX = Math.max(...CFG.wheel.flatMap(l => l.segs.map(s => s.x || 0)));
   return maxX * scale * bet;
 }
-(function followJackpot() {
+function followJackpot() {
   const el = $('bossJackpot'), r = document.querySelector('.bossbb').getBoundingClientRect(), b = $('board').getBoundingClientRect();
   if (r.width) {
     el.lastChild.textContent = fmt(jackpotMax(playing ? G.bet : CFG.bets[betIdx]));
@@ -2147,7 +2183,7 @@ function jackpotMax(bet) {
     el.style.top = (EIGHT ? r.top - b.top + r.height * .12 - el.offsetHeight : r.bottom - b.top + 4) + 'px';
   }
   requestAnimationFrame(followJackpot);
-})();
+}
 // ===================== DEBUG =====================
 function dbgInfo(msg) {
   const st = playing ? `Ô ${G.pos} · vòng ${G.laps} (x${G.mult()}) · xích ${G.chains}/4${G.jailed ? ' · ĐANG Ở TÙ' : ''}${G.dungeon ? ' · ĐANG Ở DUNGEON' : ''}` : 'Chưa bắt đầu ván';
@@ -2205,7 +2241,88 @@ function previewBoard() {
   resetToken();
   renderBoard(p.board, p.ringIdx, false); placeToken(0); updateHUD();
 }
-previewBoard();
+
+function setupLoadingScreen() {
+  const images = [
+    'loading-splash.jpg', 'sky-abyss-background.png', 'sky-rock-face.png', 'sky-rock-face-side.png',
+    'roll-button-blank.png', 'tile-start.png', 'tile-chest.png',
+    'knight.png', 'tree-boss.png', 'boss-gold-mound.png'
+  ];
+  const scriptPath = 'boss-animation.js?v=gold-mound-chest-center';
+  const resources = [...images, scriptPath];
+  const loaded = new Map();
+  const meter = $('loadingMeter'), status = $('loadingStatus');
+  const start = $('startGameBtn'), retry = $('retryLoadBtn');
+
+  function updateProgress() {
+    const percent = Math.floor(loaded.size / resources.length * 100);
+    meter.setAttribute('aria-valuenow', percent);
+    $('loadingFill').style.width = percent + '%';
+    $('loadingPercent').textContent = percent + '%';
+  }
+
+  function loadResource(name) {
+    const url = 'assets/' + name;
+    if (name === scriptPath) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const fail = () => {
+          script.remove();
+          reject(new Error('Could not load ' + url));
+        };
+        script.onload = () => window.BossAnimation ? resolve(script) : fail();
+        script.onerror = fail;
+        script.src = url;
+        document.head.appendChild(script);
+      });
+    }
+    const image = new Image();
+    return new Promise((resolve, reject) => {
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Could not load ' + url));
+      image.src = url;
+    }).then(async image => {
+      if (image.decode) await image.decode();
+      return image;
+    });
+  }
+
+  async function load() {
+    retry.hidden = true;
+    status.classList.remove('load-error');
+    status.textContent = 'Đang tải tài nguyên…';
+    const missing = resources.filter(name => !loaded.has(name));
+    const results = await Promise.allSettled(missing.map(async name => {
+      loaded.set(name, await loadResource(name));
+      updateProgress();
+    }));
+    if (results.some(result => result.status === 'rejected')) {
+      status.classList.add('load-error');
+      status.textContent = 'Không tải được một số tài nguyên.';
+      retry.hidden = false;
+      retry.focus();
+      return;
+    }
+    await sleep(220);
+    meter.hidden = true;
+    status.hidden = true;
+    start.hidden = false;
+    start.focus();
+  }
+
+  start.onclick = () => {
+    if (loaded.size !== resources.length || start.hidden || $('loadingScreen').hidden) return;
+    previewBoard();
+    $('loadingScreen').hidden = true;
+    $('app').removeAttribute('inert');
+    loaded.clear();
+    followJackpot();
+    $('rollBtn').focus({ preventScroll: true });
+  };
+  retry.onclick = load;
+  load();
+}
+setupLoadingScreen();
 </script>
 </body>
 </html>
