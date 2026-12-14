@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -166,7 +166,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .pulse{animation:pulse .4s}
 @keyframes pulse{50%{transform:scale(1.08)}}
 #xpHud{display:grid;justify-items:center;margin:8px auto 0;width:74%}
-/* Header: chỉ còn Multiplier + thanh Level, căn giữa */
+/* Header: only Multiplier + Level bar, centered */
 #topHud .statsRow{display:flex;justify-content:center;align-items:center;gap:10px}
 #topHud #mult{flex:0 0 auto;min-width:110px}
 #topHud #xpHud{margin:0;width:min(45%,200px)}
@@ -487,7 +487,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 /* Round history */
 #histBar{display:flex;align-items:center;gap:3px;width:calc(100% - 10px);min-height:25px;margin:6px auto 0;padding:3px 5px;background:#111522a6;border:1px solid #2c3550;border-radius:8px;cursor:pointer}
 #histBar .hl{font-size:9px;font-weight:900;letter-spacing:.05em;color:#b9c3dd;margin-right:3px;white-space:nowrap}
-/* Nút reset: ngay bên phải nút ROLL */
+/* Reset button: right next to ROLL button */
 #resetBtn{position:absolute;left:calc(50% + var(--roll) / 2 + 8px);top:50%;transform:translateY(-50%);width:clamp(38px,10vw,48px);aspect-ratio:1;border:2px solid #130f1c;border-radius:10px;background:linear-gradient(#5d5079,#3a3052);box-shadow:inset 0 0 0 1px #9486ac,0 3px #130f1c;color:#fff;font-size:clamp(18px,5vw,24px);font-weight:900;cursor:pointer;line-height:1}
 #resetBtn:active{transform:translateY(calc(-50% + 2px))}
 #resetBtn:disabled{opacity:.5;cursor:default}
@@ -508,7 +508,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 
 /* Boss speech bubble */
 #bossBubble{position:absolute;left:0;top:0;z-index:9;min-width:90px;max-width:190px;padding:7px 11px;border-radius:12px;background:#fff6dc;color:#2b1c10;border:2px solid #3a2616;font-size:12.5px;font-weight:800;line-height:1.3;text-align:center;box-shadow:0 4px 0 #0006;pointer-events:none;visibility:hidden;opacity:0;transform:translate(-50%,-100%) scale(.6);transform-origin:var(--tx,50%) 100%;transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.5,1),visibility 0s .22s}
-/* Jackpot dưới chân Boss */
+/* Jackpot below Boss's feet */
 #bossJackpot{position:absolute;left:0;top:0;z-index:7;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;padding:3px 12px 4px;border-radius:10px;background:linear-gradient(#3a2a0c,#1d1406);border:2px solid #ffcc3d;box-shadow:0 0 12px #ffcc3d66,0 3px 0 #0008;pointer-events:none;white-space:nowrap;line-height:1.1}
 #bossJackpot small{font-size:9px;font-weight:900;letter-spacing:.12em;color:#ffe9a8}
 #bossJackpot b{font-size:clamp(14px,4.2vw,19px);font-weight:900;color:var(--gold);text-shadow:0 2px 0 #000}
@@ -539,13 +539,13 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <div class="loading-splash">
     <h1 id="loadingTitle">Dice Dungeon</h1>
     <div class="loading-actions">
-      <p id="loadingStatus" role="status">Đang tải tài nguyên…</p>
-      <div id="loadingMeter" class="loading-meter" role="progressbar" aria-label="Tiến độ tải tài nguyên" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <p id="loadingStatus" role="status">Loading resources...</p>
+      <div id="loadingMeter" class="loading-meter" role="progressbar" aria-label="Resource loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="loading-track"><span id="loadingFill"></span></div>
         <span id="loadingPercent" aria-hidden="true">0%</span>
       </div>
       <button id="startGameBtn" class="btn" type="button" hidden>Start</button>
-      <button id="retryLoadBtn" class="btn" type="button" hidden>Thử lại</button>
+      <button id="retryLoadBtn" class="btn" type="button" hidden>Retry</button>
     </div>
   </div>
 </section>
@@ -557,7 +557,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
       <div class="big hudStat" id="coins"><small>COIN</small><b>0</b></div>
       <div class="big hudStat" id="pot"><small>PAYOUT</small><b>0</b></div>
     </div>
-    <div id="histBar" role="button" aria-label="Lịch sử các round gần nhất"></div>
+    <div id="histBar" role="button" aria-label="Recent round history"></div>
 
   </div>
   <div id="boardWrap">
@@ -614,7 +614,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 <div id="banner"><div><span id="bnT"></span><small id="bnS"></small></div></div>
 
 <div class="ov" id="wheelOv">
-  <h2>👑 BOSS THOÁT XÍCH!</h2>
+  <h2>👑 BOSS ESCAPED!</h2>
   <div id="wheelLvls"></div>
   <div id="wheelBox"><div id="pointer"></div><svg viewBox="-110 -110 220 220"><g id="wheelRot"></g></svg><div id="hub">💎</div></div>
   <div id="wheelMsg"></div>
@@ -650,12 +650,12 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 
 <div class="ov" id="dbgOv"><div class="card">
   <h3>🐞 Debug</h3>
-  <div class="row"><span>Xúc xắc</span><div id="dbgDice"></div></div>
-  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Ép giá trị cho mọi lượt tung sau (bàn chính, nhà tù, dungeon). "RNG" = ngẫu nhiên thật.</small></div>
-  <div class="row"><span>Đáp vào ô</span><div id="dbgLand"></div></div>
-  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Đứng ngay trước ô đó rồi ROLL thật 1 bước (vẫn tốn 1 bet, chạy đúng luồng game).</small></div>
-  <div class="row"><span>Dịch chuyển</span><input id="dbgPos" type="number" min="0" max="43" value="0"><button class="d" id="dbgTp">Tới ô</button></div>
-  <div class="row"><span>Khác</span><button class="d" id="dbgMoney">+1000 ví</button><button class="d" id="dbgClose">Đóng</button></div>
+  <div class="row"><span>Dice</span><div id="dbgDice"></div></div>
+  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Force value for all rolls after (main board, jail, dungeon). "RNG" = true random.</small></div>
+  <div class="row"><span>Land on tile</span><div id="dbgLand"></div></div>
+  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Stand right before that tile then ROLL 1 step for real (still costs 1 bet, runs proper game flow).</small></div>
+  <div class="row"><span>Move</span><input id="dbgPos" type="number" min="0" max="43" value="0"><button class="d" id="dbgTp">Go to tile</button></div>
+  <div class="row"><span>Other</span><button class="d" id="dbgMoney">+1000 wallet</button><button class="d" id="dbgClose">Close</button></div>
   <div id="dbgInfo"></div>
 </div></div>
 
@@ -673,102 +673,102 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <button class="btn" id="dunBtn" type="button">FREE ROLL</button>
 </div></div>
 
-<div class="ov" id="resultOv"><div class="card"><h2 id="rsT"></h2><div class="amt" id="rsA"></div><div id="rsP"></div><button class="btn" id="rsBtn">CHƠI LẠI</button></div></div>
+<div class="ov" id="resultOv"><div class="card"><h2 id="rsT"></h2><div class="amt" id="rsA"></div><div id="rsP"></div><button class="btn" id="rsBtn">PLAY AGAIN</button></div></div>
 
 <div class="ov" id="histOv"><div class="card">
-  <h3>Lịch sử 10 round gần nhất</h3>
+  <h3>History of last 10 rounds</h3>
   <div id="histBody"></div>
   <div style="text-align:center"><button class="btn" id="histClose">OK</button></div>
 </div></div>
 
 <div class="ov" id="helpOv"><div class="card">
-  <h3>Luật chơi</h3>
-  • Mỗi lượt tung <b>1 xúc xắc</b>, nhân vật đi đúng số ô đó (chiều kim đồng hồ quanh Boss).<br>
-  • Giá trị coin <b>tăng dần</b> theo đường đi: càng xa ô xuất phát càng nhiều tiền.<br>
-  • Bàn 3D isometric: camera đi theo nhân vật.<br>
-  <span id="ruleBet">• Payout = <b>Multiplier × Coin đã nhặt</b>. Bấm <b>CASH OUT</b> bất cứ lúc nào để chốt.<br></span>
-  • Qua 1 vòng (ô 🏁): Boss khè lửa, cầu lửa từ trên trời rơi xuống làm vài ô nứt và rơi xuống vực. Giá trị vàng còn lại trên bàn và multiplier đều tăng.<br><br>
-  🪙 <b>Coin</b>: chỉ nhận vàng của ô bạn đáp vào (đi ngang qua không tính). Ô vàng vẫn giữ nguyên sau khi nhặt<span id="ruleCoin"></span><br>
-  💀 <b id="ruleHole">Vực sâu</b><span id="ruleHoleTxt">: rơi xuống vực khi đáp vào ô – mất cược và coin đã nhặt, ván kết thúc</span><br>
-  🧊 <b>Băng trơn</b> (2 ô): đáp vào là trượt thêm đúng số ô ghi trên ô băng (2 hoặc 3). Cộng tiền <b>mọi ô vàng trượt qua</b> – nhưng trượt xuống vực thì mất hết<br>
-  ↩️ <b>Quay về</b> (3 ô): đáp vào là bị đưa về ô Start, lượt đó không có thưởng và không tính qua vòng<br>
-  🦅 <b>Đại bàng</b> (2 con, chung 1 tổ ở mũi trên): đáp vào ô đại bàng là bị gắp về ô tổ (🪺 có mũi tên) – con đầu đường chở bạn bay tới, con ở vòng dưới gắp bạn lùi lại. Lượt đó không có thưởng<br>
-  ⬜ <b>Ô 0x</b>: không chết, đứng yên tại chỗ, nhưng lượt đó không có thưởng (0x)<br>
-  🔒 <b>Nhà tù</b> (3 ô): đáp vào là vào tù. Mỗi lượt sau (tốn 1 bet) tung xúc xắc: <b>4–6</b> ra tù và nhận <b>1.5x</b>, <b>1–3</b> ở lại tù<br>
-  🏰 <b>Dungeon</b> (1 ô, lửa Boss không đốt): đáp vào là vào bản đồ mini hình tròn toàn ô vàng. Roll <b>miễn phí</b> (không tốn bet), mỗi lần đáp ô vàng nhận ngay giá trị ô × bet (không nhân multiplier). Đáp ô <b>EXIT</b> (1/6 số ô) là ra, quay lại ô Dungeon trên bàn<br>
-  🏁 <b>Ô Start</b>: đi hết vòng và về đúng ô Start thì nhận <b>1x</b> (hoà)<br>
-  <span id="ruleFire">🔥 <b>Lửa Boss</b>: Boss có thể phun lửa trúng chỗ bạn đứng bất cứ lúc nào – hãy biết lúc CASH OUT! (không bắn khi bạn đang đứng ở ô xuất phát)<br></span>
-  ⛓️ <b>Xích</b> (4 xích: mũi trên, mũi dưới và 2 ô ở eo giữa): tháo đủ <b>4/4</b> thì Boss thoát xích, mở rương và vào vòng quay Jackpot 3 level (Đồng → Bạc → Vàng, trúng NEXT thì lên level cao hơn). Xích đã tháo được giữ lại suốt ván. <span id="ruleChainEnd">Sau vòng quay, ván kết thúc và bạn nhận cả payout coin lẫn Jackpot.</span><br><br>
-  <i>Bàn cố định hình số 8 (44 ô, 2 vòng chồng nhau nối qua eo giữa): bố cục không đổi, lúc đầu có 1 Vực sâu, mỗi vòng Boss khè lửa biến 1 ô 0x thành Vực sâu khiến bàn ngày càng nguy hiểm hơn.</i>
+  <h3>Game Rules</h3>
+  • Each roll rolls <b>1 dice</b>, character moves that many tiles (clockwise around Boss).<br>
+  • Coin value <b>increases</b> along the path: the farther from start tile the more money.<br>
+  • 3D isometric board: camera follows character.<br>
+  <span id="ruleBet">• Payout = <b>Multiplier × Coins collected</b>. Press <b>CASH OUT</b> anytime to cash out.<br></span>
+  • Complete 1 lap (🏁 tile): Boss breathes fire, meteors fall from sky breaking some tiles and falling into the abyss. Remaining gold value on board and multiplier both increase.<br><br>
+  🪙 <b>Coin</b>: only collect gold from the tile you land on (passing through doesn't count). Gold tiles remain after collection<span id="ruleCoin"></span><br>
+  💀 <b id="ruleHole">Deep Abyss</b><span id="ruleHoleTxt">: fall into abyss when landing on tile – lose bet and collected coins, game ends</span><br>
+  🧊 <b>Slippery Ice</b> (2 tiles): landing slides additional tiles as marked on the tile (2 or 3). Collect gold from <b>all tiles slid through</b> – but sliding into abyss loses everything<br>
+  ↩️ <b>Go Back</b> (3 tiles): landing returns you to Start tile, this roll has no reward and doesn't count as lap<br>
+  🦅 <b>Eagle</b> (2 eagles, 1 nest on top): landing on eagle tile gets grabbed to nest tile (🪺 with arrow) – front eagle carries you forward, rear eagle pulls you back. This roll has no reward<br>
+  ⬜ <b>0x Tile</b>: not deadly, stay in place, but this roll has no reward (0x)<br>
+  🔒 <b>Jail</b> (3 tiles): landing enters jail. Each roll after (costs 1 bet) roll dice: <b>4–6</b> escape and get <b>1.5x</b>, <b>1–3</b> stay in jail<br>
+  🏰 <b>Dungeon</b> (1 tile, Boss fire doesn't burn): landing enters mini circular map with all gold tiles. Roll <b>free</b> (no bet cost), each time landing on gold tile get tile value × bet (no multiplier). Land on <b>EXIT</b> (1/6 of tiles) to exit, return to Dungeon tile on main board<br>
+  🏁 <b>Start Tile</b>: complete lap and land exactly on Start then get <b>1x</b> (draw)<br>
+  <span id="ruleFire">🔥 <b>Boss Fire</b>: Boss can breathe fire hitting your location anytime – know when to CASH OUT! (doesn't fire when you're on start tile)<br></span>
+  ⛓️ <b>Chains</b> (4 chains: top, bottom, 2 tiles at waist): break all <b>4/4</b> then Boss escapes, treasure chest opens and enters 3-level Jackpot wheel (Bronze → Silver → Gold, hitting NEXT goes to higher level). Broken chains stay broken all game. <span id="ruleChainEnd">After wheel spin you get Jackpot and start new game with new Boss.</span><br><br>
+  <i>Fixed figure-8 board (44 tiles, 2 overlapping squares connected at waist): layout stays same, starts with 1 Deep Abyss, each lap Boss fire turns 1 0x tile into Abyss making board increasingly dangerous.</i>
   <div style="text-align:center"><button class="btn" onclick="$('helpOv').classList.remove('show')">OK</button></div>
 </div></div>
 
 <script>
-// ===================== CONFIG (chỉnh số ở đây) =====================
+// ===================== CONFIG (adjust numbers here) =====================
 const CFG = {
   startBalance: 1000,
   bets: [1, 2, 5, 10, 20, 50, 100],
-  grid: 12,                // kích thước ma trận (ô). Ring ngoài cùng = grid x grid
-  coinScale: 1,            // hệ số nhân tiền ô coin (tune RTP)
-  jackpotScale: 10,        // hệ số nhân toàn bộ vòng quay Boss
-  lapMult: [1, 1.5, 1.8, 1.9, 3.3, 11, 60, 140, 300, 660],   // multiplier sau k vòng (tune bằng mô phỏng: payout ≈ RTP / P(sống))
-  lapMultGrowth: 2.2,      // sau khi hết bảng: mỗi vòng nhân thêm
-  chainTotal: 4,           // đủ 4 xích -> Boss thoát -> vòng quay Jackpot
-  // Crash point định trước mỗi ván: P(crash >= x) = rtp / x  ->  mọi chiến lược cash out đều có RTP <= rtp.
-  // Payout (x bet) không bao giờ được vượt crash; lượt tung nào sẽ vượt thì xúc xắc được chọn để chết.
-  betMode: 'perRoll',      // 'perRoll' = mỗi ROLL tốn 1 bet, trả thưởng ngay | 'perRound' = 1 bet/ván, cash out trước crash point
-  // Chế độ perRoll: multiplier tăng nhẹ theo vòng, RTP ~96% tune bằng coinScale (giá trị ô coin) qua mô phỏng.
-  maxEmptyRun: 4,          // tối đa 4 ô 0x liên tiếp
-  dice: 1,               // số xúc xắc mỗi lượt (khi đang Phân thân vẫn tung 2: mỗi nhân vật 1 viên)
-  // ramp: giá trị coin tăng dần theo vị trí trên đường đi (ô càng xa Start càng nhiều tiền), không còn ngẫu nhiên
-  // ramp pow 3: coin thấp nhất 1x (coinScale giữ = 1 để không ô nào < 1x), tăng chậm ở đầu, dồn mạnh về các ô cuối (~x8).
-  // Bàn cố định 14 ô vàng / 12 ô 0x / 2 đại bàng / 1 vực / 1 Dungeon. RTP ~97% = maingame ~73% + jackpot ~6.4% + dungeon ~17.3%. Tune bằng ramp.from/ramp.to (xem GAME_CONFIG.md)
+  grid: 12,                // grid size (tiles). Outer ring = grid x grid
+  coinScale: 1,            // coin tile value multiplier (tune RTP)
+  jackpotScale: 10,        // multiplier for entire Boss wheel spin
+  lapMult: [1, 1.5, 1.8, 1.9, 3.3, 11, 60, 140, 300, 660],   // multiplier after k laps (tune via simulation: payout ≈ RTP / P(survive))
+  lapMultGrowth: 2.2,      // after table exhausted: multiply each lap
+  chainTotal: 4,           // 4 chains -> Boss escapes -> Jackpot wheel spin
+  // Crash point predetermined each game: P(crash >= x) = rtp / x  ->  all cash out strategies have RTP <= rtp.
+  // Payout (x bet) never exceeds crash; rolls that would exceed get dice selected to die.
+  betMode: 'perRoll',      // 'perRoll' = each ROLL costs 1 bet, pays immediately | 'perRound' = 1 bet/game, cash out before crash point
+  // perRoll mode: multiplier increases slightly per lap, RTP ~96% tune via coinScale (tile values) via simulation.
+  maxEmptyRun: 4,          // max 4 consecutive 0x tiles
+  dice: 1,               // dice per roll (when Split still rolls 2: each character 1 die)
+  // ramp: coin value increases along path (farther from Start more money), not random
+  // ramp pow 3: minimum coin 1x (coinScale = 1 so no tile < 1x), increases slow early, heavy at end (~x8).
+  // Fixed board 14 gold / 12 0x / 2 eagles / 1 abyss / 1 Dungeon. RTP ~97% = maingame ~73% + jackpot ~6.4% + dungeon ~17.3%. Tune via ramp.from/ramp.to (see GAME_CONFIG.md)
   perRoll: { coinScale: 1, ramp: { from: 1.05, to: 3.12, pow: 3 }, bigCoin: { chance: 0, range: [2.5, 4.3] }, lapMult: [1, 1.2, 1.5, 1.9, 2.4, 3, 3.8, 4.8, 6, 7.5], lapGrowth: 1.2 },
   crash: { rtp: 0.96, max: 2000 },
-  ice: { slide: [2, 3] },  // 🧊 Băng trơn: mỗi ô băng mang 1 số cố định (2-3) = số ô trượt thêm. Tiền các ô coin trượt qua được cộng hết nếu còn sống
-  jail: { winMin: 4, pay: 1.5 },   // 🔒 Nhà tù (perRoll): mỗi lượt tốn 1 bet, roll >= winMin thì ra tù và nhận pay × bet, thấp hơn thì ở lại tù
-  // 🏰 Dungeon (free game, perRoll): vòng tròn mini, roll miễn phí nhận vàng (× bet, không nhân multiplier) đến khi đáp ô Exit ('E').
-  // Exit cách đều 6 ô (1/6 số ô) -> mỗi lượt đúng 1/6 cơ hội ra, trung bình 6 lượt; EV 1 lần vào = tổng 5 giá trị giữa 2 Exit.
+  ice: { slide: [2, 3] },  // 🧊 Ice: each ice tile has fixed number (2-3) = tiles to slide. Collect from all gold tiles slid through if survive
+  jail: { winMin: 4, pay: 1.5 },   // 🔒 Jail (perRoll): each roll costs 1 bet, roll >= winMin escape and get pay × bet, lower stay jailed
+  // 🏰 Dungeon (free game, perRoll): mini circle, roll free get gold (× bet, no multiplier) until landing on Exit ('E').
+  // Exit spaced every 6 tiles (1/6 of tiles) -> each roll exactly 1/6 chance escape, avg 6 rolls; EV per visit = sum of 5 values between 2 Exits.
   dungeon: { tiles: ['E', 1, 1, 1.2, 1.5, 2, 'E', 1, 1, 1.2, 1.5, 2] },
-  startPay: 1,             // về đúng ô Start khi qua vòng: nhận startPay × bet (1x = hoà, không nhân multiplier)
-  split: { ttl: 3 },       // ✂️ Phân thân: tồn tại 3 lượt, A đi theo xúc xắc 1, B theo xúc xắc 2
-  mode: 'static',          // 'expand' = ma trận mở rộng | 'static' = bàn cố định
-  static: {                // chế độ bàn cố định 12x12
-    ringIdx: 3,            // 3 = ma trận 12x12 (44 ô)
-    // BẢN ĐỒ CỐ ĐỊNH (không random): 44 ô theo thứ tự đường đi, bắt đầu từ Start, mỗi cạnh 11 ô (ô cuối cạnh = góc xích X).
-    // S=Start  C=vàng  0=ô 0x  H=vực  J=nhà tù  B=quay về Start  E=đại bàng  N=tổ (ô ra của đại bàng)  I2/I3=băng trượt 2/3 ô  X=xích  D=Dungeon (lửa không đốt)
-    // Ràng buộc: đại bàng cách mọi ô B >= 6 ô (ngoại lệ: đại bàng ô 1 – chủ ý cho bay tắt lên tổ ô 19), các nhà tù cách nhau >= 6 ô, không quá 3 ô 0x liên tiếp. Bỏ layout -> quay lại map random.
-    // Bàn số 8: Boss đứng ở eo giữa. Xích X0/X1 = 2 ô eo (tay trái/phải), X3 = mũi trên, X2 = mũi dưới (2 chân)
+  startPay: 1,             // land exactly on Start when lap: get startPay × bet (1x = draw, no multiplier)
+  split: { ttl: 3 },       // ✂️ Split: lasts 3 rolls, A follows die 1, B follows die 2
+  mode: 'static',          // 'expand' = expanding board | 'static' = fixed board
+  static: {                // fixed 12x12 board mode
+    ringIdx: 3,            // 3 = 12x12 board (44 tiles)
+    // FIXED BOARD (not random): 44 tiles in path order, start from Start, 11 tiles per side (last tile of side = chain corner X).
+    // S=Start  C=gold  0=0x  H=abyss  J=jail  B=go back  E=eagle  N=nest (eagle exit)  I2/I3=ice slide 2/3  X=chain  D=Dungeon (fire doesn't burn)
+    // Constraints: eagle at least 6 tiles from B tile (exception: eagle tile 1 intentionally flies to nest tile 19), jails at least 6 apart, no more than 3 consecutive 0x. Remove layout -> back to random.
+    // Figure-8 board: Boss at waist. Chain X0/X1 = 2 waist tiles (left/right), X3 = top, X2 = bottom (2 legs)
     layout: [
-      'S E 0 C 0 B C C J C X0',     // ô 0-10   (ô 10 = eo trái)
-      '0 0 I3 C B C 0 0 N C X3',    // ô 11-21  (ô 21 = mũi trên)
-      '0 J C 0 D C E 0 C H X1',     // ô 22-32  (ô 32 = eo phải)
-      '0 I2 C C J 0 B C 0 C X2',    // ô 33-43  (ô 43 = mũi dưới)
+      'S E 0 C 0 B C C J C X0',     // tiles 0-10   (tile 10 = left waist)
+      '0 0 I3 C B C 0 0 N C X3',    // tiles 11-21  (tile 21 = top)
+      '0 J C 0 D C E 0 C H X1',     // tiles 22-32  (tile 32 = right waist)
+      '0 I2 C C J 0 B C 0 C X2',    // tiles 33-43  (tile 43 = bottom)
     ].join(' '),
-    // Thứ tự cố định các ô 0x bị lửa Boss đốt thành vực mỗi khi qua vòng (bỏ qua ô đã không còn là 0x)
+    // Fixed order of 0x tiles burned by Boss fire each lap (skip tiles already not 0x)
     burnOrder: [25, 15, 41, 7, 29, 2, 33, 18, 22, 11, 38, 4, 26, 3, 12],
-    shape: 'eight',          // 'eight' = bàn hình số 8 dọc (2 vòng chồng nhau, nối qua eo, không có ô giao) | 'square' = vòng vuông 12x12
-    boardBurn: 1,            // số ô 0x bị Boss khè lửa phá thành Vực sâu mỗi khi qua vòng (lửa chỉ phá ô 0x)
-    coinLapGrowth: 1.18,     // giá trị vàng còn lại trên bàn tăng thêm % mỗi khi qua vòng
+    shape: 'eight',          // 'eight' = vertical figure-8 (2 overlapping squares connected at waist, no cross) | 'square' = square ring 12x12
+    boardBurn: 1,            // 0x tiles burned by Boss fire to Abyss each lap (fire only burns 0x)
+    coinLapGrowth: 1.18,     // remaining board gold value increases % each lap
     coin: [0.06, 0.125],
-    extraHoles: 2,           // Vực sâu đặt ngẫu nhiên, cộng thêm holeSide ô mỗi cạnh (hiện holeSide 0 -> tổng 2 ô lúc đầu)
+    extraHoles: 2,           // Abyss placed randomly, plus holeSide per side (currently holeSide 0 -> total 2 start)
     jackpotScale: 7.7,
-    lapMult: [1, 1.5, 4, 5.8, 9.8, 29, 130, 290, 640, 1400],   // RTP do crash quyết định; bảng này chỉ chỉnh tốc độ payout tăng
+    lapMult: [1, 1.5, 4, 5.8, 9.8, 29, 130, 290, 640, 1400],   // RTP determined by crash; this table only adjusts payout speed
   },
-  creep: { from: 1, max: 8 },  // Death creep: từ vòng 2 trở đi, mỗi vòng thêm 1 Vực sâu (tối đa +8) -> càng xa càng nguy hiểm
-  // Ma trận mở dần. holeSide = số Vực sâu TỐI THIỂU trên MỖI cạnh (4 cạnh). size phải cùng chẵn/lẻ với grid
+  creep: { from: 1, max: 8 },  // Death creep: from lap 2 on, add 1 Abyss per lap (max +8) -> increasingly dangerous
+  // Expanding board. holeSide = minimum ABYSS per side (4 sides). size must match parity with grid
   rings: [
     { size: 6,  holeSide: 1, magnet: 1, ice: 1, coin: [0.45, 0.95] },
     { size: 8,  holeSide: 1, magnet: 1, ice: 2, coin: [0.45, 0.95] },
     { size: 10, holeSide: 1, magnet: 1, ice: 1, portal: 2, empty: 3, coin: [0.45, 0.95] },
-    // coinSides: ép thêm ô vàng trên cạnh 2 (side 1) và cạnh 4 (side 3), lấy chỗ từ ô 0x
+    // coinSides: force gold tiles on side 2 (side 1) and side 4 (side 3), from 0x tiles
     { size: 12, holeSide: 0, magnet: 0, ice: 2, eagle: 1, jail: 3, back: 1, empty: 17, coinSides: { 1: 2, 3: 2 }, coin: [0.45, 0.95] },
   ],
-  // Vòng quay Boss: 3 level, ô NEXT lên level kế. Giá trị = x * jackpotScale * bet
+  // Boss wheel: 3 levels, NEXT tile advances level. Value = x * jackpotScale * bet
   wheel: [
-    { name: 'ĐỒNG', segs: [{x:1},{x:1.5},{x:1},{x:2},{next:1},{x:1.5},{x:1},{next:1}] },
-    { name: 'BẠC',  segs: [{x:4},{x:5},{x:6},{next:1},{x:4},{x:8},{x:5},{next:1}] },
-    { name: 'VÀNG', segs: [{x:15},{x:20},{x:30},{x:50},{x:15},{x:25},{x:100,w:0.5},{x:20}] },
+    { name: 'BRONZE', segs: [{x:1},{x:1.5},{x:1},{x:2},{next:1},{x:1.5},{x:1},{next:1}] },
+    { name: 'SILVER',  segs: [{x:4},{x:5},{x:6},{next:1},{x:4},{x:8},{x:5},{next:1}] },
+    { name: 'GOLD', segs: [{x:15},{x:20},{x:30},{x:50},{x:15},{x:25},{x:100,w:0.5},{x:20}] },
   ],
 };
 
@@ -794,7 +794,7 @@ function ringCells(size, grid) {
 class DiceGame {
   constructor(cfg, rng = Math.random) { this.cfg = cfg; this.rng = rng; this.alive = false; }
   ri(a, b) { return a + Math.floor(this.rng() * (b - a + 1)); }
-  // Xúc xắc chính / nhà tù / dungeon. Chỉ để test: forced = hàng đợi dùng 1 lần, forceDie = ép cố định mọi lượt
+  // Main dice / jail / dungeon. Test only: forced = queue uses once, forceDie = force all rolls
   nextDie() { return this.forced?.shift() || this.forceDie || this.ri(1, 6); }
   rf(a, b) { return a + this.rng() * (b - a); }
   shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -817,7 +817,7 @@ class DiceGame {
     this.board = this.makeBoard(this.ringIdx);
     this.baseBoard = this.board.map(t => ({ ...t }));
   }
-  // Rơi vực: giữ nguyên bố cục bản đồ, hoàn lại mọi thiệt hại (ô bị lửa phá, giá coin đã tăng) và xích đã tháo.
+  // Fall into abyss: keep board layout, restore all damage (burned tiles, raised coin values) and broken chains.
   restoreMap() {
     this.chains = 0; this.brokenChains = new Set();
     this.board = this.baseBoard.map(t => ({ ...t, ...(t.type === 'broken' ? { type: 'chain' } : {}) }));
@@ -862,17 +862,17 @@ class DiceGame {
     for (let i = 1; i < n; i++) if (!t[i]) side[Math.floor((i + 1) / L) % 4].push(i);
     side.forEach(a => this.shuffle(a));
     for (let k = 0; k < 4; k++) for (let j = 0; j < R.holeSide; j++) t[side[k].pop()] = { type: 'hole' };
-    if (R.portal) for (const k of [1, 3]) t[side[k].pop()] = { type: 'portal' };   // 2 cổng ở 2 cạnh đối diện
-    // 🦅 Đại bàng (1 cặp): ô vào và ô ra ở 2 cạnh khác nhau; ô ra luôn nằm PHÍA SAU ô vào trên đường đi -> bị gắp lùi lại
+    if (R.portal) for (const k of [1, 3]) t[side[k].pop()] = { type: 'portal' };   // 2 portals on opposite sides
+    // 🦅 Eagle (1 pair): entrance and exit on different sides; exit always AFTER entrance on path -> gets pulled back
     if (R.eagle) {
       const [k1, k2] = this.shuffle([0, 1, 2, 3]), a = side[k1].pop(), b = side[k2].pop();
       t[Math.max(a, b)] = { type: 'eagle' }; t[Math.min(a, b)] = { type: 'nest' };
     }
-    // ↩️ Ô quay về Start: đặt trên cạnh 1 (cạnh đầu tiên tính từ Start). Không tính qua vòng, lượt đó 0x
+    // ↩️ Go Back tile: placed on side 1 (first side from Start). Doesn't count lap, roll is 0x
     if (R.back) for (let j = 0; j < R.back && side[0].length; j++) t[side[0].pop()] = { type: 'back' };
-    // Nhà tù: mỗi cạnh tối đa 1 ô, rải trên các cạnh khác nhau (chọn ngẫu nhiên), không nằm cạnh nhau
+    // Jail: max 1 per side, spread across different sides (random), not adjacent
     if (R.jail) this.shuffle([0, 1, 2, 3]).slice(0, Math.min(R.jail, 4)).forEach(k => { if (side[k].length) t[side[k].pop()] = { type: 'jail' }; });
-    // Ô vàng ép thêm theo cạnh (coinSides: { chỉ số cạnh trong code: số ô }). Cạnh 1 (đi đầu tiên) = side[0] ... cạnh 4 = side[3]
+    // Force gold tiles per side (coinSides: { side index in code: count }). Side 1 (first) = side[0] ... side 4 = side[3]
     const forcedCoins = [];
     for (const [k, c] of Object.entries(R.coinSides || {})) for (let j = 0; j < c && side[k].length; j++) forcedCoins.push(side[k].pop());
     const free = this.shuffle([].concat(...side));
@@ -884,48 +884,48 @@ class DiceGame {
     put(R.magnet, () => ({ type: 'magnet' }));
     put(R.ice || 0, () => ({ type: 'ice', n: this.ri(...this.cfg.ice.slide) }));
     put(R.split || 0, () => ({ type: 'split' }));
-    // Ô 0x và ô coin xen kẽ ĐỀU theo thứ tự trên đường đi (kiểu Bresenham, lệch pha ngẫu nhiên mỗi bàn):
-    // ô 0x thứ k rơi vào khoảng [k*m/E, (k+1)*m/E) của các ô trống còn lại -> không dồn cục
+    // 0x and coin tiles alternate EVENLY by path order (Bresenham-like, random phase per board):
+    // 0x tile k falls in range [k*m/E, (k+1)*m/E) of remaining empty -> no clustering
     const rest = free.slice().sort((a, b) => a - b), m = rest.length, E = Math.min(R.empty || 0, m), ph = this.rng();
     const cs = [];
     rest.forEach((i, k) => {
       if (Math.floor((k + 1 + ph) * E / m) > Math.floor((k + ph) * E / m)) t[i] = { type: 'empty' };
       else cs.push(i);
     });
-    // coin: giá trị tăng dần đều theo thứ tự trên đường đi (ô coin sau luôn lớn hơn ô coin trước)
+    // coin: values increase evenly by path order (later coin tiles always worth more than earlier)
     cs.push(...forcedCoins); cs.sort((a, b) => a - b);
     cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });
     return t;
   }
-  // Dựng bàn từ layout cố định trong CFG.static.layout (xem chú thích ở CFG). t đã có sẵn Start + 4 góc xích.
+  // Build board from fixed layout in CFG.static.layout (see CFG notes). t already has Start + 4 chain corners.
   fixedBoard(R, t, lay) {
     const tok = lay.trim().split(/\s+/), n = t.length;
-    if (tok.length !== n) throw new Error(`layout có ${tok.length} ô, bàn cần đúng ${n} ô`);
+    if (tok.length !== n) throw new Error(`layout has ${tok.length} tiles, board needs exactly ${n}`);
     const MAP = { C: 'coin', 0: 'empty', H: 'hole', J: 'jail', B: 'back', E: 'eagle', N: 'nest', P: 'portal', D: 'dungeon' };
     const cs = [];
-    // 'X0'..'X3' = xích đặt ở vị trí bất kỳ, số = khớp Boss nối tới (0 tay trái, 1 tay phải, 2 chân trước, 3 chân sau).
-    // Khi layout dùng Xn thì bỏ 4 xích góc mặc định; 'X' trơn vẫn là xích góc như bàn vuông.
+    // 'X0'..'X3' = chain placed anywhere, number = Boss limb it connects (0 left, 1 right, 2 front leg, 3 back leg).
+    // When layout uses Xn remove default 4 corner chains; plain 'X' still chain corner like square board.
     if (tok.some(c => /^X\d$/.test(c))) {
       t.forEach((x, i) => { if (x && x.chainId !== undefined) t[i] = null; });
       const ids = tok.filter(c => /^X\d$/.test(c)).map(c => +c[1]);
-      if (ids.length !== 4 || new Set(ids).size !== 4 || ids.some(d => d > 3)) throw new Error('layout cần đúng 4 xích X0, X1, X2, X3');
+      if (ids.length !== 4 || new Set(ids).size !== 4 || ids.some(d => d > 3)) throw new Error('layout needs exactly 4 chains X0, X1, X2, X3');
     }
     tok.forEach((c, i) => {
       if (/^X\d$/.test(c)) { const chainId = +c[1]; t[i] = { type: this.brokenChains.has(chainId) ? 'broken' : 'chain', chainId }; return; }
       if (c === 'S' || c === 'X') {
         if ((c === 'S') !== (i === 0) || (c === 'X') !== (t[i]?.type === 'chain' || t[i]?.type === 'broken'))
-          throw new Error(`layout ô ${i}: '${c}' sai vị trí (Start phải ở ô 0, X ở 4 góc)`);
+          throw new Error(`layout tile ${i}: '${c}' wrong position (Start must be tile 0, X at 4 corners)`);
         return;
       }
       if (c === 'C') cs.push(i);
       else if (c[0] === 'I') t[i] = { type: 'ice', n: +c.slice(1) || 2 };
       else if (MAP[c]) t[i] = { type: MAP[c] };
-      else throw new Error(`layout ô ${i}: không hiểu ký hiệu '${c}'`);
+      else throw new Error(`layout tile ${i}: unknown symbol '${c}'`);
     });
-    cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });      // giá trị tăng dần theo thứ tự đường đi
+    cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });      // values increase by path order
     return t;
   }
-  // Mở rộng bản đồ: dựng ma trận lớn hơn, giữ nguyên tỉ lệ vị trí người chơi trên đường đi
+  // Expand board: build larger matrix, keep player position ratio on path
   expandMap() {
     const oldN = this.board.length, frac = this.pos / oldN;
     this.ringIdx++;
@@ -937,9 +937,9 @@ class DiceGame {
     this.pos = p % n || 1;
     if (this.clone) { this.clone = null; }
   }
-  // Thử cả 36 cặp xúc xắc (cùng seed nên trượt băng, lửa Boss... cũng y hệt). Đường đi tự nhiên = 1 cặp không rơi vực,
-  // chọn KHÔNG phụ thuộc crash (nếu không người chơi được "lách" dưới crash và RTP vượt mục tiêu).
-  // Nếu đường đi đó làm payout vượt crash -> đổi sang 1 cặp rơi vực; không có cặp nào rơi vực -> Boss phun lửa.
+  // Try all 36 dice pairs (same seed so ice slide, boss fire... identical). Natural path = 1 pair no abyss,
+  // selection NOT crash-dependent (else player could "exploit" under crash and exceed RTP target).
+  // If that path payout exceeds crash -> switch to 1 pair with abyss; no pair with abyss -> Boss fires.
   roll() {
     if (this.cfg.betMode === 'perRoll') return this.rollPaid();
     const seed = this.rng() * 4294967296 >>> 0, base = this.state(), rng = this.rng, opts = [];
@@ -955,20 +955,20 @@ class DiceGame {
     if (o.over && kill.length) o = pick(kill);
     this.load(o.st);
     if (!o.over || o.dead) return o.res;
-    if (this.pos === 0) {      // đang ở ô xuất phát: không bắn ở đây, chạy lại cùng xúc xắc nhưng dừng trước vạch
+    if (this.pos === 0) {      // at start tile: don't fire here, replay same dice but stop before finish line
       this.load(base); this.rng = mulberry32(seed); this.noLap = true;
       o = { res: this.play(o.res.dice) };
       this.noLap = false; this.rng = rng;
-      if (!this.alive && !this.victory) return o.res;      // trên đường đã rơi vực thật
+      if (!this.alive && !this.victory) return o.res;      // actually fell on path
     }
     const events = o.res.events.filter(e => e.t !== 'bossFree' && e.t !== 'victory');
     this.alive = false; this.victory = false; this.jackpot = 0; this.clone = null;
     events.push({ t: 'strike' }, { t: 'dead', cause: 'strike' });
     return { dice: o.res.dice, events };
   }
-  // Mỗi ROLL là một lượt cược: thưởng = vàng nhặt trong lượt × multiplier lúc bắt đầu lượt. Rơi vực / thắng Boss = ván mới.
-  // Đang ở tù: lượt này (vẫn tốn 1 bet) là 1 lần tung 1 xúc xắc để ra tù, nhân vật không di chuyển
-  // Dungeon: lượt miễn phí (không tốn bet), đi vòng quanh bản đồ mini; đáp ô Exit thì ra, về lại ô Dungeon trên bàn chính
+  // Each ROLL is one wager: reward = gold in roll × multiplier at roll start. Fall/Boss win = new game.
+  // In jail: this roll (still costs 1 bet) is 1 die roll to escape, character doesn't move
+  // Dungeon: free roll (no bet), go around mini board; landing Exit exits, back to Dungeon tile on main board
   dungeonRoll() {
     const tiles = this.cfg.dungeon.tiles, n = tiles.length, dg = this.dungeon, d = this.nextDie(), path = [];
     for (let i = 1; i <= d; i++) path.push((dg.pos + i) % n);
@@ -991,13 +991,13 @@ class DiceGame {
     if (this.jailed) return this.jailRoll();
     const d = [this.nextDie(), this.ri(1, 6)], x = this.mult();
     this.rollGold = 0; this.rollFlat = 0;
-    if (!this.clone && this.cfg.dice === 1) d.length = 1;      // 1 xúc xắc (Phân thân thì 2: mỗi nhân vật 1 viên)
+    if (!this.clone && this.cfg.dice === 1) d.length = 1;      // 1 die (Split has 2: each character 1)
     const events = this.play(d).events.filter(e => e.t !== 'dead' && e.t !== 'victory');
     const died = !this.alive && !this.victory, won = this.victory;
     if (died || events.some(e => e.t === 'empty')) events.forEach(e => { if (e.gold) e.gold = 0; });
     const jackpot = won ? this.jackpot : 0;
     const payout = died ? 0 : Math.round((this.rollGold * x + this.rollFlat) * this.bet * 100) / 100 + jackpot;
-    if (died && !won) {      // rơi vực: giữ nguyên bản đồ, chỉ quay về ô xuất phát và multiplier về x1
+    if (died && !won) {      // fell into abyss: keep board, back to start tile and multiplier to x1
       this.alive = true; this.pos = 0; this.clone = null; this.laps = 0; this.restoreMap();
       events.push({ t: 'reset', why: 'hole', keep: true, pos: 0, ringIdx: this.ringIdx, board: this.board.map(t => ({ ...t })) });
     } else if (won) {
@@ -1032,7 +1032,7 @@ class DiceGame {
       if (p === 0) { lapped = true; break; }
     }
     if (path.length) this.pos = path[path.length - 1];
-    // Mỗi lượt là 1 bet riêng: đi bộ chỉ nhận tiền của ô DỪNG LẠI. Riêng trượt băng: cộng tiền mọi ô coin trượt qua
+    // Each roll is 1 separate bet: walking only collects from LANDING tile. Exception ice slide: collect from all slid through
     const land = path.length ? this.board[path[path.length - 1]] : null;
     const gold = kind === 'slide'
       ? path.reduce((s, p) => s + (this.board[p].type === 'coin' ? this.board[p].val : 0), 0)
@@ -1040,7 +1040,7 @@ class DiceGame {
     this.collect(gold);
     ev.push({ t: kind, who, path, gold });
     if (!path.length) return;
-    if (lapped) {      // dừng đúng ô Start: nhận startPay × bet (không nhân multiplier)
+    if (lapped) {      // land exactly on Start: get startPay × bet (no multiplier)
       this.rollFlat = (this.rollFlat || 0) + (this.cfg.startPay || 0);
       return this.doLap(ev);
     }
@@ -1049,11 +1049,11 @@ class DiceGame {
   doLap(ev) {
     this.laps++;
     if (this.clone) { this.clone = null; ev.push({ t: 'merge', pos: 0 }); }
-    if (this.cfg.mode === 'static') {      // bàn giữ nguyên: Boss khè lửa phá vài ô, giá trị vàng còn lại tăng lên
+    if (this.cfg.mode === 'static') {      // board stays: Boss fire burns tiles, remaining gold increases
       const st = this.cfg.static;
       const burnable = [];
-      this.board.forEach((t, i) => { if (t.type === 'empty') burnable.push(i); });      // lửa chỉ phá ô 0x
-      const burnt = st.layout && st.burnOrder      // bàn cố định: đốt theo thứ tự cố định, không random
+      this.board.forEach((t, i) => { if (t.type === 'empty') burnable.push(i); });      // fire only burns 0x
+      const burnt = st.layout && st.burnOrder      // fixed board: burn in fixed order, not random
         ? st.burnOrder.filter(i => this.board[i]?.type === 'empty').slice(0, st.boardBurn || 0)
         : this.shuffle(burnable).slice(0, st.boardBurn || 0);
       burnt.forEach(i => { this.board[i] = { type: 'hole' }; });
@@ -1079,29 +1079,29 @@ class DiceGame {
     const tile = this.board[this.pos];
     switch (tile.type) {
       case 'hole':
-        if (this.clone) {         // còn phân thân: chỉ mất token này, token kia thành nhân vật chính
+        if (this.clone) {         // still have split: only lose this token, other becomes main
           this.pos = this.clone.pos; this.clone = null;
           ev.push({ t: 'lost', who, pos: this.pos });
         } else { this.alive = false; ev.push({ t: 'hole' }); ev.push({ t: 'dead', cause: 'hole' }); }
         break;
       case 'ice': this.step(tile.n ?? this.ri(...this.cfg.ice.slide), who, ev, 'slide'); break;
-      case 'empty':     // ô 0x: đứng yên tại chỗ nhưng lượt này không có thưởng
-        if (kind === 'slide') break;      // trượt băng dừng ở ô 0x: vẫn giữ tiền trượt (chỉ mất khi rơi vực)
+      case 'empty':     // 0x tile: stay in place but roll has no reward
+        if (kind === 'slide') break;      // ice slide stops on 0x: keep slide money (only lose on abyss)
         this.rollGold = 0; ev.push({ t: 'empty', who }); break;
-      case 'eagle': {   // đại bàng gắp nhân vật thả xuống ô ra (phía sau). Lượt này không có thưởng
+      case 'eagle': {   // eagle grabs character drops at exit (behind). Roll has no reward
         const to = this.board.findIndex(t => t.type === 'nest');
         if (to >= 0) { ev.push({ t: 'eagle', who, from: this.pos, to }); this.pos = to; }
         break;
       }
-      case 'jail':      // nhà tù: lượt sau phải tung xúc xắc để ra (chỉ có ở chế độ perRoll)
+      case 'jail':      // jail: next roll must roll dice to escape (perRoll mode only)
         if (this.cfg.betMode === 'perRoll') { this.jailed = true; ev.push({ t: 'jail', who }); }
         break;
-      case 'dungeon':   // vào Dungeon: các lượt sau miễn phí cho tới khi đáp ô Exit (chỉ có ở chế độ perRoll)
+      case 'dungeon':   // enter Dungeon: following rolls free until landing Exit (perRoll mode only)
         if (this.cfg.betMode === 'perRoll' && this.cfg.dungeon) { this.dungeon = { pos: 0, rolls: 0, total: 0, bet: this.bet }; ev.push({ t: 'dungeon', who }); }
         break;
-      case 'back':      // quay về ô xuất phát (không tính là qua vòng)
+      case 'back':      // return to start tile (doesn't count as lap)
         ev.push({ t: 'back', who, from: this.pos }); this.pos = 0; break;
-      case 'expand': {  // mở rộng bản đồ thêm đường đi
+      case 'expand': {  // expand board add more path
         if (this.ringIdx >= this.cfg.rings.length - 1) break;
         this.expandMap();
         ev.push({ t: 'expand', ringIdx: this.ringIdx, pos: this.pos, board: this.board.map(x => ({ ...x })) });
@@ -1115,7 +1115,7 @@ class DiceGame {
       case 'split': {
         if (this.clone) { this.clone.ttl = this.cfg.split.ttl; ev.push({ t: 'splitRefresh' }); break; }
         const n = this.board.length;
-        for (let k = 0; k < n; k++) {      // phân thân xuất hiện ở ô an toàn gần nhất phía đối diện bàn
+        for (let k = 0; k < n; k++) {      // split appears at nearest safe tile opposite side of board
           const q = (this.pos + Math.floor(n / 2) + k) % n;
           if (q !== this.pos && (this.board[q].type === 'coin' || this.board[q].type === 'magnet')) {
             this.clone = { pos: q, ttl: this.cfg.split.ttl };
@@ -1141,7 +1141,7 @@ class DiceGame {
         this.chains++; this.brokenChains.add(tile.chainId);
         this.board[this.pos] = { type: 'broken', chainId: tile.chainId };
         ev.push({ t: 'chain', n: this.chains, id: tile.chainId, ringIdx: this.ringIdx, board: this.board.map(x => ({ ...x })) });
-        if (this.chains >= this.cfg.chainTotal) {       // đủ 4 xích: Boss thoát -> vòng quay Jackpot
+        if (this.chains >= this.cfg.chainTotal) {       // 4 chains: Boss escapes -> Jackpot wheel spin
           const r = this.spinWheel(); this.jackpot = r.prize; this.alive = false; this.victory = true;
           ev.push({ t: 'bossFree', spins: r.spins, prize: r.prize }); ev.push({ t: 'victory' });
         }
@@ -1172,19 +1172,19 @@ class DiceGame {
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en', { maximumFractionDigits: 2 });
-// Reward hiển thị dạng multiplier (x của bet), đã nhân multiplier vòng hiện tại = đúng bằng payout nếu chỉ nhặt ô đó
+// Reward displayed as multiplier (x of bet), already multiplied by current lap = payout if collect only this
 const dispMult = () => PER_ROLL ? hudMult : G.mult();
 const fx = v => 'x' + (Math.round(v * dispMult() * 100) / 100);
-// RNG thật cho xúc xắc / vòng quay: crypto.getRandomValues (CSPRNG của trình duyệt) thay cho Math.random
+// True RNG for dice / wheel: crypto.getRandomValues (browser CSPRNG) instead of Math.random
 const trueRng = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 const G = new DiceGame(CFG, trueRng);
 let balance = CFG.startBalance, betIdx = 2, busy = false, playing = false, curBoard = null, curRing = 0;
 const cellEls = {};
 const EIGHT = CFG.mode === 'static' && CFG.static.shape === 'eight';
-// Bàn hình số 8 dọc: viền của 2 hình vuông [0..m]² (vòng trên) và [d..d+m]² (vòng dưới), chồng nhau (m-d+1)² ô.
-// Là 1 vòng kín 4(m+d) = 44 ô, không có ô giao; 2 vòng nối qua 2 ô eo (m,d) và (d,m), giữa 2 ô eo là khoảng trống cho Boss.
-// m=7, d=4: eo rộng (2 ô eo cách nhau 6 ô theo chiều ngang màn hình).
-// Xoay để Start (index 0) nằm cạnh mũi dưới; 4 xích (index 10/21/32/43) rơi đúng 2 mũi trên/dưới và 2 ô eo.
+// Figure-8 board vertical: perimeter of 2 squares [0..m]² (top loop) and [d..d+m]² (bottom loop), overlap (m-d+1)² tiles.
+// Is 1 closed loop 4(m+d) = 44 tiles, no cross tiles; 2 loops connect through 2 waist tiles (m,d) and (d,m), gap between waist for Boss.
+// m=7, d=4: wide waist (2 waist tiles 6 tiles apart horizontally on screen).
+// Rotated so Start (index 0) at bottom leg; 4 chains (index 10/21/32/43) land on top/bottom legs and 2 waist tiles.
 function eightCells(m = 7, d = 4) {
   const s = [];
   for (let x = 0; x <= m; x++) s.push([x, 0]);
@@ -1198,14 +1198,14 @@ function eightCells(m = 7, d = 4) {
   return s.slice(23).concat(s.slice(0, 23));
 }
 const EIGHT_CELLS = EIGHT ? eightCells() : null;
-const EIGHT_BOSS = { x: 5, y: 5, w: 2, h: 2, bw: 150 };      // Bệ vừa đủ cho Boss ở khoảng trống giữa hai ô eo
+const EIGHT_BOSS = { x: 5, y: 5, w: 2, h: 2, bw: 150 };      // Pedestal sized for Boss in gap between waist tiles
 const GRID = EIGHT ? 12 : CFG.grid, T = 40, P = GRID * T, COS = Math.cos(32 * Math.PI / 180);
 document.documentElement.style.setProperty('--P', P + 'px');
 let curIdx = 0, boardOverview = false;
 const PER_ROLL = CFG.betMode === 'perRoll';
 let hudMult = 1, hudLap = 0, hudChains = 0, lastWin = 0, totalWin = 0;
 if (PER_ROLL) { $('coins').firstChild.textContent = 'LAST WIN'; $('pot').firstChild.textContent = 'TOTAL WIN'; }
-// Kích thước ring (cạnh hình vuông, tính bằng ô) chứa ô (x, y): ring ngoài cùng = GRID
+// Ring size (square side in tiles) containing tile (x, y): outer ring = GRID
 const ringOf = (x, y) => 2 * Math.max(Math.abs(x - (GRID - 1) / 2), Math.abs(y - (GRID - 1) / 2)) + 1;
 const cellPos = (x, y) => ({ left: x * T + 'px', top: y * T + 'px' });
 const KNIGHT = `<img src="assets/knight.png" alt="">`;
@@ -1296,7 +1296,7 @@ function renderTileContent(el, tile) {
   el.querySelector('.t').innerHTML = TILE_ART[tile?.type] ?? '';
   el.querySelector('.tile-value span').textContent =
     tile?.type === 'coin' ? fx(tile.val)
-    : tile?.type === 'ice' && tile.n ? '»' + tile.n      // số ô sẽ trượt
+    : tile?.type === 'ice' && tile.n ? '»' + tile.n      // tiles to slide
     : tile?.type === 'start' && PER_ROLL && CFG.startPay ? 'x' + CFG.startPay : '';
 }
 
@@ -1350,9 +1350,9 @@ function updateCamera() {
   const { clientWidth: width, clientHeight: height } = $('board');
   const camera = $('cam');
   if (boardOverview) {
-    const k = P / 440;      // 675/660 được chỉnh cho bàn 11x11 (440px): co theo kích thước bàn hiện tại
+    const k = P / 440;      // 675/660 tuned for the 11x11 board (440px): scales with the current board size
     const scale = Math.min(1.5, width / (675 * k), height / (660 * k));
-    camera.style.transform = `translateY(${height * (EIGHT ? -.07 : .02)}px) scale(${scale})`;      // bàn số 8 dọc cao hơn: đẩy lên cho khỏi bị nút ROLL che
+    camera.style.transform = `translateY(${height * (EIGHT ? -.07 : .02)}px) scale(${scale})`;      // the vertical figure-8 board is taller: push it up so the ROLL button doesn't cover it
     return;
   }
   const position = $('token')._p || { x: P / 2, y: P / 2 };
@@ -1410,7 +1410,7 @@ function updateHUD() {
 function banner(t, s) { $('bnT').textContent = t; $('bnS').textContent = s || ''; const b = $('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function log(t) { $('log').textContent = t; }
 
-// landOnStart: lượt này về tới Start (xúc xắc thừa bước cũng dừng ở Start) -> mặt xúc xắc hiện ★ thay cho số
+// landOnStart: this roll reaches Start (extra steps also stop at Start) -> the die shows ★ instead of a number
 async function rollDice(d, landOnStart = false) {
   const two = d.length > 1;
   $('d1').style.display = two ? '' : 'none';
@@ -1470,7 +1470,7 @@ async function playWheel(ev) {
   const ov = $('wheelOv'); ov.classList.add('show'); $('wheelMsg').textContent = ''; $('spinBtn').textContent = 'SPIN';
   for (const sp of ev.spins) {
     drawWheel(sp.level);
-    $('wheelMsg').textContent = sp.level ? `LEVEL ${sp.level + 1}!` : 'Quay để nhận Jackpot';
+    $('wheelMsg').textContent = sp.level ? `LEVEL ${sp.level + 1}!` : 'Click to spin Jackpot';
     await waitClick($('spinBtn'));
     $('wheelMsg').textContent = '';
     const n = CFG.wheel[sp.level].segs.length, seg = 360 / n;
@@ -1482,7 +1482,7 @@ async function playWheel(ev) {
     if (s.next && sp.level < CFG.wheel.length - 1) { $('wheelMsg').textContent = '🔥 NEXT LEVEL! 🔥'; await sleep(1200); }
   }
   $('wheelMsg').textContent = `JACKPOT +${fmt(ev.prize)}`;
-  $('spinBtn').textContent = 'NHẬN';
+  $('spinBtn').textContent = 'CLAIM';
   await waitClick($('spinBtn'));
   ov.classList.remove('show');
 }
@@ -1619,31 +1619,31 @@ async function playEvents(events) {
     switch (e.t) {
       case 'move':
       case 'slide':
-        if (e.t === 'slide') { floatTxt('🧊 TRƯỢT!', '#bff1ff', e.who); log('🧊 Băng trơn – trượt thêm ' + e.path.length + ' ô, nhặt hết vàng trên đường trượt!'); await sleep(250); }
+        if (e.t === 'slide') { floatTxt('🧊 SLIDE!', '#bff1ff', e.who); log('🧊 Ice – slide ' + e.path.length + ' more tiles, collect all gold on slide path!'); await sleep(250); }
         await hopPath(e.path, e.who, e.t === 'slide');
         if (e.gold > 0) {
           const amount = fx(e.gold);
           floatTxt('+' + amount, '#ffd84a', e.who);
-          bump('coins'); bump('pot'); updateHUD(); log(`Nhặt thưởng ${amount}`);
+          bump('coins'); bump('pot'); updateHUD(); log(`Collected ${amount}`);
         }
         break;
       case 'empty':
-        floatTxt('0x', '#c9d1d6', e.who); log('⬜ Ô 0x – đứng yên tại chỗ nhưng lượt này không có thưởng'); await sleep(350); break;
+        floatTxt('0x', '#c9d1d6', e.who); log('⬜ 0x tile – stay in place but this roll has no reward'); await sleep(350); break;
       case 'jail':
-        floatTxt('🔒 VÀO TÙ!', '#d7dce6', e.who); banner('🔒 VÀO TÙ!', 'Lượt sau phải tung xúc xắc để ra tù');
-        log('🔒 Nhà tù – lượt sau phải tung xúc xắc để ra'); bossSay(0.7); await sleep(900); break;
+        floatTxt('🔒 JAILED!', '#d7dce6', e.who); banner('🔒 JAILED!', 'Next roll must roll dice to escape');
+        log('🔒 Jail – next roll must roll dice to escape'); bossSay(0.7); await sleep(900); break;
       case 'dungeon':
-        floatTxt('🏰 DUNGEON!', '#d9b8ff', e.who); banner('🏰 DUNGEON!', 'Free game – roll miễn phí đến khi gặp ô EXIT');
-        log('🏰 Vào Dungeon – roll miễn phí nhận vàng'); await sleep(1000); break;
+        floatTxt('🏰 DUNGEON!', '#d9b8ff', e.who); banner('🏰 DUNGEON!', 'Free game – free rolls until landing EXIT');
+        log('🏰 Entered Dungeon – free rolls collect gold'); await sleep(1000); break;
       case 'back':
-        log('↩️ Ô Quay về – bạn bị đưa về vị trí xuất phát!');
-        floatTxt('↩️ VỀ START', '#ff9d5c', e.who);
+        log('↩️ Go Back tile – you return to start!');
+        floatTxt('↩️ BACK TO START', '#ff9d5c', e.who);
         await vanish(e.who);
         await appear(e.who, 0);
         break;
       case 'expand':
-        banner('🛤️ MỞ ĐƯỜNG!', `Bản đồ mở rộng ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size} – thêm đường đi mới`);
-        log('🛤️ Bản đồ được mở rộng thêm đường đi!');
+        banner('🛤️ EXPAND PATH!', `Board expanded ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size} – new path added`);
+        log('🛤️ Board expanded with new path!');
         if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
         boardOverview = true; updateCamera();
         await sleep(500);
@@ -1654,21 +1654,21 @@ async function playEvents(events) {
         bossSay(0.6);
         break;
       case 'portal':
-        log('🌀 Cổng dịch chuyển!');
+        log('🌀 Portal teleport!');
         await vanish(e.who);
         await appear(e.who, e.to);
         break;
       case 'eagle':
-        floatTxt('🦅 ĐẠI BÀNG!', '#ffc27a', e.who);
-        log(e.to > e.from ? `🦅 Đại bàng chở bạn bay tới ${e.to - e.from} ô!` : `🦅 Đại bàng gắp bạn lùi ${e.from - e.to} ô!`);
+        floatTxt('🦅 EAGLE!', '#ffc27a', e.who);
+        log(e.to > e.from ? `🦅 Eagle carries you forward ${e.to - e.from} tiles!` : `🦅 Eagle pulls you back ${e.from - e.to} tiles!`);
         await sleep(350);
         await vanish(e.who);
         await appear(e.who, e.to);
         bossSay(0.5);
         break;
       case 'split':
-        banner('✂️ PHÂN THÂN!', `Mỗi nhân vật đi theo 1 xúc xắc trong ${CFG.split.ttl} lượt`);
-        log('✂️ Bạn bị chia đôi! Rơi vực chỉ mất 1 phân thân.');
+        banner('✂️ SPLIT!', `Each character follows 1 die for ${CFG.split.ttl} rolls`);
+        log('✂️ You split into two! Abyss only loses one.');
         $('token2').classList.add('on');
         bossSay(0.5);
         setOverview(true);
@@ -1676,9 +1676,9 @@ async function playEvents(events) {
         await sleep(700);
         break;
       case 'splitRefresh':
-        floatTxt('✂️ +' + CFG.split.ttl + ' lượt', '#7fe3ff'); await sleep(300); break;
+        floatTxt('✂️ +' + CFG.split.ttl + ' rolls', '#7fe3ff'); await sleep(300); break;
       case 'lost':
-        log('Một phân thân rơi xuống vực! Bạn vẫn còn 1 nhân vật.');
+        log('One split fell into abyss! You still have 1 character.');
         await playFall(e.who);
         if (e.who === 'A') { $('token2').classList.remove('on'); jumpToken(e.pos, 'A'); $('token').classList.remove('fall-hidden'); }
         $('token2').classList.remove('on', 'fall-hidden');
@@ -1688,16 +1688,16 @@ async function playEvents(events) {
         if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
         if (curIdx !== e.pos) jumpToken(e.pos, 'A');
         setOverview(false);
-        log('✂️ Hai phân thân hợp nhất.');
+        log('✂️ Both splits merged.');
         break;
       case 'strike':
-        log('🔥 Boss phun lửa trúng chỗ bạn đứng!');
+        log('🔥 Boss breathed fire at you!');
         await playStrike();
         bossSay(0.9);
         break;
       case 'reset': {
         if (e.keep) {
-          banner('💀 RƠI XUỐNG VỰC', 'Mất thưởng lượt này – về ô xuất phát, multiplier về x1');
+          banner('💀 FELL INTO ABYSS', 'Lost reward this roll – back to start, multiplier to x1');
           await sleep(1100);
           resetBoss(); resetToken(); hudMult = 1; hudLap = 0; hudChains = 0; setOverview(false);
           renderBoard(e.board, e.ringIdx, false);
@@ -1705,7 +1705,7 @@ async function playEvents(events) {
           break;
         }
         const fell = e.why === 'hole';
-        banner(fell ? '💀 RƠI XUỐNG VỰC' : '👑 BOSS MỚI', fell ? 'Mất thưởng lượt này – về vòng 1, bàn mới' : 'Nhận Jackpot – bắt đầu ván mới');
+        banner(fell ? '💀 FELL INTO ABYSS' : '👑 NEW BOSS', fell ? 'Lost reward this roll – back to lap 1, new board' : 'Got Jackpot – start new game');
         await sleep(1100);
         resetBoss(); resetToken();
         hudMult = 1; hudLap = 0; hudChains = 0;
@@ -1716,10 +1716,10 @@ async function playEvents(events) {
       case 'lap': {
         const burnt = e.burnt ?? [];
         const growth = e.goldGrowth ?? [];
-        const message = burnt.length ? `🔥 Boss khè lửa phá ${burnt.length} ô!`
-          : e.grow ? `Ma trận mở rộng ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}` : 'Multiplier tăng';
+        const message = burnt.length ? `🔥 Boss fire burned ${burnt.length} tiles!`
+          : e.grow ? `Board expanded ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}` : 'Multiplier increased';
         boardOverview = burnt.length > 0 || growth.length > 0;
-        if (!boardOverview) banner(`QUA VÒNG ${e.laps}!  x${e.mult}`, message);
+        if (!boardOverview) banner(`LAP ${e.laps} COMPLETE!  x${e.mult}`, message);
         try {
           if (boardOverview) {
             updateCamera();
@@ -1736,41 +1736,41 @@ async function playEvents(events) {
           }
           renderBoard(e.board, e.ringIdx, e.grow);
           if (growth.length) await playGoldGrowth(growth);
-          if (boardOverview) banner(`QUA VÒNG ${e.laps}!  x${e.mult}`, message);
+          if (boardOverview) banner(`LAP ${e.laps} COMPLETE!  x${e.mult}`, message);
         } finally {
           boardOverview = false;
           placeToken(0);
         }
         hudMult = e.mult; hudLap = e.laps;
-        renderBoard(e.board, e.ringIdx, false);      // cập nhật nhãn multiplier theo vòng mới
+        renderBoard(e.board, e.ringIdx, false);      // update multiplier label per new lap
         bossSay(0.6);
         bump('mult');
         updateHUD(); await sleep(e.grow ? 1200 : 600);
-        log(`Hoàn thành vòng ${e.laps} – multiplier x${e.mult}`);
+        log(`Completed lap ${e.laps} – multiplier x${e.mult}`);
         break;
       }
       case 'magnet': {
         if (e.pulled.length) {
           floatTxt('+' + fx(e.pulled.reduce((a, p) => a + p.val, 0)) + ' 🧲', '#7fd4ff');
-          log(`🧲 Nam châm nhận vàng từ ${e.pulled.length} ô xung quanh!`);
+          log(`🧲 Magnet attracted gold from ${e.pulled.length} tiles!`);
           bump('coins'); bump('pot');
-        } else log('🧲 Không có vàng xung quanh để hút.');
+        } else log('🧲 No gold nearby to attract.');
         updateHUD(); await sleep(450); break;
       }
       case 'chain': {
         BossAnimation.breakChain(e.id); hudChains = e.n;
-        floatTxt(`⛓️‍💥 ${e.n}/4`, '#ffb43d'); updateHUD(); log(`Tháo xích ${e.n}/4`);
-        if (e.n < 4) { banner(`⛓️ XÍCH ${e.n}/4`, `Còn ${4 - e.n} xích nữa để giải thoát Boss`); bossSay(0.9); }
+        floatTxt(`⛓️‍💥 ${e.n}/4`, '#ffb43d'); updateHUD(); log(`Broke chain ${e.n}/4`);
+        if (e.n < 4) { banner(`⛓️ CHAIN ${e.n}/4`, `${4 - e.n} more to free Boss`); bossSay(0.9); }
         renderBoard(e.board, e.ringIdx ?? G.ringIdx, false);
         await sleep(e.n < 4 ? 1300 : 600); break;
       }
       case 'bossFree': {
         BossAnimation.activate(); $('boss').classList.add('free'); $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
-        banner('🔓 BOSS THOÁT XÍCH!', 'Rương báu mở – Vòng quay JACKPOT'); await sleep(1900);
+        banner('🔓 BOSS ESCAPED!', 'Treasure opens – JACKPOT WHEEL'); await sleep(1900);
         await playWheel(e); break;
       }
       case 'victory': return 'victory';
-      case 'hole': log('Rơi xuống vực!'); await playFall(); bossSay(0.85); break;
+      case 'hole': log('Fell into abyss!'); await playFall(); bossSay(0.85); break;
       case 'dead': return e.cause;
     }
   }
@@ -1788,8 +1788,8 @@ async function onRoll() {
       resetBoss(); resetToken();
       renderBoard(G.board, G.ringIdx, true); placeToken(0);
     }
-    if (G.dungeon) { openDungeon(); return; }  // đang trong Dungeon: roll miễn phí trong popup
-    if (G.jailed) { openJail(); return; }      // đang ở tù: phải roll trong popup nhà tù
+    if (G.dungeon) { openDungeon(); return; }  // in Dungeon: free roll inside the popup
+    if (G.jailed) { openJail(); return; }      // in jail: must roll inside the jail popup
     G.bet = bet; balance -= bet; lastWin = 0;
   } else if (!playing) {
     if (balance < bet) return;
@@ -1797,19 +1797,19 @@ async function onRoll() {
     resetBoss();
     resetToken();
     renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD();
-    log('Tung xúc xắc để bắt đầu phiêu lưu!'); return;
+    log('Roll the dice to start your adventure!'); return;
   }
   busy = true; updateHUD();
   bossSay(0.1);
   try {
     const split = !!G.clone, res = G.roll();
     await rollDice(res.dice, res.events.some(e => e.t === 'move' && e.who === 'A' && e.path.at(-1) === 0));
-    log(split ? `🎲 Phân thân A đi ${res.dice[0]} · B đi ${res.dice[1]}` : res.dice.length === 1 ? `🎲 Đi ${res.dice[0]} ô` : `🎲 ${res.dice[0]} + ${res.dice[1]} = ${res.dice[0] + res.dice[1]}`);
+    log(split ? `🎲 Clone A moves ${res.dice[0]} · B moves ${res.dice[1]}` : res.dice.length === 1 ? `🎲 Move ${res.dice[0]} tiles` : `🎲 ${res.dice[0]} + ${res.dice[1]} = ${res.dice[0] + res.dice[1]}`);
     const cause = await playEvents(res.events);
     if (PER_ROLL) {
       lastWin = res.payout; totalWin += res.payout; balance += res.payout;
       if (res.payout > 0) { floatTxt('+' + fmt(res.payout), '#7dffa0'); bump('coins'); bump('pot'); }
-      log(res.payout > 0 ? `Thưởng lượt này: +${fmt(res.payout)} (x${res.x})` : 'Lượt này không có thưởng');
+      log(res.payout > 0 ? `Reward this roll: +${fmt(res.payout)} (x${res.x})` : 'No reward this roll');
       pushHistory({ label: split ? `🎲 ${res.dice[0]} | ${res.dice[1]}` : res.dice.length === 1 ? `🎲 ${res.dice[0]}` : `🎲 ${res.dice[0]}+${res.dice[1]}`, bet, payout: res.payout, note: eventIcons(res.events) });
       coldStreak = res.payout > 0 ? 0 : coldStreak + 1;
       if (res.payout >= 5 * bet) bossSay(0.9); else if (coldStreak >= 3) bossSay(0.4);
@@ -1957,8 +1957,8 @@ async function onDungeonRoll() {
       showDunTotal(e.total);
       $('dunOv').querySelector('.dun-card').classList.add('is-complete');
       $('dunMsg').textContent = 'DUNGEON COMPLETE';
-      log(`🏰 Ra khỏi Dungeon sau ${e.rolls} lượt – tổng +${fmt(e.total)}`);
-      pushHistory({ label: `🏰 Dungeon · ${e.rolls} lượt`, bet, payout: e.total, note: '🏰', free: true });
+      log(`🏰 Exited Dungeon after ${e.rolls} rolls – total +${fmt(e.total)}`);
+      pushHistory({ label: `🏰 Dungeon · ${e.rolls} rolls`, bet, payout: e.total, note: '🏰', free: true });
       if (e.total > 0) { bump('coins'); bump('pot'); }
       await sleep(1400);
       $('dunOv').classList.remove('show');
@@ -1978,7 +1978,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); onDungeonRoll(); }
 }, true);
 
-// ===================== NHÀ TÙ =====================
+// ===================== JAIL =====================
 function openJail() {
   const bet = CFG.bets[betIdx], w = CFG.jail.winMin;
   $('jailBet').textContent = fmt(bet);
@@ -2007,7 +2007,7 @@ async function onJailRoll() {
     await rollPopupDie($('jailDie'), d);
     lastWin = res.payout; totalWin += res.payout; balance += res.payout;
     const free = res.events[0].free;
-    log(free ? `🔓 Tung ${d} – ra tù, nhận +${fmt(res.payout)} (${CFG.jail.pay}x)` : `🔒 Tung ${d} – vẫn ở tù, lượt sau tung lại`);
+    log(free ? `🔓 Rolled ${d} – escaped, won +${fmt(res.payout)} (${CFG.jail.pay}x)` : `🔒 Rolled ${d} – still in jail, roll again next turn`);
     pushHistory({ label: `🔒 🎲 ${d}`, bet, payout: res.payout, note: free ? '🔓' : '🔒' });
     updateHUD();
     if (free) {
@@ -2033,9 +2033,9 @@ async function onJailRoll() {
   }
 }
 $('jailBtn').onclick = onJailRoll;
-// Hết tiền thì cho đóng popup bằng cách bấm ra ngoài (vẫn ở tù, bấm ROLL sẽ mở lại)
+// Out of money: allow closing the popup by clicking outside (still in jail, pressing ROLL reopens it)
 $('jailOv').onclick = e => { if (e.target === $('jailOv') && !busy && $('jailBtn').disabled) $('jailOv').classList.remove('show'); };
-// capture: chạy trước handler Space chung, để 1 lần bấm không vừa mở popup vừa roll luôn
+// capture: runs before the shared Space handler, so one press doesn't both open the popup and roll
 document.addEventListener('keydown', e => {
   if (!$('jailOv').classList.contains('show')) return;
   if (e.key === 'Tab') {
@@ -2048,19 +2048,19 @@ document.addEventListener('keydown', e => {
 function endRound(win, cause) {
   playing = false; busy = false;
   if (cause === 'hole' || cause === 'strike') {
-    log((cause === 'strike' ? 'Trúng lửa Boss' : 'Rơi xuống vực') + ' - mất ' + fmt(G.coins * G.bet) + ' coin và tiền cược ' + fmt(G.bet));
-    pushHistory({ label: `${G.rolls} lượt · ${G.laps} vòng`, bet: G.bet, payout: 0, note: cause === 'strike' ? '🔥' : '💀' });
+    log((cause === 'strike' ? 'Hit by Boss fire' : 'Fell into the abyss') + ' - lost ' + fmt(G.coins * G.bet) + ' coins and the ' + fmt(G.bet) + ' bet');
+    pushHistory({ label: `${G.rolls} rolls · ${G.laps} laps`, bet: G.bet, payout: 0, note: cause === 'strike' ? '🔥' : '💀' });
     updateHUD();
     previewBoard();
     return;
   }
   const jp = G.jackpot, coinPay = G.cashout(), total = coinPay + (cause === 'victory' ? jp : 0);
   balance += total;
-  pushHistory({ label: `${G.rolls} lượt · ${G.laps} vòng`, bet: G.bet, payout: total, note: cause === 'victory' ? '👑' : '💰' });
-  $('rsT').textContent = cause === 'victory' ? '👑 BOSS THOÁT XÍCH!' : '🏆 CASH OUT!'; $('rsT').style.color = '#ffcc3d';
+  pushHistory({ label: `${G.rolls} rolls · ${G.laps} laps`, bet: G.bet, payout: total, note: cause === 'victory' ? '👑' : '💰' });
+  $('rsT').textContent = cause === 'victory' ? '👑 BOSS ESCAPED!' : '🏆 CASH OUT!'; $('rsT').style.color = '#ffcc3d';
   $('rsA').textContent = '+' + fmt(total);
   $('rsP').innerHTML = `<p>${fmt(G.coins * G.bet)} coin × x${G.mult()} = ${fmt(coinPay)}</p>` + (cause === 'victory' ? `<p style="color:#ffcf6a">Jackpot Boss: +${fmt(jp)}</p>` : '');
-  $('rsP').innerHTML += `<p>Vòng đã qua: ${G.laps} · Xích đã tháo: ${G.chains}/4 · Lượt tung: ${G.rolls}</p>`;
+  $('rsP').innerHTML += `<p>Laps completed: ${G.laps} · Chains broken: ${G.chains}/4 · Rolls: ${G.rolls}</p>`;
   $('resultOv').classList.add('show');
   updateHUD();
 }
@@ -2082,14 +2082,14 @@ document.addEventListener('keydown', e => {
 });
 
 if (PER_ROLL) {
-  $('ruleBet').innerHTML = '• Mỗi lần <b>ROLL</b> tốn <b>1 bet</b> và trả thưởng ngay: <b>Multiplier × Coin nhặt được trong lượt đó</b>. Không có cash out, bạn dừng lúc nào cũng được.<br>';
-  $('ruleHoleTxt').textContent = ': rơi xuống vực khi đáp vào ô – mất thưởng lượt đó, về ô xuất phát (multiplier về x1), bản đồ giữ nguyên. Bấm nút ⟲ để chơi lại từ đầu với bản đồ mới';
-  $('ruleChainEnd').textContent = 'Sau vòng quay bạn nhận Jackpot và bắt đầu ván mới với Boss mới.';
+  $('ruleBet').innerHTML = '• Each <b>ROLL</b> costs <b>1 bet</b> and pays out immediately: <b>Multiplier × Coins collected that roll</b>. There is no cash out; you can stop any time.<br>';
+  $('ruleHoleTxt').textContent = ': fall into the abyss when landing on the tile – lose that roll\'s reward and return to the start tile (multiplier back to x1); the map stays the same. Press the ⟲ button to restart from scratch with a new map';
+  $('ruleChainEnd').textContent = 'After the wheel spin you receive the Jackpot and start a new game with a new Boss.';
   $('ruleFire').remove();
-  $('ruleCoin').textContent = '. Giá trị tăng dần đều theo đường đi: ô coin sau luôn lớn hơn ô coin trước';
+  $('ruleCoin').textContent = '. Values increase steadily along the path: a later coin tile is always worth more than an earlier one';
 }
 // ===================== ROUND HISTORY =====================
-// perRoll: 1 round = 1 lần ROLL. perRound: 1 round = cả ván (đến khi cash out / chết).
+// perRoll: 1 round = 1 ROLL. perRound: 1 round = the whole game (until cash out / death).
 const HISTORY_MAX = 10, roundLog = [];
 let roundNo = 0;
 const EVENT_ICON = { dungeon: '🏰', eagle: '🦅', jail: '🔒', back: '↩️', expand: '🛤️', hole: '💀', strike: '🔥', lap: '🏁', slide: '🧊', portal: '🌀', split: '✂️', magnet: '🧲', chain: '⛓️' };
@@ -2101,7 +2101,7 @@ function eventIcons(events) {
   }
   return out.slice(0, 4).join('');
 }
-// Cùng cách làm tròn với giá trị trên ô coin (fx): 2 chữ số thập phân
+// Same rounding as the coin tile values (fx): 2 decimal places
 const fmtX = r => r <= 0 ? '0' : 'x' + (Math.round(r * 100) / 100);
 function pushHistory(rec) {
   rec.n = ++roundNo; rec.net = Math.round((rec.payout - (rec.free ? 0 : rec.bet)) * 100) / 100;
@@ -2109,23 +2109,23 @@ function pushHistory(rec) {
   renderHistory(true);
 }
 function renderHistory(flash) {
-  $('histBar').innerHTML = '<span class="hl">LỊCH SỬ</span>' + (roundLog.length
+  $('histBar').innerHTML = '<span class="hl">HISTORY</span>' + (roundLog.length
     ? roundLog.map((r, i) => {
         const x = r.payout / r.bet, cls = x <= 0 ? 'lose' : x < 1 ? 'part' : x >= 10 ? 'big' : 'win';
         return `<span class="hchip ${cls}${flash && !i ? ' new' : ''}">${fmtX(x)}</span>`;
       }).join('')
-    : '<span class="he">chưa có round nào – bấm để xem</span>');
+    : '<span class="he">no rounds yet – click to see</span>');
   $('histBody').innerHTML = roundLog.length
-    ? `<table><thead><tr><th>#</th><th>${PER_ROLL ? 'XÚC XẮC' : 'VÁN'}</th><th>BET</th><th>THƯỞNG</th><th>LÃI/LỖ</th><th></th></tr></thead><tbody>${
+    ? `<table><thead><tr><th>#</th><th>${PER_ROLL ? 'DICE' : 'GAME'}</th><th>BET</th><th>PAYOUT</th><th>PROFIT/LOSS</th><th></th></tr></thead><tbody>${
         roundLog.map(r => `<tr><td>${r.n}</td><td>${r.label}</td><td>${r.free ? 'FREE' : fmt(r.bet)}</td><td>${fmt(r.payout)}</td><td class="${r.net >= 0 ? 'pos' : 'neg'}">${r.net >= 0 ? '+' : ''}${fmt(r.net)}</td><td>${r.note}</td></tr>`).join('')
       }</tbody></table>`
-    : '<div class="empty">Chưa có round nào.</div>';
+    : '<div class="empty">No rounds yet.</div>';
 }
 $('resetBtn').onclick = () => {
   if (busy) return;
-  if (!confirm('Reset game? Về ô Start, bản đồ khôi phục, multiplier về x1 (số dư giữ nguyên).')) return;
+  if (!confirm('Reset game? Return to start, restore board, multiplier to x1 (balance unchanged).')) return;
   playing = false; lastWin = totalWin = 0; hudMult = 1; hudLap = 0; hudChains = 0;
-  $('wheelOv').classList.remove('show'); previewBoard(); log('Đã reset game.');
+  $('wheelOv').classList.remove('show'); previewBoard(); log('Game reset.');
 };
 $('histBar').onclick = () => $('histOv').classList.add('show');
 $('histClose').onclick = () => $('histOv').classList.remove('show');
@@ -2140,8 +2140,8 @@ const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function placeBubble() {
   const el = $('bossBubble'), r = document.querySelector('.bossbb').getBoundingClientRect(), b = $('board').getBoundingClientRect();
   if (!r.width) return;
-  const s = r.width / 390;                                   // 390 = chiều rộng sprite Boss trong boss-animation.js
-  const ax = r.left + r.width / 2 - b.left, ay = r.bottom - 305 * s - b.top;   // 305 = chiều cao sprite -> đỉnh đầu Boss
+  const s = r.width / 390;                                   // 390 = Boss sprite width in boss-animation.js
+  const ax = r.left + r.width / 2 - b.left, ay = r.bottom - 305 * s - b.top;   // 305 = sprite height -> Boss head top
   const w = el.offsetWidth, h = el.offsetHeight, left = clampN(ax, w / 2 + 8, b.width - w / 2 - 8);
   el.style.left = left + 'px';
   el.style.top = clampN(ay - 2, 112 + h, b.height - 260) + 'px';
@@ -2167,8 +2167,8 @@ setInterval(() => {
 
 function resetBoss() { BossAnimation.reset(); $('boss').classList.remove('free'); }
 
-// ===================== JACKPOT DƯỚI CHÂN BOSS =====================
-// Hiển thị mức Jackpot cao nhất của vòng quay (ô x lớn nhất × jackpotScale × bet hiện tại), bám theo chân Boss khi camera di chuyển
+// ===================== JACKPOT BELOW BOSS =====================
+// Display highest wheel jackpot tier (largest x × jackpotScale × current bet), follows Boss feet as camera moves
 function jackpotMax(bet) {
   const scale = CFG.mode === 'static' ? CFG.static.jackpotScale : CFG.jackpotScale;
   const maxX = Math.max(...CFG.wheel.flatMap(l => l.segs.map(s => s.x || 0)));
@@ -2179,14 +2179,14 @@ function followJackpot() {
   if (r.width) {
     el.lastChild.textContent = fmt(jackpotMax(playing ? G.bet : CFG.bets[betIdx]));
     el.style.left = (r.left + r.width / 2 - b.left) + 'px';
-    // bàn số 8: Boss đứng trên eo đường đi -> đặt nhãn trên đầu để không che ô eo
+    // figure-8: Boss on waist -> label on head so won't cover waist tiles
     el.style.top = (EIGHT ? r.top - b.top + r.height * .12 - el.offsetHeight : r.bottom - b.top + 4) + 'px';
   }
   requestAnimationFrame(followJackpot);
 }
 // ===================== DEBUG =====================
 function dbgInfo(msg) {
-  const st = playing ? `Ô ${G.pos} · vòng ${G.laps} (x${G.mult()}) · xích ${G.chains}/4${G.jailed ? ' · ĐANG Ở TÙ' : ''}${G.dungeon ? ' · ĐANG Ở DUNGEON' : ''}` : 'Chưa bắt đầu ván';
+  const st = playing ? `Tile ${G.pos} · lap ${G.laps} (x${G.mult()}) · chain ${G.chains}/4${G.jailed ? ' · IN JAIL' : ''}${G.dungeon ? ' · IN DUNGEON' : ''}` : 'Game not started';
   $('dbgInfo').textContent = (msg ? msg + '\n' : '') + st;
 }
 function dbgEnsurePlaying() {
@@ -2195,8 +2195,8 @@ function dbgEnsurePlaying() {
   resetBoss(); resetToken(); renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD();
 }
 function dbgBlocked() {
-  if (busy) return 'Đang chạy hiệu ứng, đợi chút.';
-  if (playing && (G.jailed || G.dungeon)) return 'Đang ở tù / Dungeon – hãy roll xong trong popup trước.';
+  if (busy) return 'Animation running, wait.';
+  if (playing && (G.jailed || G.dungeon)) return 'In jail / Dungeon – finish rolls in popup first.';
   return '';
 }
 function dbgSetDie(v) {
@@ -2204,14 +2204,14 @@ function dbgSetDie(v) {
   $('dbgDice').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
   $('dbgBtn').textContent = v ? '🐞' + v : '🐞';
 }
-const DBG_LAND = [['dungeon', '🏰 Dungeon'], ['jail', '🔒 Tù'], ['eagle', '🦅 Đại bàng'], ['ice', '🧊 Băng'], ['back', '↩️ Quay về'],
-  ['hole', '💀 Vực'], ['chain', '⛓️ Xích'], ['start', '🏁 Start (qua vòng)'], ['coin', '🪙 Vàng']];
+const DBG_LAND = [['dungeon', '🏰 Dungeon'], ['jail', '🔒 Jail'], ['eagle', '🦅 Eagle'], ['ice', '🧊 Ice'], ['back', '↩️ Back'],
+  ['hole', '💀 Abyss'], ['chain', '⛓️ Chain'], ['start', '🏁 Start (lap)'], ['coin', '🪙 Gold']];
 async function dbgLand(type) {
   const why = dbgBlocked(); if (why) return dbgInfo(why);
-  if (balance < CFG.bets[betIdx]) return dbgInfo('Không đủ tiền – bấm +1000 ví.');
+  if (balance < CFG.bets[betIdx]) return dbgInfo('Not enough money – click +1000 wallet.');
   dbgEnsurePlaying();
   const n = G.board.length, i = type === 'start' ? 0 : G.board.findIndex((t, k) => k > 0 && t.type === type);
-  if (i < 0) return dbgInfo(`Bàn hiện không còn ô "${type}".`);
+  if (i < 0) return dbgInfo(`Board has no "${type}" tile now.`);
   const from = (i - 1 + n) % n;
   G.pos = from; jumpToken(from);
   G.forced = [1];
@@ -2228,9 +2228,9 @@ $('dbgTp').onclick = () => {
   dbgEnsurePlaying();
   const n = G.board.length, p = ((Math.floor(+$('dbgPos').value) || 0) % n + n) % n;
   G.pos = p; jumpToken(p);
-  dbgInfo(`Đã tới ô ${p} (${G.board[p].type}) – không kích hoạt hiệu ứng ô.`);
+  dbgInfo(`Jumped to tile ${p} (${G.board[p].type}) – no tile effects triggered.`);
 };
-$('dbgMoney').onclick = () => { balance += 1000; updateHUD(); dbgInfo('+1000 vào ví.'); };
+$('dbgMoney').onclick = () => { balance += 1000; updateHUD(); dbgInfo('+1000 to wallet.'); };
 $('dbgClose').onclick = () => $('dbgOv').classList.remove('show');
 $('dbgOv').onclick = e => { if (e.target === $('dbgOv')) $('dbgOv').classList.remove('show'); };
 $('dbgBtn').onclick = () => { $('dbgPos').max = (G.board?.length || 44) - 1; dbgInfo(); $('dbgOv').classList.add('show'); };
@@ -2290,7 +2290,7 @@ function setupLoadingScreen() {
   async function load() {
     retry.hidden = true;
     status.classList.remove('load-error');
-    status.textContent = 'Đang tải tài nguyên…';
+    status.textContent = 'Loading resources...';
     const missing = resources.filter(name => !loaded.has(name));
     const results = await Promise.allSettled(missing.map(async name => {
       loaded.set(name, await loadResource(name));
@@ -2298,7 +2298,7 @@ function setupLoadingScreen() {
     }));
     if (results.some(result => result.status === 'rejected')) {
       status.classList.add('load-error');
-      status.textContent = 'Không tải được một số tài nguyên.';
+      status.textContent = 'Could not load some resources.';
       retry.hidden = false;
       retry.focus();
       return;
