@@ -1,0 +1,299 @@
+
+anim_boss.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fire
+  rotate: false
+  xy: 73, 1616
+  size: 208, 43
+  orig: 220, 54
+  offset: 4, 4
+  index: -1
+fire_28/fire_28_00000
+  rotate: true
+  xy: 2, 1142
+  size: 295, 320
+  orig: 500, 500
+  offset: 100, 180
+  index: -1
+fire_28/fire_28_00002
+  rotate: true
+  xy: 738, 1062
+  size: 315, 454
+  orig: 500, 500
+  offset: 93, 46
+  index: -1
+fire_28/fire_28_00004
+  rotate: true
+  xy: 1194, 979
+  size: 335, 500
+  orig: 500, 500
+  offset: 86, 0
+  index: -1
+fire_28/fire_28_00006
+  rotate: true
+  xy: 1006, 638
+  size: 339, 475
+  orig: 500, 500
+  offset: 82, 25
+  index: -1
+fire_28/fire_28_00008
+  rotate: true
+  xy: 504, 32
+  size: 347, 492
+  orig: 500, 500
+  offset: 77, 8
+  index: -1
+fire_28/fire_28_00010
+  rotate: true
+  xy: 1483, 351
+  size: 345, 500
+  orig: 500, 500
+  offset: 79, 0
+  index: -1
+fire_28/fire_28_00012
+  rotate: true
+  xy: 2, 773
+  size: 336, 500
+  orig: 500, 500
+  offset: 84, 0
+  index: -1
+fire_28/fire_28_00014
+  rotate: true
+  xy: 504, 381
+  size: 340, 500
+  orig: 500, 500
+  offset: 82, 0
+  index: -1
+fire_28/fire_28_00016
+  rotate: false
+  xy: 1006, 155
+  size: 352, 481
+  orig: 500, 500
+  offset: 74, 19
+  index: -1
+fire_28/fire_28_00018
+  rotate: true
+  xy: 2, 84
+  size: 346, 500
+  orig: 500, 500
+  offset: 78, 0
+  index: -1
+fire_28/fire_28_00020
+  rotate: true
+  xy: 504, 723
+  size: 337, 500
+  orig: 500, 500
+  offset: 89, 0
+  index: -1
+fire_28/fire_28_00022
+  rotate: true
+  xy: 2, 432
+  size: 339, 500
+  orig: 500, 500
+  offset: 83, 0
+  index: -1
+fire_28/fire_28_00024
+  rotate: true
+  xy: 1360, 2
+  size: 347, 488
+  orig: 500, 500
+  offset: 83, 0
+  index: -1
+fire_28/fire_28_00026
+  rotate: false
+  xy: 1696, 698
+  size: 343, 460
+  orig: 500, 500
+  offset: 87, 0
+  index: -1
+fire_28/fire_28_00028
+  rotate: true
+  xy: 324, 1111
+  size: 305, 412
+  orig: 500, 500
+  offset: 109, 18
+  index: -1
+fire_28/fire_28_00030
+  rotate: false
+  xy: 1753, 1160
+  size: 284, 376
+  orig: 500, 500
+  offset: 118, 41
+  index: -1
+fire_28/fire_28_00032
+  rotate: true
+  xy: 187, 1439
+  size: 171, 277
+  orig: 500, 500
+  offset: 158, 106
+  index: -1
+glow_mid_vanilla
+  rotate: false
+  xy: 1822, 1538
+  size: 121, 121
+  orig: 145, 145
+  offset: 12, 12
+  index: -1
+misty
+  rotate: true
+  xy: 1685, 1540
+  size: 119, 135
+  orig: 166, 166
+  offset: 22, 17
+  index: -1
+wind_wave
+  rotate: true
+  xy: 861, 1392
+  size: 204, 246
+  orig: 226, 256
+  offset: 11, 10
+  index: -1
+
+anim_boss-art-hd.png
+size: 1536,1280
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+canopy
+  rotate: false
+  xy: 4, 4
+  size: 786, 364
+  orig: 790, 366
+  offset: 0, 2
+  index: -1
+variant1
+  rotate: false
+  xy: 798, 4
+  size: 672, 398
+  orig: 744, 484
+  offset: 34, 24
+  index: -1
+body
+  rotate: false
+  xy: 4, 410
+  size: 608, 444
+  orig: 612, 444
+  offset: 2, 0
+  index: -1
+face
+  rotate: true
+  xy: 620, 410
+  size: 288, 366
+  orig: 290, 370
+  offset: 0, 2
+  index: -1
+foot_L
+  rotate: false
+  xy: 994, 410
+  size: 258, 122
+  orig: 258, 122
+  offset: 0, 0
+  index: -1
+foot_R
+  rotate: false
+  xy: 1260, 410
+  size: 252, 114
+  orig: 252, 114
+  offset: 0, 0
+  index: -1
+hand_R
+  rotate: false
+  xy: 4, 862
+  size: 248, 118
+  orig: 254, 120
+  offset: 2, 2
+  index: -1
+hand_L
+  rotate: false
+  xy: 260, 862
+  size: 236, 184
+  orig: 240, 184
+  offset: 4, 0
+  index: -1
+arm_L
+  rotate: false
+  xy: 504, 862
+  size: 220, 158
+  orig: 222, 160
+  offset: 0, 2
+  index: -1
+eyes
+  rotate: false
+  xy: 732, 862
+  size: 220, 94
+  orig: 224, 94
+  offset: 4, 0
+  index: -1
+arm_R
+  rotate: false
+  xy: 960, 862
+  size: 208, 192
+  orig: 210, 194
+  offset: 0, 2
+  index: -1
+leg_L
+  rotate: false
+  xy: 1176, 862
+  size: 178, 152
+  orig: 180, 158
+  offset: 0, 4
+  index: -1
+skull
+  rotate: false
+  xy: 1362, 862
+  size: 160, 112
+  orig: 160, 112
+  offset: 0, 0
+  index: -1
+finger_L3
+  rotate: true
+  xy: 4, 1062
+  size: 94, 158
+  orig: 98, 160
+  offset: 2, 2
+  index: -1
+leg_R
+  rotate: true
+  xy: 170, 1062
+  size: 134, 152
+  orig: 152, 154
+  offset: 16, 2
+  index: -1
+finger_R1
+  rotate: true
+  xy: 330, 1062
+  size: 86, 138
+  orig: 88, 140
+  offset: 0, 2
+  index: -1
+finger_R3
+  rotate: true
+  xy: 476, 1062
+  size: 106, 124
+  orig: 108, 128
+  offset: 0, 4
+  index: -1
+finger_R2
+  rotate: true
+  xy: 608, 1062
+  size: 92, 116
+  orig: 94, 118
+  offset: 0, 2
+  index: -1
+finger_L2
+  rotate: true
+  xy: 732, 1062
+  size: 106, 114
+  orig: 108, 120
+  offset: 0, 6
+  index: -1
+finger_L1
+  rotate: true
+  xy: 854, 1062
+  size: 88, 100
+  orig: 90, 104
+  offset: 0, 4
+  index: -1

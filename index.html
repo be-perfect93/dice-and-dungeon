@@ -95,6 +95,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 /* ===== OVERLAYS ===== */
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;background:#000b;flex-direction:column}
 .ov.show{display:flex}
+/* spine build: popups fade in and out (0.25 s) instead of popping on/off */
+.ov{opacity:0;transition:opacity .25s ease,display .25s allow-discrete}
+.ov.show{opacity:1}
+@starting-style{.ov.show{opacity:0}}
+.ov:not(.show){pointer-events:none}
 #banner{position:fixed;left:0;right:0;top:38%;z-index:40;text-align:center;pointer-events:none;opacity:0}
 #banner.show{animation:banner 2s forwards}
 #banner div{display:inline-block;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent);padding:12px 60px;font-weight:900;font-size:24px;color:var(--gold);text-shadow:0 3px 0 #6a3d00}
@@ -121,20 +126,20 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .falling-knight{position:absolute;pointer-events:none;object-fit:contain;transform-origin:center;z-index:10;animation:fallIntoAbyss 1.15s cubic-bezier(.45,.08,.8,.7) forwards}
 @keyframes fallIntoAbyss{
   0%{transform:translate(0,0) scale(1) rotate(0);opacity:1;filter:brightness(1)}
-  20%{transform:translate(3px,-7px) scale(.96) rotate(-12deg);opacity:1}
-  55%{transform:translate(9px,75px) scale(.68) rotate(23deg);opacity:1}
-  100%{transform:translate(17px,260px) scale(.13) rotate(70deg);opacity:0;filter:brightness(.25)}
+  20%{transform:translate(3px,-7px) scale(.96);opacity:1}
+  55%{transform:translate(9px,75px) scale(.68);opacity:1}
+  100%{transform:translate(17px,260px) scale(.13);opacity:0;filter:brightness(.25)}
 }
 #chainHud .chain-symbol{width:30px;height:30px;position:relative}
 #chainHud .chain-symbol::before,#chainHud .chain-symbol::after{content:"";position:absolute;top:9px;left:2px;width:17px;height:10px;border:3px solid #bac5cf;border-radius:7px;box-shadow:0 0 0 1px #172433;transform:rotate(-35deg)}
 #chainHud .chain-symbol::after{left:11px;top:15px}
 
 /* result */
-#resultOv .card{background:linear-gradient(#2a3a2d,#141d16);border:3px solid #4b6a4f;border-radius:20px;padding:22px 26px;text-align:center;min-width:270px;animation:pop .4s}
+#resultOv .card,#dunWinOv .card{background:linear-gradient(#2a3a2d,#141d16);border:3px solid #4b6a4f;border-radius:20px;padding:22px 26px;text-align:center;min-width:270px;animation:pop .4s}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-#resultOv h2{margin:0 0 6px;font-size:28px}
-#resultOv .amt{font-size:34px;font-weight:900;color:var(--gold);margin:6px 0}
-#resultOv p{margin:4px 0;color:var(--muted);font-size:13px}
+#resultOv h2,#dunWinOv h2{margin:0 0 6px;font-size:28px}
+#resultOv .amt,#dunWinOv .amt{font-size:34px;font-weight:900;color:var(--gold);margin:6px 0}
+#resultOv p,#dunWinOv p{margin:4px 0;color:var(--muted);font-size:13px}
 
 #help{position:absolute;top:10px;right:10px}
 #dbgBtn{position:absolute;z-index:3;left:10px;top:max(94px,16%);min-width:36px;height:36px;border:2px solid #130f1c;border-radius:8px;background:linear-gradient(#403650,#21192d);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 3px #130f1c}
@@ -152,21 +157,34 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 
 
 /* Forest scene with interface overlays */
-#app{--roll:clamp(104px,min(43vw,21dvh),205px);position:relative;isolation:isolate;width:100%;height:100dvh;overflow:hidden;background:#12364e url("assets/sky-abyss-background.png") center/cover no-repeat}
+#app{--roll:clamp(104px,min(43vw,21dvh),205px);position:relative;isolation:isolate;width:100%;height:100dvh;overflow:hidden;background:#12364e}
+/* spine build: the background is its own layer, a bit larger than the screen, so it can move for parallax */
+#bgPar{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#12364e url("assets/sky-abyss-background_no_cloud.png") center/cover no-repeat}
+#bgPar>canvas{position:absolute;inset:0;width:100%;height:100%}
+/* spine build: destination tile glow during the camera glide; hole-fall dip + vignette */
+.cell::after{content:"";position:absolute;inset:1.5px;border-radius:7px;pointer-events:none;transform:translateZ(.5px);opacity:0;transition:opacity .3s ease;
+  background:#ffe9a033;box-shadow:inset 0 0 8px 2px #fff3c088,0 0 14px 5px #ffe38acc}
+.cell.dest-glow::after{opacity:1;animation:dest-glow .5s ease-in-out infinite alternate}
+@keyframes dest-glow{from{filter:brightness(.75)}to{filter:brightness(1.25)}}
+#boardWrap.fall-dip{animation:fall-dip 1.15s ease-in-out}
+@keyframes fall-dip{35%{transform:translateY(14px)}100%{transform:none}}
+.fall-vignette{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at 50% 55%,transparent 35%,#000a 100%);animation:fall-vig 1.15s ease-in-out forwards}
+@keyframes fall-vig{0%{opacity:0}30%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.coin-fx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
 #app::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#09121b99,transparent 24%,transparent 65%,#0a111bb5)}
 #boardWrap,#board{position:absolute;inset:0;overflow:hidden}
 #topHud,#bottomDock{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:min(calc(100% - 18px),520px)}
 #topHud{top:max(12px,env(safe-area-inset-top))}
 .statsRow,.economyRow{display:grid;gap:6px}
 .statsRow{grid-template-columns:1.2fr 1fr 1fr}
-.hudStat,.economyCard{min-width:0;padding:6px 3px;text-align:center;color:white;background:linear-gradient(#403650,#21192d);border:2px solid #130f1c;border-radius:8px;box-shadow:inset 0 0 0 1px #84749a,0 3px #130f1c;font-weight:900}
+.hudStat,.economyCard{min-width:0;padding:6px 3px;text-align:center;color:white;background:linear-gradient(#6f59734d,#1710209c),#332941 url("assets/hud-gunmetal.png") center/cover;border:2px solid #17101e;border-radius:8px;box-shadow:inset 0 1px 0 1px #877493,inset 0 -2px #20192a,0 3px #130f1c;font-weight:900}
 .hudStat small,.economyCard small{display:block;font-size:clamp(8px,2.5vw,11px);letter-spacing:.06em;color:#efe2f4}
 .hudStat b,.economyCard b{display:block;font-size:clamp(12px,4vw,19px);overflow-wrap:anywhere}
 #mult b{color:#e4b4ff} #coins b,#pot b{color:#ffe19a}
 .pulse{animation:pulse .4s}
 @keyframes pulse{50%{transform:scale(1.08)}}
 #xpHud{display:grid;justify-items:center;margin:8px auto 0;width:74%}
-/* Header: only Multiplier + Level bar, centered */
+/* Header: chỉ còn Multiplier + thanh Level, căn giữa */
 #topHud .statsRow{display:flex;justify-content:center;align-items:center;gap:10px}
 #topHud #mult{flex:0 0 auto;min-width:110px}
 #topHud #xpHud{margin:0;width:min(45%,200px)}
@@ -183,17 +201,21 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #log{width:fit-content;max-width:100%;margin:auto;padding:2px 7px;border-radius:4px;background:#111522b3;text-align:center;font-size:11px}
 #controls{display:grid;justify-items:center;gap:5px}
 #mainActions{position:relative;width:100%;display:grid;justify-items:center}
-#rollBtn{position:relative;width:var(--roll);aspect-ratio:512/468;padding:0;border:0;background:transparent url("assets/roll-button-blank.png") center/contain no-repeat;cursor:pointer;filter:drop-shadow(0 5px 3px #09080d9c)}
+#rollBtn{position:relative;width:var(--roll);aspect-ratio:512/468;padding:0;border:0;background:transparent;cursor:pointer;filter:drop-shadow(0 5px 3px #09080d9c)}
+/* spine build: button art on its own layer, so the disabled dim leaves the Spine die alone */
+#rollBtn::before{content:"";position:absolute;inset:0;background:url("assets/roll-button-blank.png") center/contain no-repeat;transition:filter .2s}
+#rollLbl{transition:filter .2s}
 #rollBtn:active{transform:translateY(3px)}
-#rollBtn:disabled{filter:saturate(.65) brightness(.8);cursor:default}
+#rollBtn:disabled{filter:none;cursor:default}
+#rollBtn:disabled::before,#rollBtn:disabled #rollLbl{filter:saturate(.65) brightness(.8)}
 #dice{position:absolute;top:24%;left:50%;transform:translateX(-50%);display:flex;gap:4px}
 #rollLbl{position:absolute;top:56%;left:0;width:100%;color:#fff4e1;font-weight:900;font-size:clamp(12px,3vw,18px);text-shadow:0 2px #65131f}
-.die{width:clamp(20px,5vw,34px);aspect-ratio:1;padding:3px;background:#edf0fb;border:1px solid #403d58;border-radius:6px;box-shadow:inset 0 -3px #a7a7be;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
-.die i{width:55%;aspect-ratio:1;border-radius:50%;background:#272638;margin:auto;visibility:hidden}
+.die{width:clamp(20px,5vw,34px);aspect-ratio:1;padding:3px;background:linear-gradient(145deg,#f9e5b9,#d6ac70);border:1px solid #946637;border-radius:6px;box-shadow:inset 0 -3px #ae7d43;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.die i{width:55%;aspect-ratio:1;border-radius:50%;background:#301a10;margin:auto;visibility:hidden}
 .die i.on{visibility:visible}
 .die.rolling{animation:tumble .12s infinite}
 @keyframes tumble{25%{transform:rotate(18deg) translateY(-4px)}75%{transform:rotate(-18deg) translateY(2px)}}
-.die.highlight{animation:diceGlow .6s ease-out forwards}
+.die.highlight{animation:diceGlow .25s ease-out forwards}
 @keyframes diceGlow{0%{box-shadow:0 0 0 0 #ffcb4d99;transform:scale(1)}50%{box-shadow:0 0 20px 8px #ffcb4d44;transform:scale(1.08)}100%{box-shadow:0 0 0 0 #ffcb4d00;transform:scale(1)}}
 #cashBtn{position:absolute;right:0;bottom:13%;width:min(24%,90px);min-height:44px;padding:4px 1px;border:2px solid #3b260e;border-radius:8px;background:linear-gradient(#ffe588,#dca12e);color:#30200e;font-size:clamp(8px,2.6vw,11px);font-weight:900;cursor:pointer}
 #cashBtn:disabled{opacity:.55;cursor:default}
@@ -257,8 +279,9 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .dun-tile.hit:not(.exit){border-color:#fff1ad;box-shadow:inset 0 0 0 1px #fff8c6,0 4px #9c5e24,0 0 14px #ffd258b0}
 .dun-tile.exit.hit{border-color:#7ef5ff;box-shadow:0 0 14px #25d6ee}
 @keyframes dun-hit{40%{transform:scale(1.12);filter:brightness(1.4)}}
-.dun-knight{position:absolute;width:21%;margin:-22% 0 0 -10.5%;pointer-events:none;transition:left .15s linear,top .15s linear;filter:drop-shadow(0 3px 3px #000a);z-index:2}
+.dun-knight{position:absolute;width:31.5%;margin:-27.5% 0 0 -15.75%;pointer-events:none;transition:left .15s linear,top .15s linear;filter:drop-shadow(0 3px 3px #000a);z-index:2}
 .dun-center{position:absolute;inset:25% 23%;display:grid;justify-items:center;align-content:center;gap:5%;pointer-events:none}
+.dun-center:has(.spine-die.is-rolling){z-index:5}   /* spine build: the rolling die flies over the tiles and knight */
 .dun-dice-lift{position:relative;display:grid;justify-items:center;padding-bottom:4px;perspective:230px}
 .dun-dice-lift::after{content:"";position:absolute;z-index:-1;bottom:0;width:147%;height:39%;border-radius:45%;border:2px solid #8053a6;background:radial-gradient(ellipse,#ae72df,#49266d 70%);box-shadow:0 4px #3b2253,0 6px 8px #0008}
 .dun-dice-lift:has(.is-rolling) .popup-die-angle{animation:dun-dice-hop .85s ease-out}
@@ -339,6 +362,12 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 }
 .jail-dice-lift{position:absolute;bottom:70%;left:50%;perspective:220px;transform:translateX(-50%)}
 .popup-die-angle{transform:rotateX(-12deg) rotateY(18deg);transform-style:preserve-3d}
+/* Spine dice (anim_dice) replace the CSS dice: the host keeps its size, its own art is hidden */
+.spine-die{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;transform:none!important;animation:none!important;overflow:visible}
+.spine-die>*:not(canvas){display:none!important}
+.spine-die>canvas{position:absolute;pointer-events:none}
+.popup-die-angle:has(.spine-die){transform:none;animation:none!important}
+.jail-dice-lift:has(.spine-die){animation:none!important}
 .popup-die{
   --die-size:clamp(42px,14vw,64px);--die-depth:calc(var(--die-size) / 2);
   width:var(--die-size);height:var(--die-size);position:relative;transform-style:preserve-3d;
@@ -485,12 +514,15 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 @keyframes bigcoin{to{filter:brightness(1.3)}}
 
 /* Round history */
-#histBar{display:flex;align-items:center;gap:3px;width:calc(100% - 10px);min-height:25px;margin:6px auto 0;padding:3px 5px;background:#111522a6;border:1px solid #2c3550;border-radius:8px;cursor:pointer}
+#histBar{display:flex;align-items:center;gap:3px;width:calc(100% - 10px);min-height:25px;margin:6px auto 0;padding:3px 5px;background:linear-gradient(#25203191,#10121ac9),#332941 url("assets/hud-gunmetal.png") center/cover;border:1px solid #655570;border-radius:8px;cursor:pointer}
 #histBar .hl{font-size:9px;font-weight:900;letter-spacing:.05em;color:#b9c3dd;margin-right:3px;white-space:nowrap}
-/* Reset button: right next to ROLL button */
+/* Nút reset: ngay bên phải nút ROLL */
 #resetBtn{position:absolute;left:calc(50% + var(--roll) / 2 + 8px);top:50%;transform:translateY(-50%);width:clamp(38px,10vw,48px);aspect-ratio:1;border:2px solid #130f1c;border-radius:10px;background:linear-gradient(#5d5079,#3a3052);box-shadow:inset 0 0 0 1px #9486ac,0 3px #130f1c;color:#fff;font-size:clamp(18px,5vw,24px);font-weight:900;cursor:pointer;line-height:1}
 #resetBtn:active{transform:translateY(calc(-50% + 2px))}
 #resetBtn:disabled{opacity:.5;cursor:default}
+#soundBtn{position:fixed;z-index:65;left:max(10px,env(safe-area-inset-left));bottom:max(65px,calc(env(safe-area-inset-bottom) + 56px));width:44px;height:44px;border:2px solid #130f1c;border-radius:10px;background:linear-gradient(#5d5079,#3a3052);box-shadow:inset 0 0 0 1px #9486ac,0 3px #130f1c;color:#fff;font-size:20px;cursor:pointer}
+#soundBtn[aria-pressed="true"]{background:linear-gradient(#403650,#21192d)}
+#soundBtn:focus-visible{outline:2px solid #ffdc8b;outline-offset:2px}
 #histBar .he{font-size:10px;color:#8e98b3}
 .hchip{flex:1;min-width:0;max-width:44px;height:18px;line-height:18px;text-align:center;border-radius:5px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #0008;box-shadow:inset 0 0 0 1px #ffffff30}
 .hchip.lose{background:#8a2c38}.hchip.part{background:#9a7420}.hchip.win{background:#1f8a4a}
@@ -508,7 +540,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 
 /* Boss speech bubble */
 #bossBubble{position:absolute;left:0;top:0;z-index:9;min-width:90px;max-width:190px;padding:7px 11px;border-radius:12px;background:#fff6dc;color:#2b1c10;border:2px solid #3a2616;font-size:12.5px;font-weight:800;line-height:1.3;text-align:center;box-shadow:0 4px 0 #0006;pointer-events:none;visibility:hidden;opacity:0;transform:translate(-50%,-100%) scale(.6);transform-origin:var(--tx,50%) 100%;transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.5,1),visibility 0s .22s}
-/* Jackpot below Boss's feet */
+/* Jackpot dưới chân Boss */
 #bossJackpot{position:absolute;left:0;top:0;z-index:7;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;padding:3px 12px 4px;border-radius:10px;background:linear-gradient(#3a2a0c,#1d1406);border:2px solid #ffcc3d;box-shadow:0 0 12px #ffcc3d66,0 3px 0 #0008;pointer-events:none;white-space:nowrap;line-height:1.1}
 #bossJackpot small{font-size:9px;font-weight:900;letter-spacing:.12em;color:#ffe9a8}
 #bossJackpot b{font-size:clamp(14px,4.2vw,19px);font-weight:900;color:var(--gold);text-shadow:0 2px 0 #000}
@@ -533,14 +565,28 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #startGameBtn:focus-visible,#retryLoadBtn:focus-visible{outline:2px solid #fff8da;outline-offset:5px}
 @media(prefers-reduced-motion:reduce){#loadingFill{transition:none}}
 </style>
+<style>
+/* Spine skeletons (spine_support_build) */
+.spine-actor{position:absolute;display:block;pointer-events:none}
+#token .k .spine-actor,#token2 .k .spine-actor{filter:drop-shadow(0 4px 3px #000a)}
+#token2 .k .spine-actor{filter:hue-rotate(170deg) saturate(1.6) brightness(1.3) drop-shadow(0 0 3px #bff1ff) drop-shadow(0 0 10px #3fd6e8)}
+div.dun-knight{aspect-ratio:1;transition:left var(--dun-step-time) linear,top var(--dun-step-time) linear}
+.falling-knight{overflow:visible}
+.eagle-canvas{position:absolute;left:0;top:0;pointer-events:none}
+#board{touch-action:none;cursor:grab}
+.wintier-layer{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none}
+.ov.wintier-dim{background:transparent}
+#board.dragging{cursor:grabbing}
+.carried-knight{position:absolute;pointer-events:none;overflow:visible}
+</style>
 </head>
 <body>
 <section id="loadingScreen" aria-labelledby="loadingTitle">
   <div class="loading-splash">
     <h1 id="loadingTitle">Dice Dungeon</h1>
     <div class="loading-actions">
-      <p id="loadingStatus" role="status">Loading resources...</p>
-      <div id="loadingMeter" class="loading-meter" role="progressbar" aria-label="Resource loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <p id="loadingStatus" role="status">Loading game assets…</p>
+      <div id="loadingMeter" class="loading-meter" role="progressbar" aria-label="Game loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="loading-track"><span id="loadingFill"></span></div>
         <span id="loadingPercent" aria-hidden="true">0%</span>
       </div>
@@ -550,6 +596,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   </div>
 </section>
 <div id="app" inert>
+  <div id="bgPar" aria-hidden="true"></div>
   <div id="topHud">
     <div class="statsRow">
       <div class="big hudStat" id="mult"><small>MULTIPLIER</small><b>x1</b></div>
@@ -611,10 +658,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
     </div>
   </div>
 </div>
+<button id="soundBtn" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound" hidden><span aria-hidden="true">🔊</span></button>
 <div id="banner"><div><span id="bnT"></span><small id="bnS"></small></div></div>
 
 <div class="ov" id="wheelOv">
-  <h2>👑 BOSS ESCAPED!</h2>
+  <h2>👑 BOSS FREED!</h2>
   <div id="wheelLvls"></div>
   <div id="wheelBox"><div id="pointer"></div><svg viewBox="-110 -110 220 220"><g id="wheelRot"></g></svg><div id="hub">💎</div></div>
   <div id="wheelMsg"></div>
@@ -628,7 +676,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <div class="jail-scene" id="jailScene">
     <div class="jail-torch" aria-hidden="true"></div>
     <div class="jail-cell" aria-hidden="true">
-      <img class="jail-knight" id="jailKnight" src="assets/knight.png" alt="">
+      <div class="jail-knight" id="jailKnight"></div>
       <div class="jail-gate"><div class="jail-lock"></div></div>
     </div>
     <div class="jail-stage">
@@ -651,11 +699,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 <div class="ov" id="dbgOv"><div class="card">
   <h3>🐞 Debug</h3>
   <div class="row"><span>Dice</span><div id="dbgDice"></div></div>
-  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Force value for all rolls after (main board, jail, dungeon). "RNG" = true random.</small></div>
-  <div class="row"><span>Land on tile</span><div id="dbgLand"></div></div>
-  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Stand right before that tile then ROLL 1 step for real (still costs 1 bet, runs proper game flow).</small></div>
-  <div class="row"><span>Move</span><input id="dbgPos" type="number" min="0" max="43" value="0"><button class="d" id="dbgTp">Go to tile</button></div>
-  <div class="row"><span>Other</span><button class="d" id="dbgMoney">+1000 wallet</button><button class="d" id="dbgClose">Close</button></div>
+  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Set the die value for all future rolls on the main board, in jail, and in the Dungeon. Choose RNG for random rolls.</small></div>
+  <div class="row"><span>Land on a tile</span><div id="dbgLand"></div></div>
+  <div class="row" style="margin-top:-2px"><small style="color:#9fb3a0">Move just before the selected tile, then roll one step. The roll costs one bet and triggers the tile as usual.</small></div>
+  <div class="row"><span>Teleport</span><input id="dbgPos" type="number" min="0" max="43" value="0"><button class="d" id="dbgTp">Go to tile</button></div>
+  <div class="row"><span>Other</span><button class="d" id="dbgMoney">Add 1,000 to wallet</button><button class="d" id="dbgClose">Close</button></div>
   <div id="dbgInfo"></div>
 </div></div>
 
@@ -663,7 +711,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <h2 id="dunTitle">DUNGEON</h2>
   <p class="dun-sub">Free rolls. Collect gold until you land on <b>EXIT</b>.</p>
   <div class="dun-ring" id="dunRing">
-    <img class="dun-knight" id="dunKnight" src="assets/knight.png" alt="">
+    <div class="dun-knight" id="dunKnight"></div>
     <div class="dun-center">
       <div class="dun-dice-lift"><div class="popup-die-angle"><div class="popup-die" id="dunDie" role="img" aria-label="Die showing 1"></div></div></div>
       <div class="dun-win" id="dunWin" role="status" aria-label="Total win 0"><small>TOTAL WIN</small><b id="dunTotal" aria-hidden="true">0</b></div>
@@ -673,98 +721,102 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   <button class="btn" id="dunBtn" type="button">FREE ROLL</button>
 </div></div>
 
+<!-- Dungeon win popup (spine build): shown on EXIT when the dungeon paid something -->
+<div class="ov" id="dunWinOv"><div class="card"><h2 style="color:#ffcc3d">DUNGEON COMPLETE</h2><div class="amt" id="dwA"></div><p id="dwP"></p><button class="btn" id="dwBtn">COLLECT</button></div></div>
 <div class="ov" id="resultOv"><div class="card"><h2 id="rsT"></h2><div class="amt" id="rsA"></div><div id="rsP"></div><button class="btn" id="rsBtn">PLAY AGAIN</button></div></div>
 
 <div class="ov" id="histOv"><div class="card">
-  <h3>History of last 10 rounds</h3>
+  <h3>Last 10 Rounds</h3>
   <div id="histBody"></div>
   <div style="text-align:center"><button class="btn" id="histClose">OK</button></div>
 </div></div>
 
 <div class="ov" id="helpOv"><div class="card">
-  <h3>Game Rules</h3>
-  • Each roll rolls <b>1 dice</b>, character moves that many tiles (clockwise around Boss).<br>
-  • Coin value <b>increases</b> along the path: the farther from start tile the more money.<br>
-  • 3D isometric board: camera follows character.<br>
-  <span id="ruleBet">• Payout = <b>Multiplier × Coins collected</b>. Press <b>CASH OUT</b> anytime to cash out.<br></span>
-  • Complete 1 lap (🏁 tile): Boss breathes fire, meteors fall from sky breaking some tiles and falling into the abyss. Remaining gold value on board and multiplier both increase.<br><br>
-  🪙 <b>Coin</b>: only collect gold from the tile you land on (passing through doesn't count). Gold tiles remain after collection<span id="ruleCoin"></span><br>
-  💀 <b id="ruleHole">Deep Abyss</b><span id="ruleHoleTxt">: fall into abyss when landing on tile – lose bet and collected coins, game ends</span><br>
-  🧊 <b>Slippery Ice</b> (2 tiles): landing slides additional tiles as marked on the tile (2 or 3). Collect gold from <b>all tiles slid through</b> – but sliding into abyss loses everything<br>
-  ↩️ <b>Go Back</b> (3 tiles): landing returns you to Start tile, this roll has no reward and doesn't count as lap<br>
-  🦅 <b>Eagle</b> (2 eagles, 1 nest on top): landing on eagle tile gets grabbed to nest tile (🪺 with arrow) – front eagle carries you forward, rear eagle pulls you back. This roll has no reward<br>
-  ⬜ <b>0x Tile</b>: not deadly, stay in place, but this roll has no reward (0x)<br>
-  🔒 <b>Jail</b> (3 tiles): landing enters jail. Each roll after (costs 1 bet) roll dice: <b>4–6</b> escape and get <b>1.5x</b>, <b>1–3</b> stay in jail<br>
-  🏰 <b>Dungeon</b> (1 tile, Boss fire doesn't burn): landing enters mini circular map with all gold tiles. Roll <b>free</b> (no bet cost), each time landing on gold tile get tile value × bet (no multiplier). Land on <b>EXIT</b> (1/6 of tiles) to exit, return to Dungeon tile on main board<br>
-  🏁 <b>Start Tile</b>: complete lap and land exactly on Start then get <b>1x</b> (draw)<br>
-  <span id="ruleFire">🔥 <b>Boss Fire</b>: Boss can breathe fire hitting your location anytime – know when to CASH OUT! (doesn't fire when you're on start tile)<br></span>
-  ⛓️ <b>Chains</b> (4 chains: top, bottom, 2 tiles at waist): break all <b>4/4</b> then Boss escapes, treasure chest opens and enters 3-level Jackpot wheel (Bronze → Silver → Gold, hitting NEXT goes to higher level). Broken chains stay broken all game. <span id="ruleChainEnd">After wheel spin you get Jackpot and start new game with new Boss.</span><br><br>
-  <i>Fixed figure-8 board (44 tiles, 2 overlapping squares connected at waist): layout stays same, starts with 1 Deep Abyss, each lap Boss fire turns 1 0x tile into Abyss making board increasingly dangerous.</i>
+  <h3>How to Play</h3>
+  • Roll <b>one die</b> each turn. Your knight moves that many tiles clockwise around the boss.<br>
+  • Coin tiles are worth <b>more</b> the farther they are from Start.<br>
+  • The camera follows your knight around the 3D isometric board.<br>
+  <span id="ruleBet">• Payout = <b>multiplier × coins collected</b>. Press <b>CASH OUT</b> at any time to claim it.<br></span>
+  • Complete a lap at 🏁 Start and the boss sends fireballs down onto the board, cracking tiles and dropping them into the abyss. The remaining coin tiles and the multiplier increase in value.<br><br>
+  🪙 <b>Coin</b>. Collect gold from the tile you land on. Passing over a coin tile pays nothing. The tile remains after you collect its gold<span id="ruleCoin"></span>.<br>
+  💀 <b id="ruleHole">Abyss</b><span id="ruleHoleTxt">. Land here and fall into the abyss. You lose your bet and collected coins, and the round ends.</span><br>
+  🧊 <b>Ice</b> (2 tiles). Slide the number of extra tiles shown (2 or 3). Collect gold from <b>every coin tile you slide over</b>. Falling into the abyss costs you all of it.<br>
+  ↩️ <b>Return to Start</b> (3 tiles). Go back to Start. This turn pays nothing and does not count as a completed lap.<br>
+  🦅 <b>Eagle</b> (2 tiles). Both eagles carry you to their shared nest (🪺) at the top of the board. The first eagle carries you forward and the one on the lower loop carries you backward. This turn pays nothing.<br>
+  ⬜ <b>0× tile</b>. Stay on the tile and receive no payout for the turn.<br>
+  🔒 <b>Jail</b> (3 tiles). Once jailed, pay one bet per roll. Roll <b>4–6</b> to escape and win <b>1.5×</b> your bet. Roll <b>1–3</b> and you stay in jail.<br>
+  🏰 <b>Dungeon</b> (1 tile, immune to boss fire). Enter a circular bonus board and <b>roll for free</b>. Each coin tile pays its value times your bet and skips the main board multiplier. One in every six tiles is an <b>EXIT</b>. Land on one to return to the Dungeon tile on the main board.<br>
+  🏁 <b>Start</b>. Finish a lap by landing on Start to win <b>1×</b> your bet and break even.<br>
+  <span id="ruleFire">🔥 <b>Boss fire</b>. The boss can hit your tile with fire at any time unless you are on Start. Time your cash out carefully.<br></span>
+  ⛓️ <b>Chains</b>. Release all <b>four chains</b> to free the boss, open the chest, and spin the jackpot wheel. The chains are at the top, bottom, and both sides of the center. The wheel has three tiers (Bronze → Silver → Gold). Land on NEXT to advance. Released chains stay released for the round. <span id="ruleChainEnd">After the spin, the round ends and you receive both your coin payout and the jackpot.</span><br><br>
+  <i>The fixed figure-eight board has 44 tiles across two connected loops. It starts with one abyss tile. Each lap, the boss turns one 0× tile into an abyss.</i>
   <div style="text-align:center"><button class="btn" onclick="$('helpOv').classList.remove('show')">OK</button></div>
 </div></div>
 
+<script src="assets/lib/spine-canvas.js"></script>
+<script src="assets/spine/spine_data.js"></script>
+<script src="assets/spine-actor.js"></script>
 <script>
-// ===================== CONFIG (adjust numbers here) =====================
+// ===================== CONFIG (chỉnh số ở đây) =====================
 const CFG = {
   startBalance: 1000,
   bets: [1, 2, 5, 10, 20, 50, 100],
-  grid: 12,                // grid size (tiles). Outer ring = grid x grid
-  coinScale: 1,            // coin tile value multiplier (tune RTP)
-  jackpotScale: 10,        // multiplier for entire Boss wheel spin
-  lapMult: [1, 1.5, 1.8, 1.9, 3.3, 11, 60, 140, 300, 660],   // multiplier after k laps (tune via simulation: payout ≈ RTP / P(survive))
-  lapMultGrowth: 2.2,      // after table exhausted: multiply each lap
-  chainTotal: 4,           // 4 chains -> Boss escapes -> Jackpot wheel spin
-  // Crash point predetermined each game: P(crash >= x) = rtp / x  ->  all cash out strategies have RTP <= rtp.
-  // Payout (x bet) never exceeds crash; rolls that would exceed get dice selected to die.
-  betMode: 'perRoll',      // 'perRoll' = each ROLL costs 1 bet, pays immediately | 'perRound' = 1 bet/game, cash out before crash point
-  // perRoll mode: multiplier increases slightly per lap, RTP ~96% tune via coinScale (tile values) via simulation.
-  maxEmptyRun: 4,          // max 4 consecutive 0x tiles
-  dice: 1,               // dice per roll (when Split still rolls 2: each character 1 die)
-  // ramp: coin value increases along path (farther from Start more money), not random
-  // ramp pow 3: minimum coin 1x (coinScale = 1 so no tile < 1x), increases slow early, heavy at end (~x8).
-  // Fixed board 14 gold / 12 0x / 2 eagles / 1 abyss / 1 Dungeon. RTP ~97% = maingame ~73% + jackpot ~6.4% + dungeon ~17.3%. Tune via ramp.from/ramp.to (see GAME_CONFIG.md)
+  grid: 12,                // kích thước ma trận (ô). Ring ngoài cùng = grid x grid
+  coinScale: 1,            // hệ số nhân tiền ô coin (tune RTP)
+  jackpotScale: 10,        // hệ số nhân toàn bộ vòng quay Boss
+  lapMult: [1, 1.5, 1.8, 1.9, 3.3, 11, 60, 140, 300, 660],   // multiplier sau k vòng (tune bằng mô phỏng: payout ≈ RTP / P(sống))
+  lapMultGrowth: 2.2,      // sau khi hết bảng: mỗi vòng nhân thêm
+  chainTotal: 4,           // đủ 4 xích -> Boss thoát -> vòng quay Jackpot
+  // Crash point định trước mỗi ván: P(crash >= x) = rtp / x  ->  mọi chiến lược cash out đều có RTP <= rtp.
+  // Payout (x bet) không bao giờ được vượt crash; lượt tung nào sẽ vượt thì xúc xắc được chọn để chết.
+  betMode: 'perRoll',      // 'perRoll' = mỗi ROLL tốn 1 bet, trả thưởng ngay | 'perRound' = 1 bet/ván, cash out trước crash point
+  // Chế độ perRoll: multiplier tăng nhẹ theo vòng.
+  maxEmptyRun: 4,          // tối đa 4 ô 0x liên tiếp
+  dice: 1,               // số xúc xắc mỗi lượt (khi đang Phân thân vẫn tung 2: mỗi nhân vật 1 viên)
+  // The ramp supplies coin values for per-roll boards without an explicit value for the tile.
   perRoll: { coinScale: 1, ramp: { from: 1.05, to: 3.12, pow: 3 }, bigCoin: { chance: 0, range: [2.5, 4.3] }, lapMult: [1, 1.2, 1.5, 1.9, 2.4, 3, 3.8, 4.8, 6, 7.5], lapGrowth: 1.2 },
   crash: { rtp: 0.96, max: 2000 },
-  ice: { slide: [2, 3] },  // 🧊 Ice: each ice tile has fixed number (2-3) = tiles to slide. Collect from all gold tiles slid through if survive
-  jail: { winMin: 4, pay: 1.5 },   // 🔒 Jail (perRoll): each roll costs 1 bet, roll >= winMin escape and get pay × bet, lower stay jailed
-  // 🏰 Dungeon (free game, perRoll): mini circle, roll free get gold (× bet, no multiplier) until landing on Exit ('E').
-  // Exit spaced every 6 tiles (1/6 of tiles) -> each roll exactly 1/6 chance escape, avg 6 rolls; EV per visit = sum of 5 values between 2 Exits.
+  ice: { slide: [2, 3] },  // 🧊 Băng trơn: mỗi ô băng mang 1 số cố định (2-3) = số ô trượt thêm. Tiền các ô coin trượt qua được cộng hết nếu còn sống
+  jail: { winMin: 4, pay: 1.5 },   // 🔒 Nhà tù (perRoll): mỗi lượt tốn 1 bet, roll >= winMin thì ra tù và nhận pay × bet, thấp hơn thì ở lại tù
+  // 🏰 Dungeon (free game, perRoll): vòng tròn mini, roll miễn phí nhận vàng (× bet, không nhân multiplier) đến khi đáp ô Exit ('E').
+  // Exit cách đều 6 ô (1/6 số ô) -> mỗi lượt đúng 1/6 cơ hội ra, trung bình 6 lượt; EV 1 lần vào = tổng 5 giá trị giữa 2 Exit.
   dungeon: { tiles: ['E', 1, 1, 1.2, 1.5, 2, 'E', 1, 1, 1.2, 1.5, 2] },
-  startPay: 1,             // land exactly on Start when lap: get startPay × bet (1x = draw, no multiplier)
-  split: { ttl: 3 },       // ✂️ Split: lasts 3 rolls, A follows die 1, B follows die 2
-  mode: 'static',          // 'expand' = expanding board | 'static' = fixed board
-  static: {                // fixed 12x12 board mode
-    ringIdx: 3,            // 3 = 12x12 board (44 tiles)
-    // FIXED BOARD (not random): 44 tiles in path order, start from Start, 11 tiles per side (last tile of side = chain corner X).
-    // S=Start  C=gold  0=0x  H=abyss  J=jail  B=go back  E=eagle  N=nest (eagle exit)  I2/I3=ice slide 2/3  X=chain  D=Dungeon (fire doesn't burn)
-    // Constraints: eagle at least 6 tiles from B tile (exception: eagle tile 1 intentionally flies to nest tile 19), jails at least 6 apart, no more than 3 consecutive 0x. Remove layout -> back to random.
-    // Figure-8 board: Boss at waist. Chain X0/X1 = 2 waist tiles (left/right), X3 = top, X2 = bottom (2 legs)
+  startPay: 1,             // về đúng ô Start khi qua vòng: nhận startPay × bet (1x = hoà, không nhân multiplier)
+  split: { ttl: 3 },       // ✂️ Phân thân: tồn tại 3 lượt, A đi theo xúc xắc 1, B theo xúc xắc 2
+  mode: 'static',          // 'expand' = ma trận mở rộng | 'static' = bàn cố định
+  static: {                // chế độ bàn cố định 12x12
+    ringIdx: 3,            // 3 = ma trận 12x12 (44 ô)
+    coinValues: [1.05, 1.051, 1.058, 1.075, 1.11, 1.5, 1.75, 2.09, 2.54, 3.13, 3.86, 4.76, 5.83, 7.1], // The C tiles in route order, at Level 1.
+    // BẢN ĐỒ CỐ ĐỊNH (không random): 44 ô theo thứ tự đường đi, bắt đầu từ Start, mỗi cạnh 11 ô (ô cuối cạnh = góc xích X).
+    // S=Start  C=vàng  0=ô 0x  H=vực  J=nhà tù  B=quay về Start  E=đại bàng  N=tổ (ô ra của đại bàng)  I2/I3=băng trượt 2/3 ô  X=xích  D=Dungeon (lửa không đốt)
+    // Ràng buộc: đại bàng cách mọi ô B >= 6 ô (ngoại lệ: đại bàng ô 1 – chủ ý cho bay tắt lên tổ ô 19), các nhà tù cách nhau >= 6 ô, không quá 3 ô 0x liên tiếp. Bỏ layout -> quay lại map random.
+    // Bàn số 8: Boss đứng ở eo giữa. Xích X0/X1 = 2 ô eo (tay trái/phải), X3 = mũi trên, X2 = mũi dưới (2 chân)
     layout: [
-      'S E 0 C 0 B C C J C X0',     // tiles 0-10   (tile 10 = left waist)
-      '0 0 I3 C B C 0 0 N C X3',    // tiles 11-21  (tile 21 = top)
-      '0 J C 0 D C E 0 C H X1',     // tiles 22-32  (tile 32 = right waist)
-      '0 I2 C C J 0 B C 0 C X2',    // tiles 33-43  (tile 43 = bottom)
+      'S E 0 C 0 B C C J C X0',     // ô 0-10   (ô 10 = eo trái)
+      '0 0 I3 C B C 0 0 N C X3',    // ô 11-21  (ô 21 = mũi trên)
+      '0 J C 0 D C E 0 C H X1',     // ô 22-32  (ô 32 = eo phải)
+      '0 I2 C C J 0 B C 0 C X2',    // ô 33-43  (ô 43 = mũi dưới)
     ].join(' '),
-    // Fixed order of 0x tiles burned by Boss fire each lap (skip tiles already not 0x)
+    // Thứ tự cố định các ô 0x bị lửa Boss đốt thành vực mỗi khi qua vòng (bỏ qua ô đã không còn là 0x)
     burnOrder: [25, 15, 41, 7, 29, 2, 33, 18, 22, 11, 38, 4, 26, 3, 12],
-    shape: 'eight',          // 'eight' = vertical figure-8 (2 overlapping squares connected at waist, no cross) | 'square' = square ring 12x12
-    boardBurn: 1,            // 0x tiles burned by Boss fire to Abyss each lap (fire only burns 0x)
-    coinLapGrowth: 1.18,     // remaining board gold value increases % each lap
+    shape: 'eight',          // 'eight' = bàn hình số 8 dọc (2 vòng chồng nhau, nối qua eo, không có ô giao) | 'square' = vòng vuông 12x12
+    boardBurn: 1,            // số ô 0x bị Boss khè lửa phá thành Vực sâu mỗi khi qua vòng (lửa chỉ phá ô 0x)
+    coinLapGrowth: 1.18,     // giá trị vàng còn lại trên bàn tăng thêm % mỗi khi qua vòng
     coin: [0.06, 0.125],
-    extraHoles: 2,           // Abyss placed randomly, plus holeSide per side (currently holeSide 0 -> total 2 start)
+    extraHoles: 2,           // Vực sâu đặt ngẫu nhiên, cộng thêm holeSide ô mỗi cạnh (hiện holeSide 0 -> tổng 2 ô lúc đầu)
     jackpotScale: 7.7,
-    lapMult: [1, 1.5, 4, 5.8, 9.8, 29, 130, 290, 640, 1400],   // RTP determined by crash; this table only adjusts payout speed
+    lapMult: [1, 1.5, 4, 5.8, 9.8, 29, 130, 290, 640, 1400],   // RTP do crash quyết định; bảng này chỉ chỉnh tốc độ payout tăng
   },
-  creep: { from: 1, max: 8 },  // Death creep: from lap 2 on, add 1 Abyss per lap (max +8) -> increasingly dangerous
-  // Expanding board. holeSide = minimum ABYSS per side (4 sides). size must match parity with grid
+  creep: { from: 1, max: 8 },  // Death creep: từ vòng 2 trở đi, mỗi vòng thêm 1 Vực sâu (tối đa +8) -> càng xa càng nguy hiểm
+  // Ma trận mở dần. holeSide = số Vực sâu TỐI THIỂU trên MỖI cạnh (4 cạnh). size phải cùng chẵn/lẻ với grid
   rings: [
     { size: 6,  holeSide: 1, magnet: 1, ice: 1, coin: [0.45, 0.95] },
     { size: 8,  holeSide: 1, magnet: 1, ice: 2, coin: [0.45, 0.95] },
     { size: 10, holeSide: 1, magnet: 1, ice: 1, portal: 2, empty: 3, coin: [0.45, 0.95] },
-    // coinSides: force gold tiles on side 2 (side 1) and side 4 (side 3), from 0x tiles
+    // coinSides: ép thêm ô vàng trên cạnh 2 (side 1) và cạnh 4 (side 3), lấy chỗ từ ô 0x
     { size: 12, holeSide: 0, magnet: 0, ice: 2, eagle: 1, jail: 3, back: 1, empty: 17, coinSides: { 1: 2, 3: 2 }, coin: [0.45, 0.95] },
   ],
-  // Boss wheel: 3 levels, NEXT tile advances level. Value = x * jackpotScale * bet
+  // Vòng quay Boss: 3 level, ô NEXT lên level kế. Giá trị = x * jackpotScale * bet
   wheel: [
     { name: 'BRONZE', segs: [{x:1},{x:1.5},{x:1},{x:2},{next:1},{x:1.5},{x:1},{next:1}] },
     { name: 'SILVER',  segs: [{x:4},{x:5},{x:6},{next:1},{x:4},{x:8},{x:5},{next:1}] },
@@ -794,7 +846,7 @@ function ringCells(size, grid) {
 class DiceGame {
   constructor(cfg, rng = Math.random) { this.cfg = cfg; this.rng = rng; this.alive = false; }
   ri(a, b) { return a + Math.floor(this.rng() * (b - a + 1)); }
-  // Main dice / jail / dungeon. Test only: forced = queue uses once, forceDie = force all rolls
+  // Xúc xắc chính / nhà tù / dungeon. Chỉ để test: forced = hàng đợi dùng 1 lần, forceDie = ép cố định mọi lượt
   nextDie() { return this.forced?.shift() || this.forceDie || this.ri(1, 6); }
   rf(a, b) { return a + this.rng() * (b - a); }
   shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -817,7 +869,7 @@ class DiceGame {
     this.board = this.makeBoard(this.ringIdx);
     this.baseBoard = this.board.map(t => ({ ...t }));
   }
-  // Fall into abyss: keep board layout, restore all damage (burned tiles, raised coin values) and broken chains.
+  // Rơi vực: giữ nguyên bố cục bản đồ, hoàn lại mọi thiệt hại (ô bị lửa phá, giá coin đã tăng) và xích đã tháo.
   restoreMap() {
     this.chains = 0; this.brokenChains = new Set();
     this.board = this.baseBoard.map(t => ({ ...t, ...(t.type === 'broken' ? { type: 'chain' } : {}) }));
@@ -828,14 +880,15 @@ class DiceGame {
     Object.assign(this, s, { board: s.board.map(t => ({ ...t })), brokenChains: new Set(s.brokenChains), clone: s.clone && { ...s.clone } });
   }
   payoutX() { return this.mult() * this.coins + this.jackpot / this.bet; }
-  newCoin(R, i = 0, n = 1) {
+  newCoin(R, i = 0, n = 1, fixedBase) {
     const pr = this.cfg.betMode === 'perRoll' ? this.cfg.perRoll : null;
     let rg = this.cfg.mode === 'static' ? this.cfg.static.coin : R.coin;
     const big = !!(pr && pr.bigCoin && pr.bigCoin.chance > 0 && this.rng() < pr.bigCoin.chance);
     if (big) rg = pr.bigCoin.range;
     const scale = pr ? pr.coinScale : this.cfg.coinScale;
     let base;
-    if (pr && pr.ramp && !big) base = pr.ramp.from + (pr.ramp.to - pr.ramp.from) * Math.pow(i / Math.max(1, n - 1), pr.ramp.pow);
+    if (pr && !big && fixedBase !== undefined) base = fixedBase;
+    else if (pr && pr.ramp && !big) base = pr.ramp.from + (pr.ramp.to - pr.ramp.from) * Math.pow(i / Math.max(1, n - 1), pr.ramp.pow);
     else base = this.rf(rg[0], rg[1]);
     const coin = { type: 'coin', val: Math.round(base * scale * 1000) / 1000 };
     if (big) coin.big = true;
@@ -862,17 +915,17 @@ class DiceGame {
     for (let i = 1; i < n; i++) if (!t[i]) side[Math.floor((i + 1) / L) % 4].push(i);
     side.forEach(a => this.shuffle(a));
     for (let k = 0; k < 4; k++) for (let j = 0; j < R.holeSide; j++) t[side[k].pop()] = { type: 'hole' };
-    if (R.portal) for (const k of [1, 3]) t[side[k].pop()] = { type: 'portal' };   // 2 portals on opposite sides
-    // 🦅 Eagle (1 pair): entrance and exit on different sides; exit always AFTER entrance on path -> gets pulled back
+    if (R.portal) for (const k of [1, 3]) t[side[k].pop()] = { type: 'portal' };   // 2 cổng ở 2 cạnh đối diện
+    // 🦅 Đại bàng (1 cặp): ô vào và ô ra ở 2 cạnh khác nhau; ô ra luôn nằm PHÍA SAU ô vào trên đường đi -> bị gắp lùi lại
     if (R.eagle) {
       const [k1, k2] = this.shuffle([0, 1, 2, 3]), a = side[k1].pop(), b = side[k2].pop();
       t[Math.max(a, b)] = { type: 'eagle' }; t[Math.min(a, b)] = { type: 'nest' };
     }
-    // ↩️ Go Back tile: placed on side 1 (first side from Start). Doesn't count lap, roll is 0x
+    // ↩️ Ô quay về Start: đặt trên cạnh 1 (cạnh đầu tiên tính từ Start). Không tính qua vòng, lượt đó 0x
     if (R.back) for (let j = 0; j < R.back && side[0].length; j++) t[side[0].pop()] = { type: 'back' };
-    // Jail: max 1 per side, spread across different sides (random), not adjacent
+    // Nhà tù: mỗi cạnh tối đa 1 ô, rải trên các cạnh khác nhau (chọn ngẫu nhiên), không nằm cạnh nhau
     if (R.jail) this.shuffle([0, 1, 2, 3]).slice(0, Math.min(R.jail, 4)).forEach(k => { if (side[k].length) t[side[k].pop()] = { type: 'jail' }; });
-    // Force gold tiles per side (coinSides: { side index in code: count }). Side 1 (first) = side[0] ... side 4 = side[3]
+    // Ô vàng ép thêm theo cạnh (coinSides: { chỉ số cạnh trong code: số ô }). Cạnh 1 (đi đầu tiên) = side[0] ... cạnh 4 = side[3]
     const forcedCoins = [];
     for (const [k, c] of Object.entries(R.coinSides || {})) for (let j = 0; j < c && side[k].length; j++) forcedCoins.push(side[k].pop());
     const free = this.shuffle([].concat(...side));
@@ -884,48 +937,49 @@ class DiceGame {
     put(R.magnet, () => ({ type: 'magnet' }));
     put(R.ice || 0, () => ({ type: 'ice', n: this.ri(...this.cfg.ice.slide) }));
     put(R.split || 0, () => ({ type: 'split' }));
-    // 0x and coin tiles alternate EVENLY by path order (Bresenham-like, random phase per board):
-    // 0x tile k falls in range [k*m/E, (k+1)*m/E) of remaining empty -> no clustering
+    // Ô 0x và ô coin xen kẽ ĐỀU theo thứ tự trên đường đi (kiểu Bresenham, lệch pha ngẫu nhiên mỗi bàn):
+    // ô 0x thứ k rơi vào khoảng [k*m/E, (k+1)*m/E) của các ô trống còn lại -> không dồn cục
     const rest = free.slice().sort((a, b) => a - b), m = rest.length, E = Math.min(R.empty || 0, m), ph = this.rng();
     const cs = [];
     rest.forEach((i, k) => {
       if (Math.floor((k + 1 + ph) * E / m) > Math.floor((k + ph) * E / m)) t[i] = { type: 'empty' };
       else cs.push(i);
     });
-    // coin: values increase evenly by path order (later coin tiles always worth more than earlier)
+    // coin: giá trị tăng dần đều theo thứ tự trên đường đi (ô coin sau luôn lớn hơn ô coin trước)
     cs.push(...forcedCoins); cs.sort((a, b) => a - b);
     cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });
     return t;
   }
-  // Build board from fixed layout in CFG.static.layout (see CFG notes). t already has Start + 4 chain corners.
+  // Dựng bàn từ layout cố định trong CFG.static.layout (xem chú thích ở CFG). t đã có sẵn Start + 4 góc xích.
   fixedBoard(R, t, lay) {
     const tok = lay.trim().split(/\s+/), n = t.length;
-    if (tok.length !== n) throw new Error(`layout has ${tok.length} tiles, board needs exactly ${n}`);
+    if (tok.length !== n) throw new Error(`Board layout has ${tok.length} tiles but requires exactly ${n}.`);
     const MAP = { C: 'coin', 0: 'empty', H: 'hole', J: 'jail', B: 'back', E: 'eagle', N: 'nest', P: 'portal', D: 'dungeon' };
     const cs = [];
-    // 'X0'..'X3' = chain placed anywhere, number = Boss limb it connects (0 left, 1 right, 2 front leg, 3 back leg).
-    // When layout uses Xn remove default 4 corner chains; plain 'X' still chain corner like square board.
+    // 'X0'..'X3' = xích đặt ở vị trí bất kỳ, số = khớp Boss nối tới (0 tay trái, 1 tay phải, 2 chân trước, 3 chân sau).
+    // Khi layout dùng Xn thì bỏ 4 xích góc mặc định; 'X' trơn vẫn là xích góc như bàn vuông.
     if (tok.some(c => /^X\d$/.test(c))) {
       t.forEach((x, i) => { if (x && x.chainId !== undefined) t[i] = null; });
       const ids = tok.filter(c => /^X\d$/.test(c)).map(c => +c[1]);
-      if (ids.length !== 4 || new Set(ids).size !== 4 || ids.some(d => d > 3)) throw new Error('layout needs exactly 4 chains X0, X1, X2, X3');
+      if (ids.length !== 4 || new Set(ids).size !== 4 || ids.some(d => d > 3)) throw new Error('The board layout requires exactly four chains: X0, X1, X2, and X3.');
     }
     tok.forEach((c, i) => {
       if (/^X\d$/.test(c)) { const chainId = +c[1]; t[i] = { type: this.brokenChains.has(chainId) ? 'broken' : 'chain', chainId }; return; }
       if (c === 'S' || c === 'X') {
         if ((c === 'S') !== (i === 0) || (c === 'X') !== (t[i]?.type === 'chain' || t[i]?.type === 'broken'))
-          throw new Error(`layout tile ${i}: '${c}' wrong position (Start must be tile 0, X at 4 corners)`);
+          throw new Error(`Invalid position for '${c}' at tile ${i}. Start belongs at tile 0 and X belongs at each corner.`);
         return;
       }
       if (c === 'C') cs.push(i);
       else if (c[0] === 'I') t[i] = { type: 'ice', n: +c.slice(1) || 2 };
       else if (MAP[c]) t[i] = { type: MAP[c] };
-      else throw new Error(`layout tile ${i}: unknown symbol '${c}'`);
+      else throw new Error(`Unrecognized layout symbol '${c}' at tile ${i}.`);
     });
-    cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length); });      // values increase by path order
+    const coinValues = this.cfg.static.coinValues;
+    cs.forEach((i, k) => { t[i] = this.newCoin(R, k, cs.length, coinValues?.[k]); });
     return t;
   }
-  // Expand board: build larger matrix, keep player position ratio on path
+  // Mở rộng bản đồ: dựng ma trận lớn hơn, giữ nguyên tỉ lệ vị trí người chơi trên đường đi
   expandMap() {
     const oldN = this.board.length, frac = this.pos / oldN;
     this.ringIdx++;
@@ -937,9 +991,9 @@ class DiceGame {
     this.pos = p % n || 1;
     if (this.clone) { this.clone = null; }
   }
-  // Try all 36 dice pairs (same seed so ice slide, boss fire... identical). Natural path = 1 pair no abyss,
-  // selection NOT crash-dependent (else player could "exploit" under crash and exceed RTP target).
-  // If that path payout exceeds crash -> switch to 1 pair with abyss; no pair with abyss -> Boss fires.
+  // Thử cả 36 cặp xúc xắc (cùng seed nên trượt băng, lửa Boss... cũng y hệt). Đường đi tự nhiên = 1 cặp không rơi vực,
+  // chọn KHÔNG phụ thuộc crash (nếu không người chơi được "lách" dưới crash và RTP vượt mục tiêu).
+  // Nếu đường đi đó làm payout vượt crash -> đổi sang 1 cặp rơi vực; không có cặp nào rơi vực -> Boss phun lửa.
   roll() {
     if (this.cfg.betMode === 'perRoll') return this.rollPaid();
     const seed = this.rng() * 4294967296 >>> 0, base = this.state(), rng = this.rng, opts = [];
@@ -955,20 +1009,20 @@ class DiceGame {
     if (o.over && kill.length) o = pick(kill);
     this.load(o.st);
     if (!o.over || o.dead) return o.res;
-    if (this.pos === 0) {      // at start tile: don't fire here, replay same dice but stop before finish line
+    if (this.pos === 0) {      // đang ở ô xuất phát: không bắn ở đây, chạy lại cùng xúc xắc nhưng dừng trước vạch
       this.load(base); this.rng = mulberry32(seed); this.noLap = true;
       o = { res: this.play(o.res.dice) };
       this.noLap = false; this.rng = rng;
-      if (!this.alive && !this.victory) return o.res;      // actually fell on path
+      if (!this.alive && !this.victory) return o.res;      // trên đường đã rơi vực thật
     }
     const events = o.res.events.filter(e => e.t !== 'bossFree' && e.t !== 'victory');
     this.alive = false; this.victory = false; this.jackpot = 0; this.clone = null;
     events.push({ t: 'strike' }, { t: 'dead', cause: 'strike' });
     return { dice: o.res.dice, events };
   }
-  // Each ROLL is one wager: reward = gold in roll × multiplier at roll start. Fall/Boss win = new game.
-  // In jail: this roll (still costs 1 bet) is 1 die roll to escape, character doesn't move
-  // Dungeon: free roll (no bet), go around mini board; landing Exit exits, back to Dungeon tile on main board
+  // Mỗi ROLL là một lượt cược: thưởng = vàng nhặt trong lượt × multiplier lúc bắt đầu lượt. Rơi vực / thắng Boss = ván mới.
+  // Đang ở tù: lượt này (vẫn tốn 1 bet) là 1 lần tung 1 xúc xắc để ra tù, nhân vật không di chuyển
+  // Dungeon: lượt miễn phí (không tốn bet), đi vòng quanh bản đồ mini; đáp ô Exit thì ra, về lại ô Dungeon trên bàn chính
   dungeonRoll() {
     const tiles = this.cfg.dungeon.tiles, n = tiles.length, dg = this.dungeon, d = this.nextDie(), path = [];
     for (let i = 1; i <= d; i++) path.push((dg.pos + i) % n);
@@ -991,13 +1045,13 @@ class DiceGame {
     if (this.jailed) return this.jailRoll();
     const d = [this.nextDie(), this.ri(1, 6)], x = this.mult();
     this.rollGold = 0; this.rollFlat = 0;
-    if (!this.clone && this.cfg.dice === 1) d.length = 1;      // 1 die (Split has 2: each character 1)
+    if (!this.clone && this.cfg.dice === 1) d.length = 1;      // 1 xúc xắc (Phân thân thì 2: mỗi nhân vật 1 viên)
     const events = this.play(d).events.filter(e => e.t !== 'dead' && e.t !== 'victory');
     const died = !this.alive && !this.victory, won = this.victory;
     if (died || events.some(e => e.t === 'empty')) events.forEach(e => { if (e.gold) e.gold = 0; });
     const jackpot = won ? this.jackpot : 0;
     const payout = died ? 0 : Math.round((this.rollGold * x + this.rollFlat) * this.bet * 100) / 100 + jackpot;
-    if (died && !won) {      // fell into abyss: keep board, back to start tile and multiplier to x1
+    if (died && !won) {      // rơi vực: giữ nguyên bản đồ, chỉ quay về ô xuất phát và multiplier về x1
       this.alive = true; this.pos = 0; this.clone = null; this.laps = 0; this.restoreMap();
       events.push({ t: 'reset', why: 'hole', keep: true, pos: 0, ringIdx: this.ringIdx, board: this.board.map(t => ({ ...t })) });
     } else if (won) {
@@ -1032,7 +1086,7 @@ class DiceGame {
       if (p === 0) { lapped = true; break; }
     }
     if (path.length) this.pos = path[path.length - 1];
-    // Each roll is 1 separate bet: walking only collects from LANDING tile. Exception ice slide: collect from all slid through
+    // Mỗi lượt là 1 bet riêng: đi bộ chỉ nhận tiền của ô DỪNG LẠI. Riêng trượt băng: cộng tiền mọi ô coin trượt qua
     const land = path.length ? this.board[path[path.length - 1]] : null;
     const gold = kind === 'slide'
       ? path.reduce((s, p) => s + (this.board[p].type === 'coin' ? this.board[p].val : 0), 0)
@@ -1040,7 +1094,7 @@ class DiceGame {
     this.collect(gold);
     ev.push({ t: kind, who, path, gold });
     if (!path.length) return;
-    if (lapped) {      // land exactly on Start: get startPay × bet (no multiplier)
+    if (lapped) {      // dừng đúng ô Start: nhận startPay × bet (không nhân multiplier)
       this.rollFlat = (this.rollFlat || 0) + (this.cfg.startPay || 0);
       return this.doLap(ev);
     }
@@ -1049,11 +1103,11 @@ class DiceGame {
   doLap(ev) {
     this.laps++;
     if (this.clone) { this.clone = null; ev.push({ t: 'merge', pos: 0 }); }
-    if (this.cfg.mode === 'static') {      // board stays: Boss fire burns tiles, remaining gold increases
+    if (this.cfg.mode === 'static') {      // bàn giữ nguyên: Boss khè lửa phá vài ô, giá trị vàng còn lại tăng lên
       const st = this.cfg.static;
       const burnable = [];
-      this.board.forEach((t, i) => { if (t.type === 'empty') burnable.push(i); });      // fire only burns 0x
-      const burnt = st.layout && st.burnOrder      // fixed board: burn in fixed order, not random
+      this.board.forEach((t, i) => { if (t.type === 'empty') burnable.push(i); });      // lửa chỉ phá ô 0x
+      const burnt = st.layout && st.burnOrder      // bàn cố định: đốt theo thứ tự cố định, không random
         ? st.burnOrder.filter(i => this.board[i]?.type === 'empty').slice(0, st.boardBurn || 0)
         : this.shuffle(burnable).slice(0, st.boardBurn || 0);
       burnt.forEach(i => { this.board[i] = { type: 'hole' }; });
@@ -1079,29 +1133,29 @@ class DiceGame {
     const tile = this.board[this.pos];
     switch (tile.type) {
       case 'hole':
-        if (this.clone) {         // still have split: only lose this token, other becomes main
+        if (this.clone) {         // còn phân thân: chỉ mất token này, token kia thành nhân vật chính
           this.pos = this.clone.pos; this.clone = null;
           ev.push({ t: 'lost', who, pos: this.pos });
         } else { this.alive = false; ev.push({ t: 'hole' }); ev.push({ t: 'dead', cause: 'hole' }); }
         break;
       case 'ice': this.step(tile.n ?? this.ri(...this.cfg.ice.slide), who, ev, 'slide'); break;
-      case 'empty':     // 0x tile: stay in place but roll has no reward
-        if (kind === 'slide') break;      // ice slide stops on 0x: keep slide money (only lose on abyss)
+      case 'empty':     // ô 0x: đứng yên tại chỗ nhưng lượt này không có thưởng
+        if (kind === 'slide') break;      // trượt băng dừng ở ô 0x: vẫn giữ tiền trượt (chỉ mất khi rơi vực)
         this.rollGold = 0; ev.push({ t: 'empty', who }); break;
-      case 'eagle': {   // eagle grabs character drops at exit (behind). Roll has no reward
+      case 'eagle': {   // đại bàng gắp nhân vật thả xuống ô ra (phía sau). Lượt này không có thưởng.
         const to = this.board.findIndex(t => t.type === 'nest');
         if (to >= 0) { ev.push({ t: 'eagle', who, from: this.pos, to }); this.pos = to; }
         break;
       }
-      case 'jail':      // jail: next roll must roll dice to escape (perRoll mode only)
+      case 'jail':      // nhà tù: lượt sau phải tung xúc xắc để ra (chỉ có ở chế độ perRoll)
         if (this.cfg.betMode === 'perRoll') { this.jailed = true; ev.push({ t: 'jail', who }); }
         break;
-      case 'dungeon':   // enter Dungeon: following rolls free until landing Exit (perRoll mode only)
+      case 'dungeon':   // vào Dungeon: các lượt sau miễn phí cho tới khi đáp ô Exit (chỉ có ở chế độ perRoll)
         if (this.cfg.betMode === 'perRoll' && this.cfg.dungeon) { this.dungeon = { pos: 0, rolls: 0, total: 0, bet: this.bet }; ev.push({ t: 'dungeon', who }); }
         break;
-      case 'back':      // return to start tile (doesn't count as lap)
+      case 'back':      // quay về ô xuất phát (không tính là qua vòng)
         ev.push({ t: 'back', who, from: this.pos }); this.pos = 0; break;
-      case 'expand': {  // expand board add more path
+      case 'expand': {  // mở rộng bản đồ thêm đường đi
         if (this.ringIdx >= this.cfg.rings.length - 1) break;
         this.expandMap();
         ev.push({ t: 'expand', ringIdx: this.ringIdx, pos: this.pos, board: this.board.map(x => ({ ...x })) });
@@ -1115,7 +1169,7 @@ class DiceGame {
       case 'split': {
         if (this.clone) { this.clone.ttl = this.cfg.split.ttl; ev.push({ t: 'splitRefresh' }); break; }
         const n = this.board.length;
-        for (let k = 0; k < n; k++) {      // split appears at nearest safe tile opposite side of board
+        for (let k = 0; k < n; k++) {      // phân thân xuất hiện ở ô an toàn gần nhất phía đối diện bàn
           const q = (this.pos + Math.floor(n / 2) + k) % n;
           if (q !== this.pos && (this.board[q].type === 'coin' || this.board[q].type === 'magnet')) {
             this.clone = { pos: q, ttl: this.cfg.split.ttl };
@@ -1141,7 +1195,7 @@ class DiceGame {
         this.chains++; this.brokenChains.add(tile.chainId);
         this.board[this.pos] = { type: 'broken', chainId: tile.chainId };
         ev.push({ t: 'chain', n: this.chains, id: tile.chainId, ringIdx: this.ringIdx, board: this.board.map(x => ({ ...x })) });
-        if (this.chains >= this.cfg.chainTotal) {       // 4 chains: Boss escapes -> Jackpot wheel spin
+        if (this.chains >= this.cfg.chainTotal) {       // đủ 4 xích: Boss thoát -> vòng quay Jackpot
           const r = this.spinWheel(); this.jackpot = r.prize; this.alive = false; this.victory = true;
           ev.push({ t: 'bossFree', spins: r.spins, prize: r.prize }); ev.push({ t: 'victory' });
         }
@@ -1171,20 +1225,62 @@ class DiceGame {
 // ===================== UI =====================
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const soundButton = $('soundBtn');
+const soundPreference = 'dice-dungeon-muted';
+const backgroundMusic = new Audio();
+backgroundMusic.preload = 'metadata';
+backgroundMusic.loop = true;
+backgroundMusic.volume = 1;
+backgroundMusic.src = 'soundfx/bgm.mp3';
+const sounds = new Map();
+for (const name of ['click', 'dice-roll', 'step', 'slide', 'coin', 'wallet-impact', 'chain', 'fire', 'fall', 'portal', 'wheel', 'win']) {
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.src = `soundfx/${name}.wav`;
+  sounds.set(name, audio);
+}
+let soundMuted = false;
+try { soundMuted = localStorage.getItem(soundPreference) === 'true'; } catch { /* Storage may be blocked for local files. */ }
+function updateSoundButton() {
+  soundButton.setAttribute('aria-pressed', String(soundMuted));
+  soundButton.title = soundMuted ? 'Unmute sound' : 'Mute sound';
+  soundButton.firstElementChild.textContent = soundMuted ? '🔇' : '🔊';
+}
+function playSound(name) {
+  if (soundMuted) return;
+  const audio = sounds.get(name);
+  audio.currentTime = 0;
+  audio.play().catch(() => { /* Audio availability never blocks a turn. */ });
+}
+function syncBackgroundMusic() {
+  if (soundMuted) backgroundMusic.pause();
+  else backgroundMusic.play().catch(() => { /* Music availability never blocks the game. */ });
+}
+soundButton.onclick = () => {
+  soundMuted = !soundMuted;
+  updateSoundButton();
+  syncBackgroundMusic();
+  try { localStorage.setItem(soundPreference, String(soundMuted)); } catch { /* Keep the in-session setting. */ }
+  if (soundMuted) {
+    for (const audio of sounds.values()) audio.pause();
+  } else playSound('click');
+};
+updateSoundButton();
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en', { maximumFractionDigits: 2 });
-// Reward displayed as multiplier (x of bet), already multiplied by current lap = payout if collect only this
+const quantity = (count, unit) => `${fmt(count)} ${unit}${count === 1 ? "" : "s"}`;
+// Reward hiển thị dạng multiplier (x của bet), đã nhân multiplier vòng hiện tại = đúng bằng payout nếu chỉ nhặt ô đó
 const dispMult = () => PER_ROLL ? hudMult : G.mult();
 const fx = v => 'x' + (Math.round(v * dispMult() * 100) / 100);
-// True RNG for dice / wheel: crypto.getRandomValues (browser CSPRNG) instead of Math.random
+// RNG thật cho xúc xắc / vòng quay: crypto.getRandomValues (CSPRNG của trình duyệt) thay cho Math.random
 const trueRng = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 const G = new DiceGame(CFG, trueRng);
 let balance = CFG.startBalance, betIdx = 2, busy = false, playing = false, curBoard = null, curRing = 0;
 const cellEls = {};
 const EIGHT = CFG.mode === 'static' && CFG.static.shape === 'eight';
-// Figure-8 board vertical: perimeter of 2 squares [0..m]² (top loop) and [d..d+m]² (bottom loop), overlap (m-d+1)² tiles.
-// Is 1 closed loop 4(m+d) = 44 tiles, no cross tiles; 2 loops connect through 2 waist tiles (m,d) and (d,m), gap between waist for Boss.
-// m=7, d=4: wide waist (2 waist tiles 6 tiles apart horizontally on screen).
-// Rotated so Start (index 0) at bottom leg; 4 chains (index 10/21/32/43) land on top/bottom legs and 2 waist tiles.
+// Bàn hình số 8 dọc: viền của 2 hình vuông [0..m]² (vòng trên) và [d..d+m]² (vòng dưới), chồng nhau (m-d+1)² ô.
+// Là 1 vòng kín 4(m+d) = 44 ô, không có ô giao; 2 vòng nối qua 2 ô eo (m,d) và (d,m), giữa 2 ô eo là khoảng trống cho Boss.
+// m=7, d=4: eo rộng (2 ô eo cách nhau 6 ô theo chiều ngang màn hình).
+// Xoay để Start (index 0) nằm cạnh mũi dưới; 4 xích (index 10/21/32/43) rơi đúng 2 mũi trên/dưới và 2 ô eo.
 function eightCells(m = 7, d = 4) {
   const s = [];
   for (let x = 0; x <= m; x++) s.push([x, 0]);
@@ -1198,17 +1294,31 @@ function eightCells(m = 7, d = 4) {
   return s.slice(23).concat(s.slice(0, 23));
 }
 const EIGHT_CELLS = EIGHT ? eightCells() : null;
-const EIGHT_BOSS = { x: 5, y: 5, w: 2, h: 2, bw: 150 };      // Pedestal sized for Boss in gap between waist tiles
+const EIGHT_BOSS = { x: 5, y: 5, w: 2, h: 2, bw: 150 };      // Bệ vừa đủ cho Boss ở khoảng trống giữa hai ô eo
 const GRID = EIGHT ? 12 : CFG.grid, T = 40, P = GRID * T, COS = Math.cos(32 * Math.PI / 180);
 document.documentElement.style.setProperty('--P', P + 'px');
 let curIdx = 0, boardOverview = false;
 const PER_ROLL = CFG.betMode === 'perRoll';
 let hudMult = 1, hudLap = 0, hudChains = 0, lastWin = 0, totalWin = 0;
 if (PER_ROLL) { $('coins').firstChild.textContent = 'LAST WIN'; $('pot').firstChild.textContent = 'TOTAL WIN'; }
-// Ring size (square side in tiles) containing tile (x, y): outer ring = GRID
+// Kích thước ring (cạnh hình vuông, tính bằng ô) chứa ô (x, y): ring ngoài cùng = GRID
 const ringOf = (x, y) => 2 * Math.max(Math.abs(x - (GRID - 1) / 2), Math.abs(y - (GRID - 1) / 2)) + 1;
 const cellPos = (x, y) => ({ left: x * T + 'px', top: y * T + 'px' });
 const KNIGHT = `<img src="assets/knight.png" alt="">`;
+// anim_knight: same art box as knight.png (512 px square, feet at skeleton origin)
+const KNIGHT_FRAME = { x: -258, y: -64, size: 512 };
+const KNIGHT_MARGIN = { left: 300, right: 300, top: 300, bottom: 64 };
+// The art faces left (facing 1). Face the way the knight moves on screen: a step to the right
+// mirrors him, a step to the left turns him back; a step straight up or down keeps his facing.
+function faceToward(k, target) {
+  const a = k.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+  if (Math.abs(dx) > 4) knightActor(k).setFacing(dx > 0 ? -1 : 1);
+}
+function knightActor(host) {
+  if (!host.spine) { host.innerHTML = ''; host.spine = new SpineActor(host, 'anim_knight', { frame: KNIGHT_FRAME, margin: KNIGHT_MARGIN }); }
+  return host.spine;
+}
 const TILE_ART = {
   coin: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
     <circle cx="14" cy="14" r="11.5" fill="#caa028" stroke="#8b6214" stroke-width="2"/>
@@ -1273,7 +1383,7 @@ const TILE_ART = {
 };
 const tok = who => $(who === 'B' ? 'token2' : 'token');
 const resetToken = () => {
-  for (const id of ['token', 'token2']) { const token = $(id), k = token.firstChild; token.classList.remove('fall-hidden'); k.className = 'k'; k.innerHTML = KNIGHT; }
+  for (const id of ['token', 'token2']) { const token = $(id), k = token.firstChild; token.classList.remove('fall-hidden'); k.className = 'k'; knightActor(k).playIdle(); }
   $('token2').classList.remove('on'); boardOverview = false;
 };
 resetToken();
@@ -1290,13 +1400,13 @@ for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function setDie(el, v) { el.innerHTML = [...Array(9)].map((_, i) => `<i class="${PIPS[v].includes(i) ? 'on' : ''}"></i>`).join(''); }
 function setDieStart(el) { el.innerHTML = '<i style="grid-column:2;grid-row:2;font-size:0.6em;color:#ffcf6a;text-shadow:0 0 3px #000">★</i>'; }
-setDie($('d0'), 6); setDie($('d1'), 6); if (CFG.dice === 1) $('d1').style.display = 'none';
+setDie($('d1'), 6); if (CFG.dice === 1) $('d1').style.display = 'none';
 
 function renderTileContent(el, tile) {
   el.querySelector('.t').innerHTML = TILE_ART[tile?.type] ?? '';
   el.querySelector('.tile-value span').textContent =
     tile?.type === 'coin' ? fx(tile.val)
-    : tile?.type === 'ice' && tile.n ? '»' + tile.n      // tiles to slide
+    : tile?.type === 'ice' && tile.n ? '»' + tile.n      // số ô sẽ trượt
     : tile?.type === 'start' && PER_ROLL && CFG.startPay ? 'x' + CFG.startPay : '';
 }
 
@@ -1346,26 +1456,317 @@ function renderEight(board, animate) {
 }
 function tileXY(i) { return EIGHT ? EIGHT_CELLS[i] : ringCells(CFG.rings[curRing].size, GRID)[i]; }
 const proj = (x, y) => ({ x: (x - y) * 0.7071, y: (x + y) * 0.7071 * COS });
+// ===================== DRAG TO LOOK AROUND (spine build) =====================
+// Hold the left mouse button or a finger on the board and drag to pan the camera. The pan stops when
+// the board's outer tiles reach the screen edge (a board smaller than the screen stays fully on it).
+// No zoom. HUD, ROLL and popups are outside #board, so only the board area drags.
+// The camera snaps back to the knight on his next move (placeToken / eagle / overview reset the pan).
+const camPan = { x: 0, y: 0 };
+(function setupCameraDrag() {
+  const board = $('board'), cam = $('cam');
+  let drag = null;
+  function boardBox() {            // screen box of all tiles, without the current pan
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (const el of Object.values(cellEls)) {
+      const q = el.getBoundingClientRect();
+      if (!q.width) continue;
+      l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+    }
+    return { l: l - camPan.x, t: t - camPan.y, r: r - camPan.x, b: b - camPan.y };
+  }
+  // a = pan putting the board's near edge on the screen edge, c = the far edge; the start pan is always
+  // allowed too, so a board the camera has left partly off-screen does not jump when the drag starts
+  const clampAxis = (v, lo0, hi0, size, start) => {
+    const a = -lo0, c = size - hi0;
+    return Math.min(Math.max(v, Math.min(a, c, start)), Math.max(a, c, start));
+  };
+  board.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    cam.style.transition = 'none';
+    const v = board.getBoundingClientRect(), box = boardBox();
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, px: camPan.x, py: camPan.y, moved: false,
+      box: { l: box.l - v.left, t: box.t - v.top, r: box.r - v.left, b: box.b - v.top }, w: v.width, h: v.height };
+  });
+  board.addEventListener('pointermove', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (!drag.moved) { drag.moved = true; board.setPointerCapture(ev.pointerId); board.classList.add('dragging'); }
+    camPan.x = clampAxis(drag.px + dx, drag.box.l, drag.box.r, drag.w, drag.px);
+    camPan.y = clampAxis(drag.py + dy, drag.box.t, drag.box.b, drag.h, drag.py);
+    updateCamera();
+  });
+  const end = ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    drag = null; cam.style.transition = ''; board.classList.remove('dragging');
+  };
+  board.addEventListener('pointerup', end);
+  board.addEventListener('pointercancel', end);
+})();
+// ===================== CHEST FOCUS (spine build) =====================
+// From the 2nd chain break: the camera moves to the chest in 0.5 s, holds 1 s, moves back to the knight in 0.5 s.
+// On the 4th chain it stays on the chest through the jackpot wheel and moves back (0.5 s) when the wheel closes.
+// The game keeps its own timing; the knight can still move meanwhile (the camera blends between the two).
+const CHEST_FOCUS = { inT: .5, holdT: 1, outT: .5 };
+const camFocus = { x: 0, y: 0, k: 0, phase: null, t0: 0, from: 0, raf: 0 };
+function focusChest(stay) {
+  Object.assign(camFocus, { phase: 'in', t0: performance.now(), from: camFocus.k, stay });
+  if (!camFocus.raf) camFocus.raf = requestAnimationFrame(chestFocusFrame);
+}
+function releaseChestFocus(instant) {
+  if (!camFocus.phase) return;
+  if (instant) { cancelAnimationFrame(camFocus.raf); Object.assign(camFocus, { x: 0, y: 0, k: 0, phase: null, raf: 0 }); $('cam').style.transition = ''; updateCamera(); return; }
+  Object.assign(camFocus, { phase: 'out', t0: performance.now(), from: camFocus.k });
+}
+function chestFocusFrame(now) {
+  const f = camFocus, t = (now - f.t0) / 1000, ease = x => x * x * (3 - 2 * x);
+  if (f.phase === 'in') { const u = Math.min(1, t / CHEST_FOCUS.inT); f.k = f.from + (1 - f.from) * ease(u); if (u >= 1) { f.phase = 'hold'; f.t0 = now; } }
+  else if (f.phase === 'hold') { f.k = 1; if (!f.stay && t >= CHEST_FOCUS.holdT) Object.assign(f, { phase: 'out', t0: now, from: 1 }); }
+  else if (f.phase === 'out') { const u = Math.min(1, t / CHEST_FOCUS.outT); f.k = f.from * (1 - ease(u)); if (u >= 1) f.phase = null; }
+  const board = $('board'), c = BossAnimation.chestPoint?.();
+  if (c && f.phase) {
+    // pan that puts the chest at the screen point the camera keeps the knight on
+    const w = board.clientWidth, h = board.clientHeight;
+    const ax = boardOverview ? w / 2 : w * (curIdx === 0 && w < h ? .72 : .48), ay = boardOverview ? h / 2 : h * (curIdx === 0 ? .68 : .59);
+    const bx = c.x - f.x, by = c.y - f.y;
+    f.x = (ax - bx) * f.k; f.y = (ay - by) * f.k;
+  }
+  if (!f.phase) { f.x = f.y = f.k = 0; f.raf = 0; $('cam').style.transition = ''; updateCamera(); return; }
+  $('cam').style.transition = 'none';
+  updateCamera();
+  f.raf = requestAnimationFrame(chestFocusFrame);
+}
+// ===================== COIN PROJECTILE (Cocos prefab coin_projectile) =====================
+// Jack's Cocos ParticleSystem2D prefab rebuilt here with its exact emitter settings (gravity mode,
+// FREE position type: particles stay where they were born, so a moving emitter leaves a trail).
+// Each level has two emitters: coin (normal blend, the 9 coin frames played as a 0.3 s loop, coin_fbf)
+// and fx (additive, Cocos's atom sprite tinted by its colours). The emitter flies from the tile to the
+// WALLET over its 0.55 s emission. Level by gold collected / bet: <2 lvl1, <5 lvl2, otherwise lvl3.
+// COIN_FX.px: screen px per Cocos design px.
+// impact: anim_wintier's transition at the WALLET when the emitter arrives; its core burst (about 1000 units)
+// is drawn impact.ofTarget x the WALLET panel's width.
+const COIN_FX = { px: 1.05, levels: [[2, 0], [5, 1], [Infinity, 2]], impact: { anim: 'transition', core: 1000, ofTarget: 1 } };
+const COIN_EMITTERS = (() => {
+  const coin = { duration: .55, life: .2, lifeVar: .3, angle: 360, angleVar: 360, startSize: 35, startSizeVar: 15, endSize: 15, endSizeVar: 10,
+    startSpin: 360, startSpinVar: 720, endSpin: 0, endSpinVar: 360, posVar: [10, 0], gravity: [0, 0], speed: 0, speedVar: 200,
+    tangentialAccel: -92.11, tangentialAccelVar: 65.79, radialAccel: -671.05, radialAccelVar: 65.79,
+    startColor: [255, 255, 255, 255], startColorVar: [0, 0, 0, 255], endColor: [255, 255, 255, 255], endColorVar: [0, 0, 0, 255], additive: false, sprite: 'coin' };
+  const fxe = { duration: .55, life: .15, lifeVar: .3, angle: 360, angleVar: 360, startSize: 3.37, startSizeVar: 50, endSize: 30.32, endSizeVar: 0,
+    startSpin: -47.37, startSpinVar: 0, endSpin: -47.37, endSpinVar: -142.11, posVar: [7, 7], gravity: [.25, .86], speed: 0, speedVar: 190.79,
+    tangentialAccel: -92.11, tangentialAccelVar: 65.79, radialAccel: -671.05, radialAccelVar: 65.79,
+    startColor: [202, 200, 86, 163], startColorVar: [0, 0, 0, 0], endColor: [173, 161, 19, 214], endColorVar: [0, 0, 0, 0], additive: true, sprite: 'atom' };
+  return [
+    [{ ...coin, rate: 50, total: 20 }, { ...fxe, rate: 300, total: 100 }],
+    [{ ...coin, rate: 150, total: 150 }, { ...fxe, rate: 500, total: 200 }],
+    [{ ...coin, rate: 700, total: 400 }, { ...fxe, rate: 900, total: 300, speedVar: 300, startColor: [202, 200, 86, 255] }],
+  ];
+})();
+const COIN_IMG = (() => {
+  const load = f => { const i = new Image(); i.src = 'assets/fx/coin_projectile/' + f; return i; };
+  return { coin: Array.from({ length: 9 }, (_, i) => load(i + 1 + '.png')), atom: load('atom.png'), tints: new Map() };
+})();
+function coinTint(r, g, b) {      // atom sprite multiplied by a colour (cached, colours rounded to 8 steps)
+  const q = v => Math.round(v / 32) * 32, key = q(r) + ',' + q(g) + ',' + q(b);
+  let c = COIN_IMG.tints.get(key);
+  if (!c && COIN_IMG.atom.complete && COIN_IMG.atom.naturalWidth) {
+    const im = COIN_IMG.atom; c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g2 = c.getContext('2d'); g2.drawImage(im, 0, 0); g2.globalCompositeOperation = 'multiply';
+    g2.fillStyle = `rgb(${q(r)},${q(g)},${q(b)})`; g2.fillRect(0, 0, c.width, c.height);
+    g2.globalCompositeOperation = 'destination-in'; g2.drawImage(im, 0, 0); COIN_IMG.tints.set(key, c);
+  }
+  return c;
+}
+function playCoinProjectile(fromEl, toEl, ratio) {
+  const level = COIN_FX.levels.find(([max]) => ratio < max)[1];
+  const mk = blend => { const c = document.createElement('canvas'); c.className = 'coin-fx'; if (blend) c.style.mixBlendMode = blend; document.body.appendChild(c); return c; };
+  const cvN = mk(''), cvA = mk(CSS.supports('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen');
+  const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const A = centre(fromEl), B = centre(toEl), k = COIN_FX.px;
+  const panel = toEl.closest('.walletPanel') || toEl;
+  let hit = null;      // impact (anim_wintier transition) at the WALLET
+  const startImpact = () => loadSpineSkeleton('anim_wintier').then(data => {
+    const sk = new spine.Skeleton(data), st = new spine.AnimationState(new spine.AnimationStateData(data));
+    const entry = st.setAnimation(0, COIN_FX.impact.anim, false);
+    const rr = c => { const r = new spine.canvas.SkeletonRenderer(c.getContext('2d')); r.triangleRendering = true; return r; };
+    hit = { sk, st, entry, data, rN: rr(cvN), rA: rr(cvA), s: panel.getBoundingClientRect().width * COIN_FX.impact.ofTarget / COIN_FX.impact.core };
+  });
+  let impactStarted = false;
+  const rnd = () => Math.random() * 2 - 1, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const systems = COIN_EMITTERS[level].map(cfg => ({ cfg, parts: [], acc: 0, t: 0 }));
+  const ease = u => u * u * (3 - 2 * u);
+  let last = performance.now(), t0 = last;
+  (function frame(now) {
+    const dt = Math.min((now - last) / 1000, .05); last = now;
+    const t = (now - t0) / 1000, dur = systems[0].cfg.duration;
+    const u = ease(Math.min(t / dur, 1)), E = { x: A.x + (B.x - A.x) * u, y: A.y + (B.y - A.y) * u };
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    let alive = false;
+    for (const [cv, add] of [[cvN, false], [cvA, true]]) {
+      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    }
+    const coinFrame = COIN_IMG.coin[Math.floor(t / (.3 / 9)) % 9];
+    for (const sys of systems) {
+      const c = sys.cfg;
+      // emit (Cocos: rate per second, capped at totalParticles alive, only during duration)
+      if (t < c.duration) {
+        sys.acc += c.rate * dt;
+        while (sys.acc >= 1 && sys.parts.length < c.total) {
+          sys.acc--;
+          const life = Math.max(.01, c.life + c.lifeVar * rnd()), ang = (c.angle + c.angleVar * rnd()) * Math.PI / 180;
+          const spd = c.speed + c.speedVar * rnd(), sz0 = Math.max(0, c.startSize + c.startSizeVar * rnd());
+          const sz1 = c.endSize < 0 ? sz0 : Math.max(0, c.endSize + c.endSizeVar * rnd());
+          const col = (base, v) => base.map((x, i) => cl(x + v[i] * rnd(), 0, 255));
+          sys.parts.push({ born: { x: E.x, y: E.y }, p: { x: c.posVar[0] * rnd(), y: c.posVar[1] * rnd() }, d: { x: Math.cos(ang) * spd, y: Math.sin(ang) * spd },
+            rad: c.radialAccel + c.radialAccelVar * rnd(), tan: c.tangentialAccel + c.tangentialAccelVar * rnd(), life, age: 0, sz0, sz1,
+            r0: c.startSpin + c.startSpinVar * rnd(), r1: c.endSpin + c.endSpinVar * rnd(), c0: col(c.startColor, c.startColorVar), c1: col(c.endColor, c.endColorVar) });
+        }
+      } else sys.acc = 0;
+      const g = (c.additive ? cvA : cvN).getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = c.additive ? 'lighter' : 'source-over';
+      sys.parts = sys.parts.filter(q => (q.age += dt) < q.life);
+      for (const q of sys.parts) {
+        // Cocos gravity mode (y up): radial from the particle's birth point, tangential perpendicular to it
+        const len = Math.hypot(q.p.x, q.p.y) || 1, rx = q.p.x / len, ry = q.p.y / len;
+        q.d.x += (rx * q.rad - ry * q.tan + c.gravity[0]) * dt; q.d.y += (ry * q.rad + rx * q.tan + c.gravity[1]) * dt;
+        q.p.x += q.d.x * dt; q.p.y += q.d.y * dt;
+        const f = q.age / q.life, size = (q.sz0 + (q.sz1 - q.sz0) * f) * k, rot = q.r0 + (q.r1 - q.r0) * f;
+        const cc = q.c0.map((x, i) => x + (q.c1[i] - x) * f);
+        const img = c.sprite === 'coin' ? coinFrame : coinTint(cc[0], cc[1], cc[2]);
+        if (!img || size <= 0) continue;
+        g.save(); g.globalAlpha = cc[3] / 255;
+        g.translate(q.born.x + q.p.x * k, q.born.y - q.p.y * k); g.rotate(rot * Math.PI / 180);
+        g.drawImage(img, -size / 2, -size / 2, size, size); g.restore();
+      }
+      if (t < c.duration || sys.parts.length) alive = true;
+    }
+    if (!impactStarted && t >= dur) {
+      impactStarted = true;
+      playSound('wallet-impact');
+      startImpact();
+    }
+    if (impactStarted && !hit) alive = true;            // still loading
+    if (hit) {
+      hit.st.update(dt); hit.st.apply(hit.sk);
+      if (!hit.entry.isComplete()) {
+        alive = true;
+        const sk = hit.sk, tex = hit.data.canvasTexture;
+        sk.x = B.x; sk.y = B.y; sk.scaleX = hit.s; sk.scaleY = -hit.s; sk.updateWorldTransform();
+        if (tex.mips) { let m = 0; while (m < tex.mips.length - 1 && 1 / 2 ** (m + 1) >= hit.s * dpr) m++; tex._image = tex.mips[m]; }
+        const order = sk.drawOrder, isAdd = sl => sl.data.blendMode === spine.BlendMode.Additive;
+        for (const [cv, r, pick] of [[cvN, hit.rN, false], [cvA, hit.rA, true]]) {
+          const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+          r.inflate = .6 / dpr; sk.drawOrder = order.filter(sl => isAdd(sl) === pick); r.draw(sk);
+        }
+        sk.drawOrder = order;
+      }
+    }
+    if (alive) requestAnimationFrame(frame); else { cvN.remove(); cvA.remove(); }
+  })(last);
+}
+
+// ===================== WORLD MOTION (spine build) =====================
+// (Parallax and the island bob were tried and removed at Jack's request; the background layer stays still.)
+function setParallax() {}
+// anim_bg (clouds, embers, wind) loops on the background layer, in front of the cloudless sky image and
+// behind everything else. Placed on the sky image: Spine 0,0 = the image's centre, 1 unit = 1 image pixel,
+// scaled like the image (cover) times BG.scale, and raised by BG.up of the layer's height. Normal slots on
+// one canvas, additive slots on another with mix-blend-mode plus-lighter (they add onto the sky).
+const BG = { image: { w: 1472, h: 2796 }, anim: 'animation', scale: .75, up: .15 };
+loadSpineSkeleton('anim_bg').then(data => {
+  const host = $('bgPar'), mk = blend => { const c = document.createElement('canvas'); if (blend) c.style.mixBlendMode = blend; host.appendChild(c); return c; };
+  const cvN = mk(''), cvA = mk(CSS.supports('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen');
+  const sk = new spine.Skeleton(data), state = new spine.AnimationState(new spine.AnimationStateData(data));
+  state.setAnimation(0, BG.anim, true);
+  const rr = c => { const r = new spine.canvas.SkeletonRenderer(c.getContext('2d')); r.triangleRendering = true; return r; };
+  const rN = rr(cvN), rA = rr(cvA), tex = data.canvasTexture, isAdd = sl => sl.data.blendMode === spine.BlendMode.Additive;
+  let last = performance.now();
+  (function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min((now - last) / 1000, .1); last = now;
+    const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (!W || !H) return;
+    const s = Math.max(W / BG.image.w, H / BG.image.h) * BG.scale;
+    state.update(dt); state.apply(sk);
+    sk.x = W / 2; sk.y = H / 2 - H * BG.up; sk.scaleX = s; sk.scaleY = -s; sk.updateWorldTransform();
+    if (tex.mips) { let k = 0; while (k < tex.mips.length - 1 && 1 / 2 ** (k + 1) >= s * dpr) k++; tex._image = tex.mips[k]; }
+    const order = sk.drawOrder;
+    for (const [cv, r, pick] of [[cvN, rN, false], [cvA, rA, true]]) {
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const g = cv.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); r.inflate = .6 / dpr;
+      sk.drawOrder = order.filter(sl => isAdd(sl) === pick); r.draw(sk);
+    }
+    sk.drawOrder = order;
+  })(last);
+}).catch(error => console.error('anim_bg', error));
+// Small camera shake (boss fire breath, chain breaks): the game's own .shake on the board
+function shakeBoard() { const b = $('board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+
+// Camera glide (spine build): on each knight move the camera makes one smooth glide (ease in-out) to the
+// tile the move ends on, over the whole move, instead of stepping tile by tile. Outside a glide (eagle carry,
+// resets, teleports) the camera eases after the knight (CAM_FOLLOW.tau seconds). While it moves the camera's
+// own CSS transition is off so the two don't fight; it is restored once the camera has settled.
+const CAM_FOLLOW = { tau: .35 };
+const camFollow = { p: null, a: null, glide: null };
+const camAnchor = (w, h) => ({ x: curIdx === 0 && w < h ? .72 : .48, y: curIdx === 0 ? .68 : .59 });
+function camGlideTo(to, dur) {
+  const from = camFollow.p ? { ...camFollow.p } : { ...to };
+  camFollow.glide = { from, to, t0: performance.now(), dur: Math.max(dur, .2) };
+}
+(function followFrame(now) {
+  requestAnimationFrame(followFrame);
+  const target = $('token')._p;
+  if (!target) return;
+  const dt = Math.min((now - (camFollow.last || now)) / 1000, .1); camFollow.last = now;
+  if (!camFollow.p) { camFollow.p = { ...target }; return; }
+  const b = $('board'), aim = camAnchor(b.clientWidth, b.clientHeight);
+  if (!camFollow.a) camFollow.a = { ...aim };
+  const k = 1 - Math.exp(-dt / CAM_FOLLOW.tau);
+  const g = camFollow.glide;
+  if (g) {
+    const u = Math.min((now - g.t0) / 1000 / g.dur, 1), e = u * u * (3 - 2 * u);
+    camFollow.p = { x: g.from.x + (g.to.x - g.from.x) * e, y: g.from.y + (g.to.y - g.from.y) * e };
+    if (u >= 1) camFollow.glide = null;
+  } else {
+    const dx = target.x - camFollow.p.x, dy = target.y - camFollow.p.y;
+    camFollow.p.x += dx * k; camFollow.p.y += dy * k;
+  }
+  const ax = aim.x - camFollow.a.x, ay = aim.y - camFollow.a.y;
+  camFollow.a.x += ax * k; camFollow.a.y += ay * k;
+  const still = !camFollow.glide && Math.abs(target.x - camFollow.p.x) < .05 && Math.abs(target.y - camFollow.p.y) < .05 && Math.abs(ax) < .0005 && Math.abs(ay) < .0005;
+  if (still) {
+    if (camFollow.moving) { camFollow.moving = false; camFollow.p = { ...target }; camFollow.a = { ...aim }; if (!camFocus.phase) $('cam').style.transition = ''; updateCamera(); }
+    return;
+  }
+  camFollow.moving = true;
+  $('cam').style.transition = 'none';
+  updateCamera();
+})(performance.now());
 function updateCamera() {
   const { clientWidth: width, clientHeight: height } = $('board');
   const camera = $('cam');
   if (boardOverview) {
-    const k = P / 440;      // 675/660 tuned for the 11x11 board (440px): scales with the current board size
+    const k = P / 440;      // 675/660 được chỉnh cho bàn 11x11 (440px): co theo kích thước bàn hiện tại
     const scale = Math.min(1.5, width / (675 * k), height / (660 * k));
-    camera.style.transform = `translateY(${height * (EIGHT ? -.07 : .02)}px) scale(${scale})`;      // the vertical figure-8 board is taller: push it up so the ROLL button doesn't cover it
+    camera.style.transform = `translate(${camPan.x + camFocus.x}px,${camPan.y + camFocus.y}px) translateY(${height * (EIGHT ? -.07 : .02)}px) scale(${scale})`;      // bàn số 8 dọc cao hơn: đẩy lên cho khỏi bị nút ROLL che
+    setParallax(camPan.x + camFocus.x, camPan.y + camFocus.y);
     return;
   }
-  const position = $('token')._p || { x: P / 2, y: P / 2 };
+  const position = camFollow.p || $('token')._p || { x: P / 2, y: P / 2 };
   const point = proj(position.x - P / 2, position.y - P / 2);
   const scale = Math.min(1.5, Math.max(.50, Math.min(width / 485, height / 590)));
-  const anchorX = width * (curIdx === 0 && width < height ? .72 : .48);
-  const anchorY = height * (curIdx === 0 ? .68 : .59);
-  camera.style.transform = `translate(${anchorX - width / 2}px,${anchorY - height / 2}px) scale(${scale}) translate(${-point.x}px,${-point.y}px)`;
+  const aim = camAnchor(width, height), fa = camFollow.a || aim;      // the start tile's framing eases in and out too
+  const anchorX = width * fa.x;
+  const anchorY = height * fa.y;
+  camera.style.transform = `translate(${camPan.x + camFocus.x}px,${camPan.y + camFocus.y}px) translate(${anchorX - width / 2}px,${anchorY - height / 2}px) scale(${scale}) translate(${-point.x}px,${-point.y}px)`;
+  setParallax(camPan.x + camFocus.x + anchorX - width / 2 - point.x * scale, camPan.y + camFocus.y + anchorY - height / 2 - point.y * scale);
 }
 function placeToken(i, who = 'A') {
   const [x, y] = tileXY(i), t = tok(who);
   t.style.left = x * T + 'px'; t.style.top = y * T + 'px'; t._p = { x: x * T + T / 2, y: y * T + T / 2 };
-  if (who === 'A') { curIdx = i; updateCamera(); }
+  if (who === 'A') { curIdx = i; camPan.x = camPan.y = 0; updateCamera(); }
 }
 function jumpToken(i, who = 'A') {
   const t = tok(who);
@@ -1410,38 +1811,65 @@ function updateHUD() {
 function banner(t, s) { $('bnT').textContent = t; $('bnS').textContent = s || ''; const b = $('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function log(t) { $('log').textContent = t; }
 
-// landOnStart: this roll reaches Start (extra steps also stop at Start) -> the die shows ★ instead of a number
+// landOnStart: lượt này về tới Start (xúc xắc thừa bước cũng dừng ở Start) -> mặt xúc xắc hiện ★ thay cho số
 async function rollDice(d, landOnStart = false) {
   const two = d.length > 1;
-  $('d1').style.display = two ? '' : 'none';
-  $('d0').classList.add('rolling'); $('d1').classList.add('rolling');
-  for (let i = 0; i < 9; i++) { setDie($('d0'), 1 + (Math.random() * 6 | 0)); setDie($('d1'), 1 + (Math.random() * 6 | 0)); await sleep(60); }
-  $('d0').classList.remove('rolling'); $('d1').classList.remove('rolling');
-  if (landOnStart) { setDieStart($('d0')); if (two) setDieStart($('d1')); }
-  else { setDie($('d0'), d[0]); if (two) setDie($('d1'), d[1]); }
+  const secondDie = $('d1');
+  secondDie.style.display = two ? '' : 'none';
+  const rolls = [spineDie($('d0')).roll(d[0])];
+  if (two) {
+    rolls.push(rollSecondDie(secondDie, d[1], landOnStart));
+  }
+  await Promise.all(rolls);
   // Highlight dice before moving
-  $('d0').classList.add('highlight'); if (two) $('d1').classList.add('highlight');
-  await sleep(700);
-  $('d0').classList.remove('highlight'); if (two) $('d1').classList.remove('highlight');
+  $('d0').classList.add('highlight'); if (two) secondDie.classList.add('highlight');
+  await sleep(DICE_RESULT_MS);
+  $('d0').classList.remove('highlight'); if (two) secondDie.classList.remove('highlight');
 }
+async function rollSecondDie(die, value, landOnStart) {
+  die.classList.add('rolling');
+  for (let i = 0; i < 8; i++) {
+    setDie(die, 1 + (Math.random() * 6 | 0));
+    await sleep(60);
+  }
+  die.classList.remove('rolling');
+  if (landOnStart) setDieStart(die); else setDie(die, value);
+}
+const DICE_RESULT_MS = 250;
+const JUMP_ANIM_MS = 533;   // natural duration of anim_knight 'jump'
+const STEP_MS = 320;       // one tile per jump
+const SKIPPED_HOLE_MS = 55;
+const SLIDE_MS = 330;       // the whole ice slide, one anim_knight 'slide'
 async function hopPath(path, who = 'A', slide = false) {
-  const token = tok(who), k = token.firstChild;
+  const token = tok(who), k = token.firstChild, knight = knightActor(k);
+  const isHole = (p, i) => i < path.length - 1 && curBoard[p].type === 'hole';
+  const steps = path.filter((p, i) => !isHole(p, i)).length || 1;
+  if (slide) { knight.play('slide'); playSound('slide'); }
+  let destCell = null;
+  if (who === 'A') {     // spine build: the camera glides once to where this move ends, over the whole move
+    let total = 0, sk = 0;
+    path.forEach((p, i) => { if (isHole(p, i)) { sk++; return; } total += slide ? SLIDE_MS / steps : STEP_MS + sk * SKIPPED_HOLE_MS; sk = 0; });
+    const [x, y] = tileXY(path.at(-1)); camGlideTo({ x: x * T + T / 2, y: y * T + T / 2 }, total / 1000);
+    destCell = cellEls[x + ',' + y]; destCell?.classList.add('dest-glow');      // the tile he is heading to glows
+  }
   let skipped = 0;
   for (let i = 0; i < path.length; i++) {
-    const p = path[i], finalStep = i === path.length - 1;
+    const p = path[i];
     // A hole is crossed in a longer jump unless it is the actual roll destination.
-    if (!finalStep && curBoard[p].type === 'hole') { skipped++; continue; }
-    const duration = (slide ? 120 : 170) + skipped * 90;
+    if (isHole(p, i)) { skipped++; continue; }
+    const duration = slide ? SLIDE_MS / steps : STEP_MS + skipped * SKIPPED_HOLE_MS;
     token.style.transitionDuration = (duration - 10) + 'ms';
-    k.style.animationDuration = duration + 'ms';
+    const cell = cellEls[tileXY(p).join(',')];
+    if (cell) faceToward(k, cell.querySelector('.t') || cell);
     placeToken(p, who);
-    if (!slide) { k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); }
+    if (!slide) knight.play('jump', { timeScale: JUMP_ANIM_MS / duration });
     await sleep(duration);
+    if (!slide && curBoard[p].type !== 'hole') playSound('step');
     skipped = 0;
   }
   token.style.transitionDuration = '';
-  k.style.animationDuration = '';
-  k.classList.remove('hop');
+  destCell?.classList.remove('dest-glow');
+  knight.playIdle();
 }
 
 // ===================== WHEEL =====================
@@ -1465,39 +1893,159 @@ function drawWheel(lv) {
   document.documentElement.style.setProperty('--wglow', glow + '99');
   $('wheelLvls').innerHTML = CFG.wheel.map((w, i) => `<span class="${i === lv ? 'on' : ''}" style="${i === lv ? 'background:' + glow : ''}">LV${i + 1} ${w.name}</span>`).join('');
 }
+// spine build: win amounts roll up from 0 (ease out) over COUNT_UP seconds
+const COUNT_UP = 1;
+function countUp(el, prefix, value) {
+  const t0 = performance.now(), id = (el._countId = (el._countId || 0) + 1);
+  (function frame(now) {
+    if (el._countId !== id) return;
+    const u = Math.min((now - t0) / 1000 / COUNT_UP, 1), e = 1 - (1 - u) ** 3;
+    el.textContent = prefix + fmt(u < 1 ? value * e : value);
+    if (u < 1) requestAnimationFrame(frame);
+  })(t0);
+}
 function waitClick(btn) { return new Promise(r => { btn.disabled = false; btn.onclick = () => { btn.disabled = true; r(); }; }); }
 async function playWheel(ev) {
   const ov = $('wheelOv'); ov.classList.add('show'); $('wheelMsg').textContent = ''; $('spinBtn').textContent = 'SPIN';
+  winTierShow(ov, 0, true);   // anim_wintier transition as the wheel appears (same as NEXT LEVEL)
   for (const sp of ev.spins) {
     drawWheel(sp.level);
-    $('wheelMsg').textContent = sp.level ? `LEVEL ${sp.level + 1}!` : 'Click to spin Jackpot';
+    $('wheelMsg').textContent = sp.level ? `LEVEL ${sp.level + 1}!` : 'Spin for the jackpot';
     await waitClick($('spinBtn'));
     $('wheelMsg').textContent = '';
+    playSound('wheel');
     const n = CFG.wheel[sp.level].segs.length, seg = 360 / n;
     const target = 360 * 6 - (sp.seg * seg + seg / 2) + (Math.random() - .5) * seg * 0.6;
     const g = $('wheelRot'); void g.getBBox();
     g.style.transition = 'transform 3.6s cubic-bezier(.12,.7,.15,1)'; g.style.transform = `rotate(${target}deg)`;
     await sleep(3800);
     const s = CFG.wheel[sp.level].segs[sp.seg];
-    if (s.next && sp.level < CFG.wheel.length - 1) { $('wheelMsg').textContent = '🔥 NEXT LEVEL! 🔥'; await sleep(1200); }
+    if (s.next && sp.level < CFG.wheel.length - 1) { $('wheelMsg').textContent = '🔥 NEXT LEVEL! 🔥'; winTierShow(ov, 0, true); await sleep(1200); }
   }
-  $('wheelMsg').textContent = `JACKPOT +${fmt(ev.prize)}`;
-  $('spinBtn').textContent = 'CLAIM';
+  countUp($('wheelMsg'), 'JACKPOT +', ev.prize);
+  playSound('win');
+  winTierShow(ov, ev.prize / G.bet, false, true);
+  $('spinBtn').textContent = 'COLLECT';
   await waitClick($('spinBtn'));
+  winTierEnd();
   ov.classList.remove('show');
+  releaseChestFocus();
 }
+
+// ===================== WIN TIER (anim_wintier) =====================
+// Plays with the result popup (cash out / boss freed) and the jackpot prize on the wheel:
+// transition and the tier loop (picked by payout / bet) start together; end_count plays when the
+// popup is closed (it finishes over the game, then the effect is removed). Losses play nothing.
+// On the wheel's NEXT LEVEL only the transition plays (once), no tier.
+// Layers: transition and end_count draw above everything; the tier loop draws above the dim but
+// below the popup card / wheel. The tier loop and the 50% dim fade in and out over 1 s. The once-only
+// transitions (wheel opening, NEXT LEVEL, dungeon opening) leave the overlay's dim untouched.
+// Blending as in the file: coin slots normal, every add_ slot additive. The additive slots draw on
+// their own canvas composited with mix-blend-mode plus-lighter, so they add onto the game behind.
+// The effect is centred on the screen and scaled so tier0's spread (about 1300 units) fits the
+// shorter side of the screen; the bigger tiers spread past it.
+const WINTIER = { fit: 1300, tiers: [[2, 'tier0'], [5, 'tier1'], [10, 'tier2'], [Infinity, 'tier3']],
+  zTop: 60, zUnder: 49, zDim: 48, fade: 1 };
+let winTierFx = null;
+function winTierName(ratio) { return WINTIER.tiers.find(([max]) => ratio < max)[1]; }
+async function winTierShow(ov, ratio, once = false, fromDim = false) {
+  if (winTierFx) winTierFx.stop();
+  const data = await loadSpineSkeleton('anim_wintier');
+  if (!ov.classList.contains('show')) return;
+  const els = [];
+  const el = (tag, z) => { const e = document.createElement(tag); e.className = 'wintier-layer'; e.style.zIndex = z; document.body.appendChild(e); els.push(e); return e; };
+  const fadeIn = list => { for (const e of list) { e.style.opacity = 0; e.style.transition = `opacity ${WINTIER.fade}s linear`; } void document.body.offsetWidth; for (const e of list) e.style.opacity = 1; };
+  const fadeOut = list => { for (const e of list) e.style.opacity = 0; };
+  const blend = CSS.supports('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen';
+  // one skeleton per layer: normal canvas (coins) + additive canvas (add_ slots)
+  const layer = (z, anim, loop) => {
+    const cvN = el('canvas', z), cvA = el('canvas', z); cvA.style.mixBlendMode = blend;
+    const sk = new spine.Skeleton(data);
+    const state = new spine.AnimationState(new spine.AnimationStateData(data));
+    const entry = state.setAnimation(0, anim, loop);
+    const r = c => { const x = new spine.canvas.SkeletonRenderer(c.getContext('2d')); x.triangleRendering = true; return x; };
+    return { cvN, cvA, sk, state, entry, rN: r(cvN), rA: r(cvA), on: true };
+  };
+  // once (wheel opening, NEXT LEVEL, dungeon opening): the overlay's own dim stays as it is, the transition
+  // just plays on top. Otherwise the popup's own dim is replaced by the fading 50% layer.
+  const dim = once ? null : el('div', WINTIER.zDim);
+  // fromDim (jackpot prize on the open wheel): the 50% layer starts at the wheel's own dim and eases to 50%,
+  // so the backdrop never jumps
+  if (dim) {          // (spine build) every popup dim eases from the overlay's own dim to 50%, fading in with the popup
+    dim.style.background = getComputedStyle(ov).backgroundColor; dim.style.opacity = fromDim ? 1 : 0;
+    void getComputedStyle(dim).backgroundColor;   // resolve the start colour and opacity first
+    ov.classList.add('wintier-dim');
+    // a popup that is just opening fades its dim in with it (0.25 s, like .ov); an open one (wheel prize) keeps it
+    dim.style.transition = `background-color ${WINTIER.fade}s linear, opacity .25s ease`;
+    void dim.offsetWidth; dim.style.background = '#00000080'; dim.style.opacity = 1;
+  }
+  const top = layer(WINTIER.zTop, 'transition', false);
+  const tier = once ? null : layer(WINTIER.zUnder, winTierName(ratio), true);
+  if (tier) fadeIn([tier.cvN, tier.cvA]);
+  const layers = tier ? [tier, top] : [top];
+  let last = performance.now(), raf = 0, ending = false;
+  const fx = winTierFx = {
+    stop() { cancelAnimationFrame(raf); els.forEach(e => e.remove()); ov.classList.remove('wintier-dim'); if (winTierFx === fx) winTierFx = null; },
+    end() {
+      if (ending) return; ending = true;
+      fadeOut([dim, tier?.cvN, tier?.cvA].filter(Boolean));
+      top.on = true; top.entry = top.state.setAnimation(0, 'end_count', false);
+      setTimeout(() => fx.stop(), Math.max(WINTIER.fade, top.entry.animation.duration) * 1000 + 50);
+    }
+  };
+  top.state.addListener({ complete: e => {
+    if (e.animation.name !== 'transition') return;
+    if (once) { fx.stop(); return; }
+    top.on = false;                                    // transition done: nothing on the top layer until end_count
+  } });
+  const add = sl => sl.data.blendMode === spine.BlendMode.Additive;
+  const tex = data.canvasTexture;
+  (function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min((now - last) / 1000, .1); last = now;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    const s = Math.min(W, H) / WINTIER.fit, px = s * dpr;
+    const mips = tex.mips;
+    if (mips) { let k = 0; while (k < mips.length - 1 && 1 / 2 ** (k + 1) >= px) k++; tex._image = mips[k]; }
+    for (const L of layers) {
+      if (L.on) { L.state.update(dt); L.state.apply(L.sk); }
+      L.sk.x = W / 2; L.sk.y = H / 2; L.sk.scaleX = s; L.sk.scaleY = -s; L.sk.updateWorldTransform();
+      const order = L.sk.drawOrder;
+      for (const [cv, r, pick] of [[L.cvN, L.rN, false], [L.cvA, L.rA, true]]) {
+        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        if (!L.on) continue;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); r.inflate = .6 / dpr;
+        L.sk.drawOrder = order.filter(sl => add(sl) === pick);
+        r.draw(L.sk);
+      }
+      L.sk.drawOrder = order;
+    }
+  })(last);
+}
+function winTierEnd() { if (winTierFx) winTierFx.end(); }
 
 // ===================== ABYSS FALL =====================
 async function playFall(who = 'A') {
-  const token = tok(who), knight = token.firstChild.querySelector('img');
-  if (!knight) return;
-  const r = knight.getBoundingClientRect(), board = $('board').getBoundingClientRect();
-  const falling = knight.cloneNode();
+  playSound('fall');
+  const token = tok(who), k = token.firstChild;
+  const r = k.getBoundingClientRect(), board = $('board').getBoundingClientRect();
+  const falling = document.createElement('div');
   falling.className = 'falling-knight';
   Object.assign(falling.style, { left: r.left - board.left + 'px', top: r.top - board.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  const actor = new SpineActor(falling, 'anim_knight', { frame: KNIGHT_FRAME, margin: KNIGHT_MARGIN, idle: null });
+  actor.setFacing(knightActor(k).facing);
+  actor.play('fall');
   $('fx').appendChild(falling);
   token.classList.add('fall-hidden');
+  // spine build: a short camera dip and a dark vignette while he falls
+  const wrap = $('boardWrap'), vig = document.createElement('div'); vig.className = 'fall-vignette';
+  wrap.classList.remove('fall-dip'); void wrap.offsetWidth; wrap.classList.add('fall-dip'); wrap.appendChild(vig);
   await sleep(1150);
+  wrap.classList.remove('fall-dip'); vig.remove();
+  actor.destroy();
   falling.remove();
 }
 async function vanish(who) {
@@ -1508,8 +2056,150 @@ async function appear(who, to) {
   const k = tok(who).firstChild;
   jumpToken(to, who); k.classList.add('tp-in'); await sleep(400); k.classList.remove('tp-in');
 }
-function setOverview(on) { boardOverview = on; updateCamera(); }
+// ===================== EAGLE (anim_bird) =====================
+// The bird loops its one animation; all movement is done here (about 4 s):
+//  fly in from the top (right side, or left side when the nest is to the right) to the knight,
+//  pick him up by his origin on bone knight_position (knight plays fall and holds it, drawn in front),
+//  carry him to the nest with the camera following, drop him from the air, light bounce,
+//  fall played backwards into idle; the bird flies away up and out on the far side.
+// The bird is drawn at 4x the knight's scale. Its art faces left; it is mirrored to fly right.
+// Normal slots and any additive slots draw on two canvases, the additive one with mix-blend-mode plus-lighter.
+const EAGLE = { scale: 4, grabBone: 'knight_position', anim: 'animation', margin: 200, inT: 1.2, carryT: 1.6, outT: 1.2,
+  dropT: .3, bounceT: .25, unfallT: .4 };
+async function playEagle(who, from, to) {
+  const token = tok(who), k = token.firstChild, fx = $('fx');
+  const data = await loadSpineSkeleton('anim_bird');
+  const boardR = () => $('board').getBoundingClientRect();
+  const cellAt = i => cellEls[tileXY(i).join(',')];
+  const centre = el => { const r = (el.querySelector('.t') || el).getBoundingClientRect(), b = boardR(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top }; };
+  const kr = k.getBoundingClientRect(), b0 = boardR();
+  const kw = kr.width, kh = kr.height;
+  // the knight's feet sit at a fixed screen offset from his cell's centre (camera scale stays the same)
+  const c0 = centre(cellAt(from));
+  const feetOff = { x: kr.left + kr.width / 2 - b0.left - c0.x, y: kr.bottom - b0.top - c0.y };
+  const feetAt = i => { const c = centre(cellAt(i)); return { x: c.x + feetOff.x, y: c.y + feetOff.y }; };
+  const unit = Math.min(kw, kh) / KNIGHT_FRAME.size;          // css px per knight unit on screen
+  const s = unit * EAGLE.scale;
+  const W = fx.clientWidth, H = fx.clientHeight;
+  const startFeet = feetAt(from), endFeet0 = feetAt(to);
+  const dir = endFeet0.x - startFeet.x > 4 ? 1 : -1;          // -1: right to left (art's own facing)
+
+  // bird canvas (whole fx layer) + skeleton
+  const cv = document.createElement('canvas'); cv.className = 'eagle-canvas';
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  Object.assign(cv.style, { width: W + 'px', height: H + 'px' });
+  const cvA = cv.cloneNode(); cvA.style.mixBlendMode = CSS.supports('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen';
+  fx.appendChild(cv); fx.appendChild(cvA);
+  const ctx = cv.getContext('2d'), ctxA = cvA.getContext('2d'); ctx.imageSmoothingQuality = ctxA.imageSmoothingQuality = 'high';
+  const renderer = new spine.canvas.SkeletonRenderer(ctx); renderer.triangleRendering = true;
+  const rendererA = new spine.canvas.SkeletonRenderer(ctxA); rendererA.triangleRendering = true;
+  const isAdd = sl => sl.data.blendMode === spine.BlendMode.Additive;
+  const sk = new spine.Skeleton(data);
+  const st = new spine.AnimationState(new spine.AnimationStateData(data));
+  st.setAnimation(0, EAGLE.anim, true);
+  sk.scaleX = -dir * s; sk.scaleY = -s;                       // art faces left; canvas is y-down
+  sk.x = 0; sk.y = 0; sk.setToSetupPose(); sk.updateWorldTransform();
+  const grab = sk.findBone(EAGLE.grabBone);
+  const grabOff = { x: grab.worldX, y: grab.worldY };          // grab bone from the bird's origin, setup pose
+  const texs = data.canvasTextures || [data.canvasTexture];
+
+  // carried knight: its own actor in front of the bird, feet (origin) at the grab point
+  const facing = knightActor(k).facing || 1;
+  const host = document.createElement('div'); host.className = 'carried-knight';
+  Object.assign(host.style, { width: kw + 'px', height: kh + 'px' });
+  let knight = null;
+  const placeKnight = p => { host.style.left = p.x - kw / 2 + 'px'; host.style.top = p.y - kh + 'px'; };
+
+  const ease = t => t * t * (3 - 2 * t), easeOut = t => 1 - (1 - t) ** 3, easeIn = t => t * t * t;
+  const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const plane = i => { const [x, y] = tileXY(i); return { x: x * T + T / 2, y: y * T + T / 2 }; };
+  const p0 = plane(from), p1 = plane(to);
+  const tIn = EAGLE.inT, tCarry = tIn + EAGLE.carryT, tEnd = tCarry + EAGLE.outT;
+  const m = EAGLE.margin * s;                                 // about the bird's half size on screen: start/end fully off-screen
+  const flyStart = { x: dir < 0 ? W + m : -m, y: -m };
+  const cruise = kh * 1.2, dropH = kh * 1.1;
+  let release = null, exitFrom = null, landed = false, done = false;
+  let unfall = null, landAt = 0, grabbed = false, last = performance.now(), t0 = last;
+
+  await new Promise(resolve => {
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, .1); last = now;
+      const t = (now - t0) / 1000;
+      // where the grab bone should be (screen px in the fx layer)
+      let B;
+      if (t < tIn) {
+        B = lerp(flyStart, feetAt(from), easeOut(t / tIn));
+      } else if (t < tCarry) {
+        const u = (t - tIn) / EAGLE.carryT, e = ease(u);
+        if (who === 'A') { camPan.x = camPan.y = 0; token._p = lerp(p0, p1, e); updateCamera(); }   // camera follows the bird
+        const g = lerp(feetAt(from), feetAt(to), e);
+        B = { x: g.x, y: g.y - cruise * Math.sin(Math.PI * Math.min(u * 1.3, 1)) * (1 - u) - dropH * e };
+      } else {
+        if (!exitFrom) {
+          const g = feetAt(to); exitFrom = { x: g.x, y: g.y - dropH };
+        }
+        const u = Math.min((t - tCarry) / EAGLE.outT, 1);
+        B = lerp(exitFrom, { x: dir < 0 ? -m : W + m, y: -m }, easeIn(u));
+      }
+      // bird: origin placed so the grab bone (setup pose) follows B; its own flap/bob plays on top
+      st.update(dt); st.apply(sk);
+      sk.x = B.x - grabOff.x; sk.y = B.y - grabOff.y; sk.updateWorldTransform();
+      const bone = { x: grab.worldX, y: grab.worldY };
+      for (const g of [ctx, ctxA]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height); }
+      if (t < tEnd) {
+        const px = s * dpr;
+        for (const tex of texs) { const mips = tex.mips; if (mips) { let i = 0; while (i < mips.length - 1 && 1 / 2 ** (i + 1) >= px) i++; tex._image = mips[i]; } }
+        const order = sk.drawOrder;
+        for (const [g, r, pick] of [[ctx, renderer, false], [ctxA, rendererA, true]]) {
+          r.inflate = .6 / dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sk.drawOrder = order.filter(sl => isAdd(sl) === pick); r.draw(sk);
+          g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        }
+        sk.drawOrder = order;
+      }
+      // knight
+      if (t >= tIn && !grabbed) {
+        grabbed = true;
+        token.classList.add('fall-hidden');
+        fx.appendChild(host);
+        knight = new SpineActor(host, 'anim_knight', { frame: KNIGHT_FRAME, margin: KNIGHT_MARGIN, idle: null });
+        knight.setFacing(facing);
+        knight.play('fall');
+      }
+      if (grabbed && t < tCarry) {
+        const a = Math.min((t - tIn) / .15, 1);               // ease the feet onto the bone (it bobs)
+        placeKnight(lerp(feetAt(from), bone, ease(a)));
+        release = bone;
+      } else if (t >= tCarry && !landed) {
+        const target = feetAt(to), u = Math.min((t - tCarry) / EAGLE.dropT, 1);
+        placeKnight({ x: release.x + (target.x - release.x) * u, y: release.y + (target.y - release.y) * easeIn(u) });
+        if (u >= 1) { landed = true; landAt = t; jumpToken(to, who); }
+      } else if (landed) {
+        const target = feetAt(to), u = t - landAt;
+        const b = u < EAGLE.bounceT ? Math.sin(Math.PI * u / EAGLE.bounceT) * kh * .15 : 0;
+        placeKnight({ x: target.x, y: target.y - b });
+        if (u >= EAGLE.bounceT && knight.state) {
+          if (!unfall) { unfall = knight.state.setAnimation(0, 'fall', false); unfall.timeScale = 0; unfall.mixDuration = 0; }
+          const v = Math.min((u - EAGLE.bounceT) / EAGLE.unfallT, 1);
+          unfall.trackTime = unfall.animationEnd * (1 - v);      // fall played backwards
+          if (v >= 1 && !done) {
+            done = true;
+            const ka = knightActor(k); ka.setFacing(facing); ka.playIdle();
+            token.classList.remove('fall-hidden');
+            knight.destroy(); host.remove();
+          }
+        }
+      }
+      if (done && t >= tEnd) { cv.remove(); cvA.remove(); resolve(); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function setOverview(on) { boardOverview = on; camPan.x = camPan.y = 0; updateCamera(); }
 async function playStrike() {
+  playSound('fire');
   const effects = document.createElement('div');
   effects.className = 'collapse-effects';
   $('fx').appendChild(effects);
@@ -1544,18 +2234,10 @@ async function playRockCollapse(positions) {
   effects.className = 'collapse-effects';
   $('fx').appendChild(effects);
   try {
-    const bounds = effects.getBoundingClientRect();
-    const boss = document.querySelector('.bossbb').getBoundingClientRect();
-    const mouth = BossAnimation.breatheFire?.() ?? {
-      x: boss.left + boss.width * .45,
-      y: boss.bottom - boss.width * .30
-    };
-    const flame = document.createElement('div');
-    flame.className = 'boss-flame';
-    Object.assign(flame.style, { left: mouth.x - bounds.left + 'px', top: mouth.y - bounds.top + 'px' });
-    effects.appendChild(flame);
-    await waitForAnimation(flame, 'flame-stream', 560);
-    flame.remove();
+    // Spine build: the boss's breathe_fire animation replaces the CSS flame jet; the fireballs
+    // keep the game's timing (they started when the 0.48 s flame jet ended).
+    BossAnimation.breatheFire?.(); shakeBoard(); playSound('fire');
+    await sleep(480);
 
     const targets = positions.map(pos => cellEls[tileXY(pos).join(',')]);
     const impactBounds = effects.getBoundingClientRect();
@@ -1619,31 +2301,38 @@ async function playEvents(events) {
     switch (e.t) {
       case 'move':
       case 'slide':
-        if (e.t === 'slide') { floatTxt('🧊 SLIDE!', '#bff1ff', e.who); log('🧊 Ice – slide ' + e.path.length + ' more tiles, collect all gold on slide path!'); await sleep(250); }
+        if (e.t === 'slide') { floatTxt('🧊 SLIDE!', '#bff1ff', e.who); log(`🧊 Slide ${quantity(e.path.length, "space")} and collect gold along the way!`); await sleep(250); }
         await hopPath(e.path, e.who, e.t === 'slide');
         if (e.gold > 0) {
+          playSound('coin');
+          // spine build: coins fly from the tile to the WALLET (Cocos coin_projectile), level by gold / bet
+          const endCell = cellEls[tileXY(e.path.at(-1)).join(',')];
+          if (endCell) playCoinProjectile(endCell.querySelector('.t') || endCell, $('bal'), e.gold * dispMult());
           const amount = fx(e.gold);
           floatTxt('+' + amount, '#ffd84a', e.who);
           bump('coins'); bump('pot'); updateHUD(); log(`Collected ${amount}`);
         }
         break;
       case 'empty':
-        floatTxt('0x', '#c9d1d6', e.who); log('⬜ 0x tile – stay in place but this roll has no reward'); await sleep(350); break;
+        floatTxt('0x', '#c9d1d6', e.who); log('⬜ 0× tile. No payout this turn.'); await sleep(350); break;
       case 'jail':
-        floatTxt('🔒 JAILED!', '#d7dce6', e.who); banner('🔒 JAILED!', 'Next roll must roll dice to escape');
-        log('🔒 Jail – next roll must roll dice to escape'); bossSay(0.7); await sleep(900); break;
+        playSound('chain');
+        floatTxt('🔒 JAILED!', '#d7dce6', e.who); banner('🔒 JAILED!', 'Roll next turn to try to escape.');
+        log('🔒 In jail. Roll next turn to try to escape.'); bossSay(0.7); await sleep(900); break;
       case 'dungeon':
-        floatTxt('🏰 DUNGEON!', '#d9b8ff', e.who); banner('🏰 DUNGEON!', 'Free game – free rolls until landing EXIT');
-        log('🏰 Entered Dungeon – free rolls collect gold'); await sleep(1000); break;
+        playSound('portal');
+        floatTxt('🏰 DUNGEON!', '#d9b8ff', e.who); banner('🏰 DUNGEON!', 'Roll for free until you land on an EXIT tile.');
+        log('🏰 In the Dungeon. Roll for free to collect gold.'); await sleep(1000); break;
       case 'back':
-        log('↩️ Go Back tile – you return to start!');
+        log('↩️ Return tile. Back to Start!');
         floatTxt('↩️ BACK TO START', '#ff9d5c', e.who);
         await vanish(e.who);
+        knightActor(tok(e.who).firstChild).setFacing(1);   // back at Start: default facing
         await appear(e.who, 0);
         break;
       case 'expand':
-        banner('🛤️ EXPAND PATH!', `Board expanded ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size} – new path added`);
-        log('🛤️ Board expanded with new path!');
+        banner('🛤️ NEW PATH!', `The board expanded to ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}, opening a new path.`);
+        log('🛤️ A new path has opened!');
         if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
         boardOverview = true; updateCamera();
         await sleep(500);
@@ -1654,21 +2343,21 @@ async function playEvents(events) {
         bossSay(0.6);
         break;
       case 'portal':
-        log('🌀 Portal teleport!');
+        playSound('portal');
+        log('🌀 Teleport portal!');
         await vanish(e.who);
         await appear(e.who, e.to);
         break;
       case 'eagle':
         floatTxt('🦅 EAGLE!', '#ffc27a', e.who);
-        log(e.to > e.from ? `🦅 Eagle carries you forward ${e.to - e.from} tiles!` : `🦅 Eagle pulls you back ${e.from - e.to} tiles!`);
+        log(e.to > e.from ? `🦅 The eagle carried you forward ${quantity(e.to - e.from, "space")}!` : `🦅 The eagle carried you back ${quantity(e.from - e.to, "space")}!`);
         await sleep(350);
-        await vanish(e.who);
-        await appear(e.who, e.to);
+        await playEagle(e.who, e.from, e.to);   // Spine build: anim_bird carries the knight (replaces vanish/appear)
         bossSay(0.5);
         break;
       case 'split':
-        banner('✂️ SPLIT!', `Each character follows 1 die for ${CFG.split.ttl} rolls`);
-        log('✂️ You split into two! Abyss only loses one.');
+        banner('✂️ SPLIT!', `Each knight rolls its own die for ${quantity(CFG.split.ttl, "turn")}.`);
+        log('✂️ Your knight split in two! If one falls, the other keeps going.');
         $('token2').classList.add('on');
         bossSay(0.5);
         setOverview(true);
@@ -1676,9 +2365,9 @@ async function playEvents(events) {
         await sleep(700);
         break;
       case 'splitRefresh':
-        floatTxt('✂️ +' + CFG.split.ttl + ' rolls', '#7fe3ff'); await sleep(300); break;
+        floatTxt(`✂️ +${quantity(CFG.split.ttl, 'turn')}`, '#7fe3ff'); await sleep(300); break;
       case 'lost':
-        log('One split fell into abyss! You still have 1 character.');
+        log('One knight fell into the abyss. The other is still in play.');
         await playFall(e.who);
         if (e.who === 'A') { $('token2').classList.remove('on'); jumpToken(e.pos, 'A'); $('token').classList.remove('fall-hidden'); }
         $('token2').classList.remove('on', 'fall-hidden');
@@ -1688,16 +2377,16 @@ async function playEvents(events) {
         if ($('token2').classList.contains('on')) { await vanish('B'); $('token2').classList.remove('on'); }
         if (curIdx !== e.pos) jumpToken(e.pos, 'A');
         setOverview(false);
-        log('✂️ Both splits merged.');
+        log('✂️ The knights merged.');
         break;
       case 'strike':
-        log('🔥 Boss breathed fire at you!');
+        log('🔥 The boss hit your tile with fire!');
         await playStrike();
         bossSay(0.9);
         break;
       case 'reset': {
         if (e.keep) {
-          banner('💀 FELL INTO ABYSS', 'Lost reward this roll – back to start, multiplier to x1');
+          banner('💀 FELL INTO THE ABYSS', 'No payout this turn. Back to Start with a ×1 multiplier.');
           await sleep(1100);
           resetBoss(); resetToken(); hudMult = 1; hudLap = 0; hudChains = 0; setOverview(false);
           renderBoard(e.board, e.ringIdx, false);
@@ -1705,7 +2394,7 @@ async function playEvents(events) {
           break;
         }
         const fell = e.why === 'hole';
-        banner(fell ? '💀 FELL INTO ABYSS' : '👑 NEW BOSS', fell ? 'Lost reward this roll – back to lap 1, new board' : 'Got Jackpot – start new game');
+        banner(fell ? '💀 FELL INTO THE ABYSS' : '👑 NEW BOSS', fell ? 'No payout this turn. Back to lap 1 with a fresh board.' : 'Jackpot collected. A new round begins.');
         await sleep(1100);
         resetBoss(); resetToken();
         hudMult = 1; hudLap = 0; hudChains = 0;
@@ -1716,8 +2405,8 @@ async function playEvents(events) {
       case 'lap': {
         const burnt = e.burnt ?? [];
         const growth = e.goldGrowth ?? [];
-        const message = burnt.length ? `🔥 Boss fire burned ${burnt.length} tiles!`
-          : e.grow ? `Board expanded ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}` : 'Multiplier increased';
+        const message = burnt.length ? `🔥 The boss burned ${quantity(burnt.length, "tile")}!`
+          : e.grow ? `The board expanded to ${CFG.rings[e.ringIdx].size}×${CFG.rings[e.ringIdx].size}.` : 'Multiplier increased.';
         boardOverview = burnt.length > 0 || growth.length > 0;
         if (!boardOverview) banner(`LAP ${e.laps} COMPLETE!  x${e.mult}`, message);
         try {
@@ -1742,35 +2431,38 @@ async function playEvents(events) {
           placeToken(0);
         }
         hudMult = e.mult; hudLap = e.laps;
-        renderBoard(e.board, e.ringIdx, false);      // update multiplier label per new lap
+        renderBoard(e.board, e.ringIdx, false);      // cập nhật nhãn multiplier theo vòng mới
         bossSay(0.6);
         bump('mult');
         updateHUD(); await sleep(e.grow ? 1200 : 600);
-        log(`Completed lap ${e.laps} – multiplier x${e.mult}`);
+        log(`Lap ${e.laps} complete. Multiplier ×${e.mult}.`);
         break;
       }
       case 'magnet': {
         if (e.pulled.length) {
+          playSound('coin');
           floatTxt('+' + fx(e.pulled.reduce((a, p) => a + p.val, 0)) + ' 🧲', '#7fd4ff');
-          log(`🧲 Magnet attracted gold from ${e.pulled.length} tiles!`);
+          log(`🧲 Magnet collected gold from ${quantity(e.pulled.length, "nearby tile")}!`);
           bump('coins'); bump('pot');
-        } else log('🧲 No gold nearby to attract.');
+        } else log('🧲 No gold nearby.');
         updateHUD(); await sleep(450); break;
       }
       case 'chain': {
-        BossAnimation.breakChain(e.id); hudChains = e.n;
-        floatTxt(`⛓️‍💥 ${e.n}/4`, '#ffb43d'); updateHUD(); log(`Broke chain ${e.n}/4`);
-        if (e.n < 4) { banner(`⛓️ CHAIN ${e.n}/4`, `${4 - e.n} more to free Boss`); bossSay(0.9); }
+        playSound('chain');
+        BossAnimation.breakChain(e.id); hudChains = e.n; shakeBoard();
+        if (e.n >= 2) focusChest(e.n === 4);
+        floatTxt(`⛓️‍💥 ${e.n}/4`, '#ffb43d'); updateHUD(); log(`Chains released: ${e.n}/4`);
+        if (e.n < 4) { banner(`⛓️ CHAINS ${e.n}/4`, `Release ${quantity(4 - e.n, "more chain")} to free the boss.`); bossSay(0.9); }
         renderBoard(e.board, e.ringIdx ?? G.ringIdx, false);
         await sleep(e.n < 4 ? 1300 : 600); break;
       }
       case 'bossFree': {
         BossAnimation.activate(); $('boss').classList.add('free'); $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
-        banner('🔓 BOSS ESCAPED!', 'Treasure opens – JACKPOT WHEEL'); await sleep(1900);
+        banner('🔓 BOSS FREED!', 'The chest is open. Spin for the jackpot!'); await sleep(1900);
         await playWheel(e); break;
       }
       case 'victory': return 'victory';
-      case 'hole': log('Fell into abyss!'); await playFall(); bossSay(0.85); break;
+      case 'hole': log('Fell into the abyss!'); await playFall(); bossSay(0.85); break;
       case 'dead': return e.cause;
     }
   }
@@ -1788,8 +2480,8 @@ async function onRoll() {
       resetBoss(); resetToken();
       renderBoard(G.board, G.ringIdx, true); placeToken(0);
     }
-    if (G.dungeon) { openDungeon(); return; }  // in Dungeon: free roll inside the popup
-    if (G.jailed) { openJail(); return; }      // in jail: must roll inside the jail popup
+    if (G.dungeon) { openDungeon(); return; }  // đang trong Dungeon: roll miễn phí trong popup
+    if (G.jailed) { openJail(); return; }      // đang ở tù: phải roll trong popup nhà tù
     G.bet = bet; balance -= bet; lastWin = 0;
   } else if (!playing) {
     if (balance < bet) return;
@@ -1797,19 +2489,19 @@ async function onRoll() {
     resetBoss();
     resetToken();
     renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD();
-    log('Roll the dice to start your adventure!'); return;
+    log('Roll to begin your adventure!'); return;
   }
   busy = true; updateHUD();
   bossSay(0.1);
   try {
     const split = !!G.clone, res = G.roll();
     await rollDice(res.dice, res.events.some(e => e.t === 'move' && e.who === 'A' && e.path.at(-1) === 0));
-    log(split ? `🎲 Clone A moves ${res.dice[0]} · B moves ${res.dice[1]}` : res.dice.length === 1 ? `🎲 Move ${res.dice[0]} tiles` : `🎲 ${res.dice[0]} + ${res.dice[1]} = ${res.dice[0] + res.dice[1]}`);
+    log(split ? `🎲 Knight A moves ${quantity(res.dice[0], "space")} · Knight B moves ${quantity(res.dice[1], "space")}` : res.dice.length === 1 ? `🎲 Move ${quantity(res.dice[0], "space")}` : `🎲 ${res.dice[0]} + ${res.dice[1]} = ${res.dice[0] + res.dice[1]}`);
     const cause = await playEvents(res.events);
     if (PER_ROLL) {
       lastWin = res.payout; totalWin += res.payout; balance += res.payout;
       if (res.payout > 0) { floatTxt('+' + fmt(res.payout), '#7dffa0'); bump('coins'); bump('pot'); }
-      log(res.payout > 0 ? `Reward this roll: +${fmt(res.payout)} (x${res.x})` : 'No reward this roll');
+      log(res.payout > 0 ? `Payout: +${fmt(res.payout)} (×${res.x})` : 'No payout this turn.');
       pushHistory({ label: split ? `🎲 ${res.dice[0]} | ${res.dice[1]}` : res.dice.length === 1 ? `🎲 ${res.dice[0]}` : `🎲 ${res.dice[0]}+${res.dice[1]}`, bet, payout: res.payout, note: eventIcons(res.events) });
       coldStreak = res.payout > 0 ? 0 : coldStreak + 1;
       if (res.payout >= 5 * bet) bossSay(0.9); else if (coldStreak >= 3) bossSay(0.4);
@@ -1832,6 +2524,76 @@ const popupDieFaces = [
   { turn: 'rotateY(180deg)', x: 0, y: 180 }
 ];
 
+// ===================== SPINE DICE (anim_dice) =====================
+// One anim_dice per die host (ROLL button die, jail die, dungeon die). It holds static1-6 for the
+// last result; a roll plays 'roll' at 4x speed (0.5 s), then the result's static. The die is drawn as wide
+// as its host; the canvas reaches far above the host so the roll's jump (about 2 dice high) shows.
+// size: the die's width as a multiple of its host's width, at rest and at the top of the roll's jump
+// (ROLL button 2x at rest, 3x at the top; dungeon 1.125x at rest, 1.5x at the top; jail 1x at rest, 1.5x at
+// the top, the same rule as the ROLL button). During a roll
+// the size follows the dice1 bone's height in 'roll' (0 at rest .. jumpTop units = full size).
+const SPINE_DIE = { speed: 4, width: 414, centreY: 17, above: 640, below: 170, side: 40, jumpTop: 569.38,
+  size: { d0: { rest: 2, peak: 3 }, dunDie: { rest: 1.125, peak: 1.5 }, jailDie: { rest: 1, peak: 1.5 } } };
+class SpineDie {
+  constructor(host, value = 1) {
+    this.host = host; this.value = value; host.classList.add('spine-die');
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    this.cv = document.createElement('canvas'); host.appendChild(this.cv);
+    this.ctx = this.cv.getContext('2d');
+    this.ready = loadSpineSkeleton('anim_dice').then(data => {
+      this.data = data; this.sk = new spine.Skeleton(data);
+      this.state = new spine.AnimationState(new spine.AnimationStateData(data));
+      this.renderer = new spine.canvas.SkeletonRenderer(this.ctx); this.renderer.triangleRendering = true;
+      this.state.setAnimation(0, 'static' + this.value, false); this.draw(0);
+    });
+    // redraw when the host gets its size (popups start hidden) or changes size
+    new ResizeObserver(() => this.sk && !this.rolling && this.draw(0)).observe(host);
+  }
+  show(value) {
+    this.value = value;
+    if (this.sk && !this.rolling) { this.state.setAnimation(0, 'static' + value, false); this.draw(0); }
+  }
+  async roll(value) {
+    await this.ready;
+    playSound('dice-roll');
+    this.value = value; this.rolling = true;
+    const entry = this.state.setAnimation(0, 'roll', false); entry.timeScale = SPINE_DIE.speed;
+    await new Promise(resolve => {
+      let last = performance.now();
+      const frame = now => {
+        const dt = Math.min((now - last) / 1000, .1); last = now;
+        this.draw(dt);
+        if (entry.isComplete()) resolve(); else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    this.rolling = false;
+    this.state.setAnimation(0, 'static' + this.value, false); this.draw(0);
+  }
+  draw(dt) {
+    const w = this.host.clientWidth || this.host.getBoundingClientRect().width, h = this.host.clientHeight || w;
+    if (!w) return;
+    const size = SPINE_DIE.size[this.host.id] || { rest: 1, peak: 1 }, dpr = Math.min(devicePixelRatio || 1, 3);
+    // canvas sized for the biggest die; the die's rest centre stays on the host's centre
+    const sp = w * size.peak / SPINE_DIE.width;
+    const cw = w * size.peak * (1 + SPINE_DIE.side / 50), ch = h + (SPINE_DIE.above + SPINE_DIE.below) * sp;
+    const cv = this.cv;
+    Object.assign(cv.style, { width: cw + 'px', height: ch + 'px', left: (w - cw) / 2 + 'px', top: -SPINE_DIE.above * sp + 'px' });
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+    const sk = this.sk, ctx = this.ctx, tex = this.data.canvasTexture;
+    this.state.update(dt); sk.setToSetupPose(); this.state.apply(sk);
+    const lift = this.rolling ? Math.min(Math.max(sk.findBone('dice1').y / SPINE_DIE.jumpTop, 0), 1) : 0;
+    const s = w * (size.rest + (size.peak - size.rest) * lift) / SPINE_DIE.width;
+    sk.scaleX = s; sk.scaleY = -s; sk.x = cw / 2; sk.y = SPINE_DIE.above * sp + h / 2 + SPINE_DIE.centreY * s;
+    sk.updateWorldTransform();
+    if (tex.mips) { let k = 0; while (k < tex.mips.length - 1 && 1 / 2 ** (k + 1) >= s * dpr) k++; tex._image = tex.mips[k]; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.renderer.inflate = .6 / dpr; this.renderer.draw(sk);
+  }
+}
+const spineDie = el => el._spine || (el._spine = new SpineDie(el, Number(el.dataset.face) || 1));
+$('d0').dataset.face = 6; spineDie($('d0'));   // ROLL button die starts on 6, as before
+
 function buildPopupDie(die) {
   for (const [index, { turn }] of popupDieFaces.entries()) {
     const face = document.createElement('span');
@@ -1845,6 +2607,7 @@ function buildPopupDie(die) {
 }
 
 function showPopupDie(die, value) {
+  spineDie(die).show(value);
   const { x, y } = popupDieFaces[value - 1];
   die.style.setProperty('--die-x', x + 'deg');
   die.style.setProperty('--die-y', y + 'deg');
@@ -1853,6 +2616,10 @@ function showPopupDie(die, value) {
 }
 
 async function rollPopupDie(die, value) {
+  // Spine build: anim_dice roll, then the result's static
+  die.classList.add('is-rolling');
+  try { await spineDie(die).roll(value); showPopupDie(die, value); } finally { die.classList.remove('is-rolling'); }
+  return;
   const previous = popupDieFaces[Number(die.dataset.face) - 1];
   const result = popupDieFaces[value - 1];
   die.style.setProperty('--from-x', previous.x + 'deg');
@@ -1877,6 +2644,7 @@ function dunXY(i) {
 }
 function buildDungeon() {
   if (dunTiles.length || !CFG.dungeon) return;
+  $('dunKnight').style.setProperty('--dun-step-time', (STEP_MS - 10) + 'ms');
   CFG.dungeon.tiles.forEach((v, i) => {
     const el = document.createElement('div');
     el.className = 'dun-tile' + (v === 'E' ? ' exit' : '');
@@ -1933,10 +2701,13 @@ function openDungeon() {
   dunTiles.forEach(tile => tile.classList.remove('hit'));
   if (!dg.rolls) showPopupDie($('dunDie'), 1);
   placeDunKnight(dg.pos);
+  knightActor($('dunKnight')).playIdle();
   showDunTotal(dg.total);
   $('dunMsg').textContent = '';
   $('dunBtn').disabled = false;
+  const opening = !$('dunOv').classList.contains('show');
   $('dunOv').classList.add('show');
+  if (opening) winTierShow($('dunOv'), 0, true);   // anim_wintier transition as the dungeon opens (same as the wheel)
   $('dunBtn').focus({ preventScroll: true });
 }
 async function onDungeonRoll() {
@@ -1946,39 +2717,63 @@ async function onDungeonRoll() {
   try {
     const res = G.roll(), e = res.events[0];
     await rollPopupDie($('dunDie'), e.d);
-    await sleep(250);
-    for (const p of e.path) { placeDunKnight(p); await sleep(170); }
+    await sleep(DICE_RESULT_MS);
+    const dunKnight = knightActor($('dunKnight'));
+    for (const p of e.path) {
+      // facing by the tile he steps onto (ring runs clockwise from the top EXIT, tile 0):
+      // tiles 1-3 (top EXIT to the right 1.2x) face right, tiles 4-9 (to the left 1.2x) face left,
+      // tiles 10, 11 and 0 (left 1.5x back to the top EXIT) face right
+      dunKnight.setFacing(p >= 4 && p <= 9 ? 1 : -1);
+      placeDunKnight(p);
+      dunKnight.play('jump', { timeScale: JUMP_ANIM_MS / STEP_MS });
+      await sleep(STEP_MS);
+      playSound('step');
+    }
+    dunKnight.playIdle();
     const tile = dunTiles[e.path[e.path.length - 1]];
     dunTiles.forEach(el => el.classList.remove('hit'));
     lastWin = res.payout; totalWin += res.payout; balance += res.payout;
     updateHUD();
     tile.classList.add('hit');
     if (e.exit) {
+      playSound('win');
       showDunTotal(e.total);
       $('dunOv').querySelector('.dun-card').classList.add('is-complete');
       $('dunMsg').textContent = 'DUNGEON COMPLETE';
-      log(`🏰 Exited Dungeon after ${e.rolls} rolls – total +${fmt(e.total)}`);
-      pushHistory({ label: `🏰 Dungeon · ${e.rolls} rolls`, bet, payout: e.total, note: '🏰', free: true });
+      log(`🏰 Left the Dungeon after ${quantity(e.rolls, "roll")} with +${fmt(e.total)}.`);
+      pushHistory({ label: `🏰 Dungeon · ${quantity(e.rolls, "roll")}`, bet, payout: e.total, note: '🏰', free: true });
       if (e.total > 0) { bump('coins'); bump('pot'); }
-      await sleep(1400);
+      if (e.total > 0) {
+        // win popup over the dungeon, with anim_wintier's transition (dim steady); COLLECT closes both
+        await sleep(800);
+        countUp($('dwA'), 'YOU WON ', e.total);
+        $('dwP').textContent = `${e.rolls} free roll${e.rolls === 1 ? '' : 's'}`;
+        const ov = $('dunWinOv'); ov.classList.add('show'); winTierShow(ov, 0, true);
+        $('dwBtn').focus({ preventScroll: true });
+        await waitClick($('dwBtn'));
+        ov.classList.remove('show');
+      } else await sleep(1400);         // nothing won: the dungeon card's own DUNGEON COMPLETE, as before
       $('dunOv').classList.remove('show');
     } else {
+      playSound('coin');
       await playDunGain(tile, previousTotal, e.total);
-      log(`🏰 Dungeon: tung ${e.d} – +${fmt(res.payout)}`);
+      log(`🏰 Dungeon roll ${e.d} paid +${fmt(res.payout)}.`);
     }
   } finally {
     busy = false; updateHUD();
     $('dunBtn').disabled = !G.dungeon;
-    ($('dunOv').classList.contains('show') ? $('dunBtn') : $('rollBtn')).focus({ preventScroll: true });
+    if (document.activeElement !== soundButton) {
+      ($('dunOv').classList.contains('show') ? $('dunBtn') : $('rollBtn')).focus({ preventScroll: true });
+    }
   }
 }
 $('dunBtn').onclick = onDungeonRoll;
 document.addEventListener('keydown', e => {
-  if (!$('dunOv').classList.contains('show')) return;
+  if (e.target === soundButton || !$('dunOv').classList.contains('show')) return;
   if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); onDungeonRoll(); }
 }, true);
 
-// ===================== JAIL =====================
+// ===================== NHÀ TÙ =====================
 function openJail() {
   const bet = CFG.bets[betIdx], w = CFG.jail.winMin;
   $('jailBet').textContent = fmt(bet);
@@ -1986,6 +2781,7 @@ function openJail() {
   $('jailWinRange').textContent = `${w}–6`;
   $('jailReward').textContent = fmt(CFG.jail.pay) + '×';
   $('jailScene').classList.remove('is-escaped');
+  knightActor($('jailKnight')).playIdle();
   const dialog = $('jailOv').querySelector('.jail-card');
   dialog.classList.remove('is-escaped');
   $('jailMsg').textContent = ''; $('jailMsg').className = '';
@@ -2007,13 +2803,15 @@ async function onJailRoll() {
     await rollPopupDie($('jailDie'), d);
     lastWin = res.payout; totalWin += res.payout; balance += res.payout;
     const free = res.events[0].free;
-    log(free ? `🔓 Rolled ${d} – escaped, won +${fmt(res.payout)} (${CFG.jail.pay}x)` : `🔒 Rolled ${d} – still in jail, roll again next turn`);
+    log(free ? `🔓 Rolled ${d}. Escaped jail and won +${fmt(res.payout)} (${CFG.jail.pay}×).` : `🔒 Rolled ${d}. Still in jail. Try again next turn.`);
     pushHistory({ label: `🔒 🎲 ${d}`, bet, payout: res.payout, note: free ? '🔓' : '🔒' });
     updateHUD();
     if (free) {
+      playSound('win');
       $('jailMsg').textContent = '';
       $('jailScene').classList.add('is-escaped');
       $('jailOv').querySelector('.jail-card').classList.add('is-escaped');
+      sleep(190).then(() => knightActor($('jailKnight')).play('jail_escape'));   // as the gate starts to swing open (.19s delay)
       await waitForAnimation($('jailKnight'), 'jail-step-out', 1250);
       $('jailMsg').textContent = `ESCAPED! +${fmt(res.payout)}`;
       bump('coins'); bump('pot');
@@ -2029,45 +2827,47 @@ async function onJailRoll() {
     if (G.jailed && balance < CFG.bets[betIdx]) $('jailMsg').textContent += ' Not enough balance to roll.';
     const focusTarget = !$('jailOv').classList.contains('show') ? $('rollBtn')
       : $('jailBtn').disabled ? $('jailOv').querySelector('.jail-card') : $('jailBtn');
-    focusTarget.focus({ preventScroll: true });
+    if (document.activeElement !== soundButton) focusTarget.focus({ preventScroll: true });
   }
 }
 $('jailBtn').onclick = onJailRoll;
-// Out of money: allow closing the popup by clicking outside (still in jail, pressing ROLL reopens it)
+// Hết tiền thì cho đóng popup bằng cách bấm ra ngoài (vẫn ở tù, bấm ROLL sẽ mở lại)
 $('jailOv').onclick = e => { if (e.target === $('jailOv') && !busy && $('jailBtn').disabled) $('jailOv').classList.remove('show'); };
-// capture: runs before the shared Space handler, so one press doesn't both open the popup and roll
+// capture: chạy trước handler Space chung, để 1 lần bấm không vừa mở popup vừa roll luôn
 document.addEventListener('keydown', e => {
   if (!$('jailOv').classList.contains('show')) return;
   if (e.key === 'Tab') {
     e.preventDefault();
     const focusTarget = $('jailBtn').disabled ? $('jailOv').querySelector('.jail-card') : $('jailBtn');
-    focusTarget.focus({ preventScroll: true });
+    (e.target === soundButton ? focusTarget : soundButton).focus({ preventScroll: true });
   }
-  if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); onJailRoll(); }
+  if (e.code === 'Space' && e.target !== soundButton) { e.preventDefault(); e.stopImmediatePropagation(); onJailRoll(); }
 }, true);
 function endRound(win, cause) {
   playing = false; busy = false;
   if (cause === 'hole' || cause === 'strike') {
-    log((cause === 'strike' ? 'Hit by Boss fire' : 'Fell into the abyss') + ' - lost ' + fmt(G.coins * G.bet) + ' coins and the ' + fmt(G.bet) + ' bet');
-    pushHistory({ label: `${G.rolls} rolls · ${G.laps} laps`, bet: G.bet, payout: 0, note: cause === 'strike' ? '🔥' : '💀' });
+    log((cause === 'strike' ? 'Hit by boss fire' : 'Fell into the abyss') + `. Lost ${quantity(G.coins * G.bet, 'coin')} and your bet of ${fmt(G.bet)}.`);
+    pushHistory({ label: `${quantity(G.rolls, "roll")} · ${quantity(G.laps, "lap")}`, bet: G.bet, payout: 0, note: cause === 'strike' ? '🔥' : '💀' });
     updateHUD();
     previewBoard();
     return;
   }
   const jp = G.jackpot, coinPay = G.cashout(), total = coinPay + (cause === 'victory' ? jp : 0);
   balance += total;
-  pushHistory({ label: `${G.rolls} rolls · ${G.laps} laps`, bet: G.bet, payout: total, note: cause === 'victory' ? '👑' : '💰' });
-  $('rsT').textContent = cause === 'victory' ? '👑 BOSS ESCAPED!' : '🏆 CASH OUT!'; $('rsT').style.color = '#ffcc3d';
-  $('rsA').textContent = '+' + fmt(total);
-  $('rsP').innerHTML = `<p>${fmt(G.coins * G.bet)} coin × x${G.mult()} = ${fmt(coinPay)}</p>` + (cause === 'victory' ? `<p style="color:#ffcf6a">Jackpot Boss: +${fmt(jp)}</p>` : '');
-  $('rsP').innerHTML += `<p>Laps completed: ${G.laps} · Chains broken: ${G.chains}/4 · Rolls: ${G.rolls}</p>`;
+  pushHistory({ label: `${quantity(G.rolls, "roll")} · ${quantity(G.laps, "lap")}`, bet: G.bet, payout: total, note: cause === 'victory' ? '👑' : '💰' });
+  $('rsT').textContent = cause === 'victory' ? '👑 BOSS FREED!' : '🏆 CASH OUT!'; $('rsT').style.color = '#ffcc3d';
+  countUp($('rsA'), '+', total);
+  $('rsP').innerHTML = `<p>${quantity(G.coins * G.bet, 'coin')} × x${G.mult()} = ${fmt(coinPay)}</p>` + (cause === 'victory' ? `<p style="color:#ffcf6a">Boss jackpot: +${fmt(jp)}</p>` : '');
+  $('rsP').innerHTML += `<p>Laps completed: ${G.laps} · Chains released: ${G.chains}/4 · Rolls: ${G.rolls}</p>`;
   $('resultOv').classList.add('show');
+  winTierShow($('resultOv'), total / G.bet);
   updateHUD();
 }
 $('rollBtn').onclick = onRoll;
 $('cashBtn').onclick = () => { if (playing && !busy && G.coins > 0) endRound(true); };
-$('rsBtn').onclick = () => { $('resultOv').classList.remove('show'); previewBoard(); };
+$('rsBtn').onclick = () => { winTierEnd(); $('resultOv').classList.remove('show'); previewBoard(); };
 function changeBet(i) {
+  playSound('click');
   betIdx = Math.max(0, Math.min(CFG.bets.length - 1, i));
   if (PER_ROLL && playing) { G.bet = CFG.bets[betIdx]; renderBoard(G.board, G.ringIdx, false); updateHUD(); }
   else previewBoard();
@@ -2076,20 +2876,20 @@ $('betUp').onclick = () => changeBet(betIdx + 1);
 $('betDn').onclick = () => changeBet(betIdx - 1);
 addEventListener('resize', updateCamera);
 document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || $('app').hasAttribute('inert')) return;
+  if (e.code !== 'Space' || e.target === soundButton || $('app').hasAttribute('inert')) return;
   e.preventDefault();
   if (!document.querySelector('.ov.show')) onRoll();
 });
 
 if (PER_ROLL) {
-  $('ruleBet').innerHTML = '• Each <b>ROLL</b> costs <b>1 bet</b> and pays out immediately: <b>Multiplier × Coins collected that roll</b>. There is no cash out; you can stop any time.<br>';
-  $('ruleHoleTxt').textContent = ': fall into the abyss when landing on the tile – lose that roll\'s reward and return to the start tile (multiplier back to x1); the map stays the same. Press the ⟲ button to restart from scratch with a new map';
-  $('ruleChainEnd').textContent = 'After the wheel spin you receive the Jackpot and start a new game with a new Boss.';
+  $('ruleBet').innerHTML = '• Each <b>ROLL</b> costs <b>one bet</b> and pays out immediately: <b>multiplier × coins collected on that roll</b>. You can stop at any time.<br>';
+  $('ruleHoleTxt').textContent = '. Land here and lose that turn’s payout. You return to Start with a ×1 multiplier and keep the same board. Press ⟲ to start over with a fresh board.';
+  $('ruleChainEnd').textContent = 'After the spin, collect the jackpot and start a new round with a fresh boss.';
   $('ruleFire').remove();
-  $('ruleCoin').textContent = '. Values increase steadily along the path: a later coin tile is always worth more than an earlier one';
+  $('ruleCoin').textContent = '. Each coin tile is worth more than the previous one';
 }
 // ===================== ROUND HISTORY =====================
-// perRoll: 1 round = 1 ROLL. perRound: 1 round = the whole game (until cash out / death).
+// perRoll: 1 round = 1 lần ROLL. perRound: 1 round = cả ván (đến khi cash out / chết).
 const HISTORY_MAX = 10, roundLog = [];
 let roundNo = 0;
 const EVENT_ICON = { dungeon: '🏰', eagle: '🦅', jail: '🔒', back: '↩️', expand: '🛤️', hole: '💀', strike: '🔥', lap: '🏁', slide: '🧊', portal: '🌀', split: '✂️', magnet: '🧲', chain: '⛓️' };
@@ -2101,7 +2901,7 @@ function eventIcons(events) {
   }
   return out.slice(0, 4).join('');
 }
-// Same rounding as the coin tile values (fx): 2 decimal places
+// Cùng cách làm tròn với giá trị trên ô coin (fx): 2 chữ số thập phân
 const fmtX = r => r <= 0 ? '0' : 'x' + (Math.round(r * 100) / 100);
 function pushHistory(rec) {
   rec.n = ++roundNo; rec.net = Math.round((rec.payout - (rec.free ? 0 : rec.bet)) * 100) / 100;
@@ -2114,16 +2914,16 @@ function renderHistory(flash) {
         const x = r.payout / r.bet, cls = x <= 0 ? 'lose' : x < 1 ? 'part' : x >= 10 ? 'big' : 'win';
         return `<span class="hchip ${cls}${flash && !i ? ' new' : ''}">${fmtX(x)}</span>`;
       }).join('')
-    : '<span class="he">no rounds yet – click to see</span>');
+    : '<span class="he">No rounds yet. Select to view history.</span>');
   $('histBody').innerHTML = roundLog.length
-    ? `<table><thead><tr><th>#</th><th>${PER_ROLL ? 'DICE' : 'GAME'}</th><th>BET</th><th>PAYOUT</th><th>PROFIT/LOSS</th><th></th></tr></thead><tbody>${
+    ? `<table><thead><tr><th>#</th><th>${PER_ROLL ? 'ROLL' : 'ROUND'}</th><th>BET</th><th>PAYOUT</th><th>NET</th><th></th></tr></thead><tbody>${
         roundLog.map(r => `<tr><td>${r.n}</td><td>${r.label}</td><td>${r.free ? 'FREE' : fmt(r.bet)}</td><td>${fmt(r.payout)}</td><td class="${r.net >= 0 ? 'pos' : 'neg'}">${r.net >= 0 ? '+' : ''}${fmt(r.net)}</td><td>${r.note}</td></tr>`).join('')
       }</tbody></table>`
     : '<div class="empty">No rounds yet.</div>';
 }
 $('resetBtn').onclick = () => {
   if (busy) return;
-  if (!confirm('Reset game? Return to start, restore board, multiplier to x1 (balance unchanged).')) return;
+  if (!confirm('Reset the game? You’ll return to Start with a fresh board and a ×1 multiplier. Your wallet balance stays the same.')) return;
   playing = false; lastWin = totalWin = 0; hudMult = 1; hudLap = 0; hudChains = 0;
   $('wheelOv').classList.remove('show'); previewBoard(); log('Game reset.');
 };
@@ -2133,15 +2933,15 @@ $('histOv').onclick = e => { if (e.target === $('histOv')) $('histOv').classList
 renderHistory();
 
 // ===================== BOSS SPEECH BUBBLE =====================
-const BOSS_LINES = ['help me', 'release me, I will award you'];
+const BOSS_LINES = ['Help me!', 'Free me and I will reward you.'];
 const BUBBLE_COOLDOWN = 5000;
 let lastSay = 0, bubbleTimer = 0, bubbleRaf = 0, coldStreak = 0;
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function placeBubble() {
   const el = $('bossBubble'), r = document.querySelector('.bossbb').getBoundingClientRect(), b = $('board').getBoundingClientRect();
   if (!r.width) return;
-  const s = r.width / 390;                                   // 390 = Boss sprite width in boss-animation.js
-  const ax = r.left + r.width / 2 - b.left, ay = r.bottom - 305 * s - b.top;   // 305 = sprite height -> Boss head top
+  const s = r.width / 390;                                   // 390 = chiều rộng sprite Boss trong boss-animation.js
+  const ax = r.left + r.width / 2 - b.left, ay = r.bottom - 305 * s - b.top;   // 305 = chiều cao sprite -> đỉnh đầu Boss
   const w = el.offsetWidth, h = el.offsetHeight, left = clampN(ax, w / 2 + 8, b.width - w / 2 - 8);
   el.style.left = left + 'px';
   el.style.top = clampN(ay - 2, 112 + h, b.height - 260) + 'px';
@@ -2165,10 +2965,10 @@ setInterval(() => {
   bossSay(); nextIdleSay = Date.now() + 14000 + Math.random() * 12000;
 }, 1000);
 
-function resetBoss() { BossAnimation.reset(); $('boss').classList.remove('free'); }
+function resetBoss() { BossAnimation.reset(); $('boss').classList.remove('free'); releaseChestFocus(true); }
 
-// ===================== JACKPOT BELOW BOSS =====================
-// Display highest wheel jackpot tier (largest x × jackpotScale × current bet), follows Boss feet as camera moves
+// ===================== JACKPOT DƯỚI CHÂN BOSS =====================
+// Hiển thị mức Jackpot cao nhất của vòng quay (ô x lớn nhất × jackpotScale × bet hiện tại), bám theo chân Boss khi camera di chuyển
 function jackpotMax(bet) {
   const scale = CFG.mode === 'static' ? CFG.static.jackpotScale : CFG.jackpotScale;
   const maxX = Math.max(...CFG.wheel.flatMap(l => l.segs.map(s => s.x || 0)));
@@ -2179,14 +2979,14 @@ function followJackpot() {
   if (r.width) {
     el.lastChild.textContent = fmt(jackpotMax(playing ? G.bet : CFG.bets[betIdx]));
     el.style.left = (r.left + r.width / 2 - b.left) + 'px';
-    // figure-8: Boss on waist -> label on head so won't cover waist tiles
+    // bàn số 8: Boss đứng trên eo đường đi -> đặt nhãn trên đầu để không che ô eo
     el.style.top = (EIGHT ? r.top - b.top + r.height * .12 - el.offsetHeight : r.bottom - b.top + 4) + 'px';
   }
   requestAnimationFrame(followJackpot);
 }
 // ===================== DEBUG =====================
 function dbgInfo(msg) {
-  const st = playing ? `Tile ${G.pos} · lap ${G.laps} (x${G.mult()}) · chain ${G.chains}/4${G.jailed ? ' · IN JAIL' : ''}${G.dungeon ? ' · IN DUNGEON' : ''}` : 'Game not started';
+  const st = playing ? `Tile ${G.pos} · Lap ${G.laps} (×${G.mult()}) · Chains ${G.chains}/4${G.jailed ? ' · IN JAIL' : ''}${G.dungeon ? ' · IN DUNGEON' : ''}` : 'No round started.';
   $('dbgInfo').textContent = (msg ? msg + '\n' : '') + st;
 }
 function dbgEnsurePlaying() {
@@ -2195,8 +2995,8 @@ function dbgEnsurePlaying() {
   resetBoss(); resetToken(); renderBoard(G.board, G.ringIdx, true); placeToken(0); updateHUD();
 }
 function dbgBlocked() {
-  if (busy) return 'Animation running, wait.';
-  if (playing && (G.jailed || G.dungeon)) return 'In jail / Dungeon – finish rolls in popup first.';
+  if (busy) return 'Wait for the current animation to finish.';
+  if (playing && (G.jailed || G.dungeon)) return 'Finish your rolls in jail or the Dungeon first.';
   return '';
 }
 function dbgSetDie(v) {
@@ -2204,14 +3004,14 @@ function dbgSetDie(v) {
   $('dbgDice').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
   $('dbgBtn').textContent = v ? '🐞' + v : '🐞';
 }
-const DBG_LAND = [['dungeon', '🏰 Dungeon'], ['jail', '🔒 Jail'], ['eagle', '🦅 Eagle'], ['ice', '🧊 Ice'], ['back', '↩️ Back'],
-  ['hole', '💀 Abyss'], ['chain', '⛓️ Chain'], ['start', '🏁 Start (lap)'], ['coin', '🪙 Gold']];
+const DBG_LAND = [['dungeon', '🏰 Dungeon'], ['jail', '🔒 Jail'], ['eagle', '🦅 Eagle'], ['ice', '🧊 Ice'], ['back', '↩️ Return to Start'],
+  ['hole', '💀 Abyss'], ['chain', '⛓️ Chain'], ['start', '🏁 Start (complete lap)'], ['coin', '🪙 Coin']];
 async function dbgLand(type) {
   const why = dbgBlocked(); if (why) return dbgInfo(why);
-  if (balance < CFG.bets[betIdx]) return dbgInfo('Not enough money – click +1000 wallet.');
+  if (balance < CFG.bets[betIdx]) return dbgInfo('Not enough balance. Select Add 1,000 to wallet.');
   dbgEnsurePlaying();
   const n = G.board.length, i = type === 'start' ? 0 : G.board.findIndex((t, k) => k > 0 && t.type === type);
-  if (i < 0) return dbgInfo(`Board has no "${type}" tile now.`);
+  if (i < 0) return dbgInfo(`There are no "${type}" tiles left on the board.`);
   const from = (i - 1 + n) % n;
   G.pos = from; jumpToken(from);
   G.forced = [1];
@@ -2228,9 +3028,9 @@ $('dbgTp').onclick = () => {
   dbgEnsurePlaying();
   const n = G.board.length, p = ((Math.floor(+$('dbgPos').value) || 0) % n + n) % n;
   G.pos = p; jumpToken(p);
-  dbgInfo(`Jumped to tile ${p} (${G.board[p].type}) – no tile effects triggered.`);
+  dbgInfo(`Moved to tile ${p} (${G.board[p].type}) without triggering it.`);
 };
-$('dbgMoney').onclick = () => { balance += 1000; updateHUD(); dbgInfo('+1000 to wallet.'); };
+$('dbgMoney').onclick = () => { balance += 1000; updateHUD(); dbgInfo('Added 1,000 to the wallet.'); };
 $('dbgClose').onclick = () => $('dbgOv').classList.remove('show');
 $('dbgOv').onclick = e => { if (e.target === $('dbgOv')) $('dbgOv').classList.remove('show'); };
 $('dbgBtn').onclick = () => { $('dbgPos').max = (G.board?.length || 44) - 1; dbgInfo(); $('dbgOv').classList.add('show'); };
@@ -2244,11 +3044,12 @@ function previewBoard() {
 
 function setupLoadingScreen() {
   const images = [
-    'loading-splash.jpg', 'sky-abyss-background.png', 'sky-rock-face.png', 'sky-rock-face-side.png',
+    'loading-splash.jpg', 'sky-abyss-background_no_cloud.png', 'sky-rock-face.png', 'sky-rock-face-side.png',
     'roll-button-blank.png', 'tile-start.png', 'tile-chest.png',
-    'knight.png', 'tree-boss.png', 'boss-gold-mound.png'
+    'knight.png', 'tree-boss.png', 'boss-gold-mound-art.png', 'hud-gunmetal.png', 'spine/anim_knight/anim_knight.png',
+    'spine/anim_boss/anim_boss.png', 'spine/anim_boss/anim_boss-art-hd.png', 'spine/anim_bird/anim_bird.png', 'spine/anim_wintier/anim_wintier.png', 'spine/anim_chest/anim_chest-art.png', 'spine/anim_dice/anim_dice-stone.png', 'spine/anim_bg/anim_bg.png', 'fx/coin_projectile/atom.png'
   ];
-  const scriptPath = 'boss-animation.js?v=gold-mound-chest-center';
+  const scriptPath = 'boss-animation.js?v=hd-art';
   const resources = [...images, scriptPath];
   const loaded = new Map();
   const meter = $('loadingMeter'), status = $('loadingStatus');
@@ -2290,7 +3091,7 @@ function setupLoadingScreen() {
   async function load() {
     retry.hidden = true;
     status.classList.remove('load-error');
-    status.textContent = 'Loading resources...';
+    status.textContent = 'Loading game assets…';
     const missing = resources.filter(name => !loaded.has(name));
     const results = await Promise.allSettled(missing.map(async name => {
       loaded.set(name, await loadResource(name));
@@ -2298,7 +3099,7 @@ function setupLoadingScreen() {
     }));
     if (results.some(result => result.status === 'rejected')) {
       status.classList.add('load-error');
-      status.textContent = 'Could not load some resources.';
+      status.textContent = 'Some game assets failed to load.';
       retry.hidden = false;
       retry.focus();
       return;
@@ -2312,9 +3113,12 @@ function setupLoadingScreen() {
 
   start.onclick = () => {
     if (loaded.size !== resources.length || start.hidden || $('loadingScreen').hidden) return;
+    syncBackgroundMusic();
+    playSound('click');
     previewBoard();
     $('loadingScreen').hidden = true;
     $('app').removeAttribute('inert');
+    soundButton.hidden = false;
     loaded.clear();
     followJackpot();
     $('rollBtn').focus({ preventScroll: true });

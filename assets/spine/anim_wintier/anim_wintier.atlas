@@ -1,0 +1,132 @@
+
+anim_wintier.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+coin/coin_00
+  rotate: true
+  xy: 2, 1402
+  size: 27, 70
+  orig: 72, 72
+  offset: 23, 1
+  index: -1
+coin/coin_01
+  rotate: true
+  xy: 74, 1387
+  size: 42, 70
+  orig: 72, 72
+  offset: 16, 1
+  index: -1
+coin/coin_02
+  rotate: true
+  xy: 146, 1373
+  size: 56, 70
+  orig: 72, 72
+  offset: 9, 1
+  index: -1
+coin/coin_03
+  rotate: true
+  xy: 290, 1364
+  size: 65, 70
+  orig: 72, 72
+  offset: 4, 1
+  index: -1
+coin/coin_04
+  rotate: false
+  xy: 435, 1359
+  size: 70, 70
+  orig: 72, 72
+  offset: 1, 1
+  index: -1
+coin/coin_05
+  rotate: false
+  xy: 507, 1359
+  size: 70, 70
+  orig: 72, 72
+  offset: 1, 1
+  index: -1
+coin/coin_06
+  rotate: true
+  xy: 362, 1363
+  size: 66, 71
+  orig: 72, 72
+  offset: 3, 1
+  index: -1
+coin/coin_07
+  rotate: true
+  xy: 218, 1373
+  size: 56, 70
+  orig: 72, 72
+  offset: 7, 1
+  index: -1
+fx/circle_double
+  rotate: false
+  xy: 579, 1343
+  size: 86, 86
+  orig: 88, 87
+  offset: 2, 0
+  index: -1
+fx/exex_glow
+  rotate: true
+  xy: 489, 431
+  size: 497, 507
+  orig: 700, 700
+  offset: 130, 80
+  index: -1
+fx_line_white
+  rotate: true
+  xy: 2, 930
+  size: 275, 1270
+  orig: 330, 1465
+  offset: 27, 195
+  index: -1
+glow_white
+  rotate: true
+  xy: 2, 445
+  size: 483, 485
+  orig: 483, 485
+  offset: 0, 0
+  index: -1
+holo1
+  rotate: false
+  xy: 667, 1339
+  size: 113, 90
+  orig: 119, 96
+  offset: 6, 6
+  index: -1
+holo3
+  rotate: true
+  xy: 782, 1315
+  size: 114, 116
+  orig: 121, 121
+  offset: 0, 5
+  index: -1
+particle2
+  rotate: true
+  xy: 1274, 744
+  size: 461, 466
+  orig: 500, 500
+  offset: 22, 15
+  index: -1
+particular_00030
+  rotate: false
+  xy: 2, 2
+  size: 1310, 427
+  orig: 1409, 576
+  offset: 59, 67
+  index: -1
+radiated_light
+  rotate: true
+  xy: 900, 1207
+  size: 222, 225
+  orig: 240, 241
+  offset: 10, 8
+  index: -1
+star2
+  rotate: false
+  xy: 1127, 1207
+  size: 746, 222
+  orig: 753, 222
+  offset: 3, 0
+  index: -1

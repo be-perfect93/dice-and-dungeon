@@ -1,0 +1,139 @@
+
+anim_knight.png
+size: 1024,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm_L
+  rotate: true
+  xy: 495, 182
+  size: 72, 55
+  orig: 74, 55
+  offset: 0, 0
+  index: -1
+arm_R
+  rotate: false
+  xy: 601, 126
+  size: 42, 58
+  orig: 42, 58
+  offset: 0, 0
+  index: -1
+belt
+  rotate: false
+  xy: 341, 106
+  size: 123, 47
+  orig: 124, 48
+  offset: 0, 1
+  index: -1
+body
+  rotate: false
+  xy: 196, 9
+  size: 115, 95
+  orig: 115, 95
+  offset: 0, 0
+  index: -1
+eyes
+  rotate: false
+  xy: 371, 13
+  size: 57, 28
+  orig: 57, 28
+  offset: 0, 0
+  index: -1
+fauld
+  rotate: false
+  xy: 313, 43
+  size: 156, 61
+  orig: 156, 65
+  offset: 0, 4
+  index: -1
+foot_L
+  rotate: true
+  xy: 471, 25
+  size: 79, 46
+  orig: 81, 50
+  offset: 2, 4
+  index: -1
+foot_R
+  rotate: true
+  xy: 519, 24
+  size: 80, 43
+  orig: 80, 46
+  offset: 0, 3
+  index: -1
+hand_L
+  rotate: true
+  xy: 548, 120
+  size: 60, 51
+  orig: 60, 51
+  offset: 0, 0
+  index: -1
+hand_R
+  rotate: true
+  xy: 466, 106
+  size: 67, 80
+  orig: 68, 82
+  offset: 1, 2
+  index: -1
+helmet
+  rotate: true
+  xy: 2, 18
+  size: 236, 192
+  orig: 241, 193
+  offset: 1, 1
+  index: -1
+pauldron_L
+  rotate: true
+  xy: 341, 155
+  size: 99, 74
+  orig: 99, 78
+  offset: 0, 4
+  index: -1
+pauldron_R
+  rotate: false
+  xy: 564, 2
+  size: 51, 52
+  orig: 52, 52
+  offset: 1, 0
+  index: -1
+shin_L
+  rotate: true
+  xy: 564, 56
+  size: 62, 43
+  orig: 62, 43
+  offset: 0, 0
+  index: -1
+shin_R
+  rotate: true
+  xy: 552, 185
+  size: 69, 43
+  orig: 69, 43
+  offset: 0, 0
+  index: -1
+sword
+  rotate: true
+  xy: 196, 106
+  size: 148, 143
+  orig: 148, 143
+  offset: 0, 0
+  index: -1
+tabard
+  rotate: false
+  xy: 417, 175
+  size: 76, 79
+  orig: 77, 82
+  offset: 0, 3
+  index: -1
+thigh_L
+  rotate: false
+  xy: 313, 8
+  size: 56, 33
+  orig: 56, 33
+  offset: 0, 0
+  index: -1
+thigh_R
+  rotate: true
+  xy: 597, 186
+  size: 68, 42
+  orig: 68, 43
+  offset: 0, 0
+  index: -1
