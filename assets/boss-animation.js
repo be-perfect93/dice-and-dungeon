@@ -3,25 +3,40 @@
 const canvas=document.getElementById('bossAnimation');
 const ctx=canvas.getContext('2d');
 const board=document.getElementById('board');
+const app=document.getElementById('app');
 const billboard=document.querySelector('.bossbb');
 const arena=billboard.parentElement;
 const boss=new Image(),chest=new Image(),goldMound=new Image();
+let moundArt=goldMound;
+goldMound.onload=()=>{
+ const shaded=document.createElement('canvas');
+ shaded.width=564;shaded.height=410;
+ const g=shaded.getContext('2d');
+ if(!g)return;
+ g.filter='saturate(.62) brightness(.94)';
+ g.imageSmoothingQuality='high';
+ g.drawImage(goldMound,0,0,shaded.width,shaded.height);
+ moundArt=shaded;
+};
 boss.src='assets/tree-boss.png';chest.src='assets/tile-chest.png';
 goldMound.src='assets/boss-gold-mound-art.png';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const mix=(a,b,t)=>a+(b-a)*t;
 function pathOn(context,vertices){context.beginPath();vertices.forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));context.closePath()}
-function link(x,y,angle,size=12,edge=false){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+function makeLink(edge){
+ const art=document.createElement('canvas'),g=art.getContext('2d'),size=11;
+ art.width=64;art.height=48;
+ g.setTransform(3,0,0,3,32,24);
  const rx=size*.65, ry=size*(edge?.18:.34);
- ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);
- ctx.strokeStyle='#171c25';ctx.lineWidth=size*.37;ctx.stroke();
- ctx.strokeStyle='#626e79';ctx.lineWidth=size*.24;ctx.stroke();
- ctx.beginPath();ctx.ellipse(-.3,-.7,rx,ry,0,Math.PI,Math.PI*1.95);
- ctx.strokeStyle='#aab2b1';ctx.lineWidth=Math.max(1,size*.075);ctx.stroke();
- ctx.restore();
+ g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+ g.strokeStyle='#282034';g.lineWidth=size*.37;g.stroke();
+ g.strokeStyle='#80728f';g.lineWidth=size*.24;g.stroke();
+ g.beginPath();g.ellipse(-.3,-.7,rx,ry,0,Math.PI,Math.PI*1.95);
+ g.strokeStyle='#d9cce7';g.lineWidth=1;g.stroke();
+ return art;
 }
+const chainLinks=[makeLink(false),makeLink(true)];
 const sprite={x:185,y:122,w:390,h:305};
 const ground={x:sprite.x+sprite.w/2,y:sprite.y+sprite.h};
 const guardedChest={x:ground.x,y:ground.y+55};
@@ -169,8 +184,24 @@ const chestLayer=blend=>{const c=document.createElement('canvas');c.setAttribute
  c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2'+(blend?';mix-blend-mode:'+blend:'');
  canvas.after(c);return c};
 const chestA=chestLayer(CSS.supports('mix-blend-mode','plus-lighter')?'plus-lighter':'screen'),chestN=chestLayer('');
+chestN.classList.add('chest-art');
+chestA.style.opacity='.78';
 canvas.after(chestN);   // order: boss canvas, chest normal, chest additive
 const chestCtxN=chestN.getContext('2d'),chestCtxA=chestA.getContext('2d');
+const chestPalettePages=new WeakMap();
+function chestPalettePage(source){
+ if(chestPalettePages.has(source))return chestPalettePages.get(source);
+ const art=document.createElement('canvas'),g=art.getContext('2d');
+ if(!g||!('filter' in g))return source;
+ g.filter='url(#chestPalette)';
+ if(g.filter==='none')return source;
+ art.width=source.width;art.height=source.height;
+ g.filter='url(#chestPalette)';
+ g.drawImage(source,0,0);
+ chestN.classList.remove('chest-art');
+ chestPalettePages.set(source,art);
+ return art;
+}
 window.loadSpineSkeleton('anim_chest').then(data=>{
  const sk=new spine.Skeleton(data),state=new spine.AnimationState(new spine.AnimationStateData(data));
  state.setAnimation(0,CHEST.levels[0],true);state.apply(sk);sk.updateWorldTransform();
@@ -209,11 +240,24 @@ function chestScale(){const g=spineChest.grow;if(!g)return CHEST.scales[0];if(!g
 function chestLevelFromChains(){const n=brokenAt.filter(v=>v!==null).length;return Math.max(0,n-1)}
 function drawSpineChest(position,dt,m,dpr){
  const c=spineChest;
+ if(!c.sk)return;
+ // Match the camera, but allocate only around the chest and its bursts.
+ const scale=m.a/dpr, cx=(m.e+position.x*m.a)/dpr, cy=(m.f+position.y*m.d)/dpr;
+ const left=Math.max(0,Math.floor(cx-330*scale)), top=Math.max(0,Math.floor(cy-455*scale));
+ const right=Math.min(canvas.width/dpr,Math.ceil(cx+330*scale)), bottom=Math.min(canvas.height/dpr,Math.ceil(cy+230*scale));
+ const w=Math.max(0,Math.round((right-left)*dpr)),h=Math.max(0,Math.round((bottom-top)*dpr));
+ const layout=[left,top,w,h].join();
  for(const g of [chestCtxN,chestCtxA]){
-  if(g.canvas.width!==canvas.width||g.canvas.height!==canvas.height){g.canvas.width=canvas.width;g.canvas.height=canvas.height}
+  if(layout!==c.layout){
+   const layer=g.canvas;
+   if(layer.width!==w)layer.width=w;
+   if(layer.height!==h)layer.height=h;
+   Object.assign(layer.style,{left:left+'px',top:top+'px',width:w/dpr+'px',height:h/dpr+'px'});
+  }
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,g.canvas.width,g.canvas.height);
  }
- if(!c.sk)return;
+ c.layout=layout;
+ const tx=m.e-left*dpr,ty=m.f-top*dpr;
  c.state.update(dt);c.state.apply(c.sk);
  if(c.grow)c.grow.t+=dt;
  const s=CHEST.width*chestScale()/c.box.w;
@@ -221,26 +265,28 @@ function drawSpineChest(position,dt,m,dpr){
  c.sk.updateWorldTransform();
  const px=Math.hypot(m.a,m.b)*s,mips=c.texture.mips;
  if(mips){let k=0;while(k<mips.length-1&&1/2**(k+1)>=px)k++;c.texture._image=mips[k]}
+ const source=c.texture.getImage();
  const order=c.sk.drawOrder,add=sl=>sl.data.blendMode===spine.BlendMode.Additive;
  for(const [g,r,pick] of [[chestCtxN,c.rN,false],[chestCtxA,c.rA,true]]){
-  g.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);r.inflate=1/(px||1);
+  g.setTransform(m.a,m.b,m.c,m.d,tx,ty);r.inflate=1/(px||1);
+  c.texture._image=pick?source:chestPalettePage(source);
   c.sk.drawOrder=order.filter(sl=>add(sl)===pick);
   r.draw(c.sk);
  }
  c.sk.drawOrder=order;
  // level-up transitions, centred on the chest
- const cs=chestScale(),cx=position.x,cy=position.y+CHEST.down-c.box.h*s/2,fs=CHEST.width*cs*CHEST_FX.ofChest/CHEST_FX.core;
+ const cs=chestScale(),fxY=position.y+CHEST.down-c.box.h*s/2,fs=CHEST.width*cs*CHEST_FX.ofChest/CHEST_FX.core;
  for(let k=chestFx.length-1;k>=0;k--){
   const f=chestFx[k];
   if(f.wait>0){f.wait-=dt;continue}
   f.state.update(dt);f.state.apply(f.sk);
   if(f.entry.isComplete()){chestFx.splice(k,1);continue}
-  f.sk.x=cx;f.sk.y=cy;f.sk.scaleX=fs;f.sk.scaleY=-fs;f.sk.updateWorldTransform();
+  f.sk.x=position.x;f.sk.y=fxY;f.sk.scaleX=fs;f.sk.scaleY=-fs;f.sk.updateWorldTransform();
   const tex=chestFxData.canvasTexture,fpx=Math.hypot(m.a,m.b)*fs;
   if(tex.mips){let q=0;while(q<tex.mips.length-1&&1/2**(q+1)>=fpx)q++;tex._image=tex.mips[q]}
   const fo=f.sk.drawOrder;
   for(const [g,r,pick] of [[chestCtxN,c.rN,false],[chestCtxA,c.rA,true]]){
-   g.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);r.inflate=.6/(fpx||1);
+   g.setTransform(m.a,m.b,m.c,m.d,tx,ty);r.inflate=.6/(fpx||1);
    f.sk.drawOrder=fo.filter(sl=>add(sl)===pick);
    r.draw(f.sk);
   }
@@ -284,7 +330,9 @@ function chain(a,b,t,rage,breakTime){
   const x=mix(a.x,b.x,f)+ (broken?(f<.5?-1:1)*breakTime*14:0);
   const y=mix(a.y,b.y,f)+Math.sin(Math.PI*f)*sag+drop;
   const angle=Math.atan2(b.y-a.y+Math.PI*Math.cos(Math.PI*f)*sag,b.x-a.x);
-  link(x,y,angle,11,i%2===1);
+  const link=chainLinks[i%2];
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.drawImage(link,-32/3,-8,64/3,16);ctx.restore();
  }
  ctx.restore();
 }
@@ -298,7 +346,7 @@ function cuff(p,side,broken,alpha){
 function drawGoldMound(){
  if(!goldMound.naturalWidth)return;
  const width=282,height=205;
- ctx.drawImage(goldMound,ground.x-width/2,ground.y-79,width,height);
+ ctx.drawImage(moundArt,ground.x-width/2,ground.y-79,width,height);
 }
 function drawFootShadows(t,scale,alpha){
  if(!goldMound.naturalWidth||alpha<=0)return;
@@ -353,9 +401,10 @@ function breatheFire(){
 function draw(now){
  requestAnimationFrame(draw);
  const dt=lastNow?Math.min((now-lastNow)/1000,.1):0;lastNow=now;
+ if(app.inert)return;
  const bounds=board.getBoundingClientRect(), rect=billboard.getBoundingClientRect();
  if(!bounds.width||!bounds.height||!rect.width)return;
- const dpr=Math.min(window.devicePixelRatio||1,3);
+ const dpr=Math.min(window.devicePixelRatio||1,1.5);
  const w=Math.round(board.clientWidth*dpr),h=Math.round(board.clientHeight*dpr);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
@@ -372,12 +421,12 @@ function draw(now){
  // Spine build: the freed boss stays on the board at full size (no fade, no shrink).
  const alpha=1,bossScale=1;
  const points=getSockets(t,rage,bossScale);
- const anchors=anchorElements.map(el=>{
-   if(!el)return null;
+ const breaks=brokenAt.map(value=>value===null?-1:Math.max(0,(now-value)/1000));
+ const anchors=anchorElements.map((el,i)=>{
+   if(!el||breaks[i]>.95)return null;
    const r=el.getBoundingClientRect();
    return {x:(r.left+r.width/2-bounds.left-x)/scale,y:(r.top+r.height/2-bounds.top-y)/scale};
  });
- const breaks=brokenAt.map(value=>value===null?-1:Math.max(0,(now-value)/1000));
  const guarded=arena.classList.contains('bare');
  const chestPosition=guarded?guardedChest:jackpotChest;
  if(guarded)drawGoldMound();

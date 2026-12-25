@@ -7,11 +7,19 @@
 <link rel="preload" as="image" href="assets/loading-splash.jpg" fetchpriority="high">
 <style>
 :root{
-  --bg1:#1d2b1f; --bg2:#0f1a12; --ink:#f4ecd8; --muted:#9fb3a0;
+  --bg1:#252036; --bg2:#100e1a; --ink:#fff3e2; --muted:#c3b7d2;
   --gold:#ffcc3d; --red:#e23b3b; --purple:#7c4fe0; --green:#3fcf6b; --cyan:#3fd6e8;
+  --gold-ink:#ffe2a0; --gold-face:linear-gradient(#ffe7a4,#e3a63c);
+  --metal:linear-gradient(155deg,#3f3453,#211b30);
+  --metal-inset:#1b1628; --metal-edge:#77658a; --metal-shadow:#100d19;
+  --panel:linear-gradient(155deg,#352a47,#181423 78%);
+  --panel-shadow:inset 0 1px #c9b4dd36,0 4px 0 var(--metal-shadow),0 12px 30px #08061080;
+  --radius:9px; --panel-radius:16px;
+  --brass:#cdab70; --brass-light:#f5dba2; --brass-dark:#735332;
+  --iron-light:#d9cce7; --iron:#a295b2; --iron-dark:#282034;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c4a2f 0%,var(--bg1) 45%,var(--bg2) 100%);color:var(--ink);
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,var(--bg1),var(--bg2) 75%);color:var(--ink);
   font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
 /* ===== 3D BOARD (isometric) ===== */
 :root{--T:40px;--H:14px;--P:440px;--tilt:32deg;--bb:rotateZ(-45deg) rotateX(calc(var(--tilt) * -1))}
@@ -27,12 +35,10 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .ty-start{--c1:#e2e6f0;--c2:#b4b9c8;--c3:#8d92a3}
 .ty-coin{--c1:#f2d16b;--c2:#cc9c2c;--c3:#997112}
 .ty-magnet{--c1:#e2e6f0;--c2:#b4b9c8;--c3:#8d92a3}
-.ty-chain{--c1:#e6d6ae;--c2:#c2a976;--c3:#8f7c54}
-.ty-broken{--c1:#6a5d52;--c2:#4a4038;--c3:#352e29}
+.ty-chain{--c1:#776585;--c2:#4a3b5b;--c3:#2f253c}
+.ty-broken{--c1:#63576b;--c2:#403848;--c3:#2b2532}
 .cell.locked{--c1:#27302d;--c2:#1d2522;--c3:#171d1b}
 .cell.inner{visibility:hidden}
-.ty-chain .t{animation:glow 1.2s infinite alternate}
-@keyframes glow{to{filter:brightness(1.4)}}
 .cell.unlock{animation:unlock .5s backwards}
 @keyframes unlock{from{transform:translateZ(-40px) scale(.3)}}
 .tile-art{position:absolute;inset:0;width:24px;height:24px;margin:auto;transform:rotate(-45deg);pointer-events:none}
@@ -89,7 +95,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .k.dead{animation:die 1s forwards}
 @keyframes die{to{transform:translateZ(2px) var(--bb) translateY(-40px) scale(.4);opacity:0;filter:grayscale(1)}}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
-.float{position:absolute;font-weight:900;font-size:clamp(14px,4.4vw,20px);white-space:nowrap;transform:translate(-50%,-50%);animation:floatUp 1.1s forwards;text-shadow:0 2px 0 #000,0 0 6px #000}
+.float{position:absolute;padding:3px 8px;border:1px solid var(--metal-edge);border-radius:var(--radius);background:var(--metal-inset);font-weight:900;font-size:clamp(12px,3.7vw,17px);white-space:nowrap;transform:translate(-50%,-50%);animation:floatUp 1.1s forwards;box-shadow:0 2px var(--metal-shadow)}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-220%)}}
 
 /* ===== OVERLAYS ===== */
@@ -107,9 +113,9 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 @keyframes banner{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 
 /* wheel */
-#wheelOv h2{margin:0 0 4px;font-size:26px;letter-spacing:2px;text-shadow:0 3px 0 #000}
+#wheelOv h2{margin:0 0 4px}
 #wheelLvls{display:flex;gap:6px;margin-bottom:12px}
-#wheelLvls span{padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900;background:#333;color:#888}
+#wheelLvls span{padding:3px 10px;border-radius:10px;font-size:12px;font-weight:900}
 #wheelLvls span.on{color:#111}
 #wheelBox{position:relative;width:min(84vw,330px);aspect-ratio:1}
 #wheelBox svg{width:100%;height:100%;filter:drop-shadow(0 0 18px var(--wglow,#ffb43d88))}
@@ -131,20 +137,20 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   100%{transform:translate(17px,260px) scale(.13);opacity:0;filter:brightness(.25)}
 }
 #chainHud .chain-symbol{width:30px;height:30px;position:relative}
-#chainHud .chain-symbol::before,#chainHud .chain-symbol::after{content:"";position:absolute;top:9px;left:2px;width:17px;height:10px;border:3px solid #bac5cf;border-radius:7px;box-shadow:0 0 0 1px #172433;transform:rotate(-35deg)}
+#chainHud .chain-symbol::before,#chainHud .chain-symbol::after{content:"";position:absolute;top:9px;left:2px;width:17px;height:10px;border:3px solid var(--iron-light);border-radius:7px;box-shadow:0 0 0 1px var(--iron-dark);transform:rotate(-35deg)}
 #chainHud .chain-symbol::after{left:11px;top:15px}
 
 /* result */
-#resultOv .card,#dunWinOv .card{background:linear-gradient(#2a3a2d,#141d16);border:3px solid #4b6a4f;border-radius:20px;padding:22px 26px;text-align:center;min-width:270px;animation:pop .4s}
+#resultOv .card,#dunWinOv .card{padding:22px 26px;text-align:center;animation:pop .4s}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-#resultOv h2,#dunWinOv h2{margin:0 0 6px;font-size:28px}
+#resultOv h2,#dunWinOv h2{margin:0 0 6px}
 #resultOv .amt,#dunWinOv .amt{font-size:34px;font-weight:900;color:var(--gold);margin:6px 0}
 #resultOv p,#dunWinOv p{margin:4px 0;color:var(--muted);font-size:13px}
 
 #help{position:absolute;top:10px;right:10px}
 #dbgBtn{position:absolute;z-index:3;left:10px;top:max(94px,16%);min-width:36px;height:36px;border:2px solid #130f1c;border-radius:8px;background:linear-gradient(#403650,#21192d);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 3px #130f1c}
-#dbgOv .card{background:#162019;border:2px solid #3a5040;border-radius:16px;padding:14px 16px;width:min(94vw,360px);max-height:88vh;overflow:auto;font-size:13px}
-#dbgOv h3{margin:0 0 8px;color:var(--gold)}
+#dbgOv .card{padding:14px 16px;width:min(94vw,360px);font-size:13px}
+#dbgOv h3{margin:0 0 8px}
 #dbgOv .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 #dbgOv .row>span{min-width:76px;color:var(--muted);font-weight:800}
 #dbgOv button.d{border:1px solid #5a7060;border-radius:7px;background:#24342a;color:#fff;font-weight:800;padding:6px 9px;cursor:pointer}
@@ -152,8 +158,8 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #dbgOv input{width:64px;padding:5px;border-radius:6px;border:1px solid #5a7060;background:#0e1510;color:#fff}
 #dbgInfo{margin-top:8px;color:#9fb3a0;font-size:12px;white-space:pre-line}
 .mini{background:#2b3a3c;border:none;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;font-weight:800}
-#helpOv .card{background:#162019;border:2px solid #3a5040;border-radius:16px;padding:16px 18px;max-width:400px;font-size:13px;line-height:1.5;max-height:85vh;overflow:auto}
-#helpOv .card h3{margin:0 0 6px;color:var(--gold)}
+#helpOv .card{padding:16px 18px;width:min(100%,400px);font-size:13px;line-height:1.5}
+#helpOv .card h3{margin:0 0 6px}
 
 
 /* Forest scene with interface overlays */
@@ -162,10 +168,10 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #bgPar{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#12364e url("assets/sky-abyss-background_no_cloud.png") center/cover no-repeat}
 #bgPar>canvas{position:absolute;inset:0;width:100%;height:100%}
 /* spine build: destination tile glow during the camera glide; hole-fall dip + vignette */
-.cell::after{content:"";position:absolute;inset:1.5px;border-radius:7px;pointer-events:none;transform:translateZ(.5px);opacity:0;transition:opacity .3s ease;
-  background:#ffe9a033;box-shadow:inset 0 0 8px 2px #fff3c088,0 0 14px 5px #ffe38acc}
+.cell::after{content:"";position:absolute;inset:2px;border-radius:7px;pointer-events:none;transform:translateZ(.5px);opacity:0;transition:opacity .3s ease;
+  box-shadow:inset 0 0 0 2px var(--brass-light),0 0 9px #f5dba280}
 .cell.dest-glow::after{opacity:1;animation:dest-glow .5s ease-in-out infinite alternate}
-@keyframes dest-glow{from{filter:brightness(.75)}to{filter:brightness(1.25)}}
+@keyframes dest-glow{from{opacity:.6}to{opacity:1}}
 #boardWrap.fall-dip{animation:fall-dip 1.15s ease-in-out}
 @keyframes fall-dip{35%{transform:translateY(14px)}100%{transform:none}}
 .fall-vignette{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at 50% 55%,transparent 35%,#000a 100%);animation:fall-vig 1.15s ease-in-out forwards}
@@ -201,17 +207,21 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #log{width:fit-content;max-width:100%;margin:auto;padding:2px 7px;border-radius:4px;background:#111522b3;text-align:center;font-size:11px}
 #controls{display:grid;justify-items:center;gap:5px}
 #mainActions{position:relative;width:100%;display:grid;justify-items:center}
-#rollBtn{position:relative;width:var(--roll);aspect-ratio:512/468;padding:0;border:0;background:transparent;cursor:pointer;filter:drop-shadow(0 5px 3px #09080d9c)}
-/* spine build: button art on its own layer, so the disabled dim leaves the Spine die alone */
-#rollBtn::before{content:"";position:absolute;inset:0;background:url("assets/roll-button-blank.png") center/contain no-repeat;transition:filter .2s}
+#rollBtn{position:relative;width:var(--roll);aspect-ratio:512/468;padding:0;border:0;background:transparent;cursor:pointer}
+#rollBtn::before{
+  content:"";position:absolute;inset:0;
+  background:url("assets/roll-button-blank.png") center/contain no-repeat;
+  filter:drop-shadow(0 5px 3px #09080d9c);
+  transition:filter .2s
+}
 #rollLbl{transition:filter .2s}
 #rollBtn:active{transform:translateY(3px)}
-#rollBtn:disabled{filter:none;cursor:default}
+#rollBtn:disabled{cursor:default}
 #rollBtn:disabled::before,#rollBtn:disabled #rollLbl{filter:saturate(.65) brightness(.8)}
 #dice{position:absolute;top:24%;left:50%;transform:translateX(-50%);display:flex;gap:4px}
-#rollLbl{position:absolute;top:56%;left:0;width:100%;color:#fff4e1;font-weight:900;font-size:clamp(12px,3vw,18px);text-shadow:0 2px #65131f}
-.die{width:clamp(20px,5vw,34px);aspect-ratio:1;padding:3px;background:linear-gradient(145deg,#f9e5b9,#d6ac70);border:1px solid #946637;border-radius:6px;box-shadow:inset 0 -3px #ae7d43;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
-.die i{width:55%;aspect-ratio:1;border-radius:50%;background:#301a10;margin:auto;visibility:hidden}
+#rollLbl{position:absolute;top:56%;left:0;width:100%;color:var(--brass-light);font-weight:900;font-size:clamp(12px,3vw,18px);letter-spacing:.12em;text-shadow:0 2px var(--metal-shadow)}
+.die{width:clamp(20px,5vw,34px);aspect-ratio:1;padding:3px;background:linear-gradient(145deg,#f3ebf7,#b8a6cc);border:1px solid var(--iron-dark);border-radius:6px;box-shadow:inset 0 -3px var(--iron);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.die i{width:55%;aspect-ratio:1;border-radius:50%;background:var(--iron-dark);margin:auto;visibility:hidden}
 .die i.on{visibility:visible}
 .die.rolling{animation:tumble .12s infinite}
 @keyframes tumble{25%{transform:rotate(18deg) translateY(-4px)}75%{transform:rotate(-18deg) translateY(2px)}}
@@ -231,25 +241,17 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 #token2 .shadow{background:radial-gradient(#3fd6e8cc,transparent 70%)}
 .ty-ice{--c1:#d9f6ff;--c2:#8fd3ee;--c3:#4e9bbd}
 .ty-portal{--c1:#b78cff;--c2:#6d3fc7;--c3:#432483}
-.ty-portal .t{animation:glow 1s infinite alternate}
 .ty-split{--c1:#7fe3ff;--c2:#2f9fd0;--c3:#1d6a8f}
-.ty-split .t{animation:glow .8s infinite alternate}
 .ty-empty{--c1:#8a9296;--c2:#646c70;--c3:#454b4e}
-.ty-jail{--c1:#6f7a92;--c2:#454e63;--c3:#2a3040}
+.ty-jail{--c1:#776585;--c2:#4a3b5b;--c3:#2f253c}
 .ty-eagle{--c1:#f0c27a;--c2:#c27a2e;--c3:#7e4a18}
-.ty-eagle .t{animation:glow 1s infinite alternate}
 .ty-nest{--c1:#b98d5e;--c2:#87603a;--c3:#5a3e22}
 .ty-dungeon{--c1:#9b6bd6;--c2:#5b2f97;--c3:#361a5e}
-.ty-dungeon .t{animation:glow 1s infinite alternate}
 /* Dungeon (free game) */
-#dunOv{padding:10px;background:#080613c9;backdrop-filter:blur(3px)}
 .dun-card{
   width:min(100%,420px);max-height:100%;overflow:auto;padding:clamp(10px,3vw,18px);text-align:center;
-  border:5px solid;border-color:#ad73df #5c3881 #39204f #7b4aa4;border-radius:20px;
-  background:radial-gradient(ellipse at 50% 53%,#131a32ee 20%,#25113cc2 73%,#42226085),url("assets/sky-rock-face-side.png") center/cover;
-  box-shadow:0 0 0 2px #190e29,inset 0 0 0 2px #9b6bd64d,0 10px 36px #000b,0 0 26px #9b6bd657;
 }
-.dun-card h2{margin:0;color:#ffe094;font:900 clamp(24px,8vw,40px)/1 Georgia,serif;letter-spacing:.09em;text-shadow:0 3px #713a16,0 5px 8px #0009}
+.dun-card h2{margin:0}
 .dun-sub{margin:7px 0 4px;color:#ede1fa;font-size:clamp(11px,3vw,13px)}
 .dun-ring{
   position:relative;isolation:isolate;container-type:inline-size;
@@ -297,7 +299,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 @keyframes dun-total-glow{47%{border-color:#ffe9a9;box-shadow:0 0 15px #f9b94b}}
 .dun-spark{
   position:absolute;z-index:3;width:6px;aspect-ratio:1;border-radius:50%;pointer-events:none;
-  background:#fff3ad;box-shadow:0 0 7px 2px #ffc449;animation:dun-spark-flight .46s ease-in both;
+  background:var(--brass-light);box-shadow:0 0 6px 1px var(--brass);animation:dun-spark-flight .46s ease-in both;
 }
 @keyframes dun-spark-flight{
   0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
@@ -309,7 +311,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .dun-card.is-complete #dunBtn{visibility:hidden}
 .dun-card.is-complete .dun-win{box-shadow:0 0 18px #ecb95180}
 @media(max-height:410px){
-  .dun-card{padding:8px 12px}.dun-card h2{font-size:25px}.dun-sub{margin:4px 0}
+  .dun-card{padding:8px 12px}.dun-sub{margin:4px 0}
   .dun-ring{width:min(100%,max(140px,calc(100dvh - 192px)));margin:4px auto}
   #dunMsg{margin:2px 0}
 }
@@ -320,14 +322,10 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 }
 .ty-ice .tile-value span{color:#e6fbff;font-size:12px;text-shadow:0 1px 0 #1f6d93,0 0 4px #1f6d93}
 /* Jail */
-#jailOv{padding:12px;background:#060c17cb;backdrop-filter:blur(3px)}
 .jail-card{
   width:min(100%,370px);max-height:100%;overflow:auto;text-align:center;padding:14px;
-  border:3px solid #687b90;border-radius:18px;
-  background:repeating-linear-gradient(0deg,transparent 0 30px,#111a2588 30px 32px),linear-gradient(125deg,#3a4a60,#202b3c 48%,#141d2a);
-  box-shadow:0 0 0 2px #132030,inset 0 0 0 2px #222e40,0 10px 36px #000b,0 0 24px #46cbe128;
 }
-.jail-card h2{margin:0;color:#ffdc83;font:900 clamp(26px,7vw,40px)/1 Georgia,serif;letter-spacing:.12em;text-shadow:0 3px #6b3c19,0 5px 8px #0009}
+.jail-card h2{margin:0}
 .jail-cost{margin:8px 0;color:#dde6f3;font-size:13px}
 .jail-scene{
   position:relative;height:clamp(130px,30dvh,250px);overflow:hidden;isolation:isolate;
@@ -365,7 +363,8 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 /* Spine dice (anim_dice) replace the CSS dice: the host keeps its size, its own art is hidden */
 .spine-die{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;transform:none!important;animation:none!important;overflow:visible}
 .spine-die>*:not(canvas){display:none!important}
-.spine-die>canvas{position:absolute;pointer-events:none}
+.spine-die>canvas{position:absolute;pointer-events:none;filter:url(#dicePalette)}
+.chest-art{filter:url(#chestPalette)}
 .popup-die-angle:has(.spine-die){transform:none;animation:none!important}
 .jail-dice-lift:has(.spine-die){animation:none!important}
 .popup-die{
@@ -375,10 +374,10 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 }
 .popup-die .popup-die-face{
   position:absolute;inset:0;width:100%;height:100%;border-radius:6px;padding:12%;backface-visibility:hidden;
-  background:linear-gradient(140deg,#fff7dc,#e3be80);border:1px solid #86623c;box-shadow:inset 0 0 0 2px #fff6dc75;
+  background:linear-gradient(140deg,#f3ebf7,#b8a6cc);border:1px solid var(--iron-dark);box-shadow:inset 0 0 0 2px #f3ebf775;
   transform:var(--face-turn,rotateY(0deg)) translateZ(var(--die-depth));
 }
-.popup-die-face i{background:#30252a;box-shadow:inset 0 1px #120d11}
+.popup-die-face i{background:var(--iron-dark);box-shadow:inset 0 1px var(--metal-shadow)}
 .popup-die.is-rolling{animation:popup-dice-tumble .85s cubic-bezier(.16,.58,.25,1)}
 .jail-dice-lift:has(.is-rolling){animation:jail-dice-hop .85s ease-out}
 @keyframes popup-dice-tumble{
@@ -415,7 +414,6 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 @media(max-height:460px){
   #jailOv{padding:8px}
   .jail-card{padding:9px 12px}
-  .jail-card h2{font-size:27px}
   .jail-cost{margin:5px 0}
   .jail-scene{height:126px}
   .jail-rules{margin-top:7px}
@@ -425,16 +423,12 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
   .jail-scene.is-escaped .jail-gate,.jail-scene.is-escaped .jail-knight{animation-duration:.01ms;animation-delay:0ms}
 }
 .ty-back{--c1:#ffb26b;--c2:#e0701f;--c3:#a14610}
-.ty-back .t{animation:glow 1.1s infinite alternate}
 .ty-expand{--c1:#9af0a8;--c2:#2fb85a;--c3:#1b7a3a}
-.ty-expand .t{animation:glow .9s infinite alternate}
 .bossbb img{animation:breathe 2.4s ease-in-out infinite;transform-origin:bottom}
 #boss.free .bossbb img{filter:drop-shadow(0 0 16px #ffcc3d)}
 #boss .floor{background:radial-gradient(#30374d,#151a29)}
 .cell .t{background-size:100% 100%;background-repeat:no-repeat}
 .ty-start .t{background-image:url("assets/tile-start.png")}
-.ty-chain .t,.ty-broken .t{background-image:url("assets/tile-chest.png")}
-.ty-broken .t{filter:grayscale(.8) brightness(.65)}
 @media(max-height:480px) and (orientation:landscape){#bottomDock{left:auto;right:10px;transform:none;width:min(36vw,285px)}}
 .collapse-effects{position:absolute;inset:0}
 .boss-flame{position:absolute;width:clamp(78px,27vw,150px);height:26px;margin-top:-13px;transform-origin:0 50%;filter:drop-shadow(0 0 6px #ff661d);animation:flame-stream .48s ease-out both}
@@ -460,13 +454,9 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .bossbb{visibility:hidden}
 #boss.free .bossbb{animation:none}
 #boss .chainsSvg{visibility:hidden}
-.ty-chain{--c1:#a4aaa6;--c2:#747c7c;--c3:#485152}
-.ty-chain .t,.ty-broken .t{background-image:linear-gradient(145deg,var(--c1),var(--c2))}
-.ty-chain .t::before,.ty-chain .t::after,.ty-broken .t::before,.ty-broken .t::after{content:"";position:absolute;width:21px;height:13px;top:50%;left:50%;border:3px solid #c1c7ca;border-radius:8px;box-shadow:0 0 0 1.5px #23272d,inset 0 0 0 1px #48505a;background:transparent;transform:translate(-80%,-50%) rotate(-34deg)}
-.ty-chain .t::after,.ty-broken .t::after{transform:translate(-20%,-50%) rotate(-34deg)}
-.ty-broken .t::before{transform:translate(-95%,-60%) rotate(-48deg)}
-.ty-broken .t::after{transform:translate(0%,-35%) rotate(12deg)}
-.ty-broken .t{filter:grayscale(.6) brightness(.85)}
+:is(.ty-chain,.ty-broken,.ty-jail) .t{
+  box-shadow:inset 0 0 0 1px var(--iron-dark),inset 0 0 0 2px #d9cce759,inset 0 -7px 10px #1b162866
+}
 
 /* Sky Dungeon: rock artwork below the original tile caps and arena. */
 .cell{--rock-depth:106px}
@@ -508,10 +498,9 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .box .sb{background:repeating-linear-gradient(0deg,#302d35 0 1.5px,transparent 1.5px 15px),linear-gradient(90deg,#625c59,#292e3d)}
 
 /* Big coin tiles */
-.cell.big .t{box-shadow:inset 0 2px 0 #fff8,inset 0 0 0 2px #fff3a6,inset 0 -8px 12px #0005,0 0 12px 2px #ffd34ccc;animation:bigcoin 1.1s ease-in-out infinite alternate}
+.cell.big .t{box-shadow:inset 0 2px 0 #fff8,inset 0 0 0 2px #fff3a6,inset 0 -8px 12px #0005,0 0 12px 2px #ffd34caa}
 .cell.big .tile-art{transform:rotate(-45deg) scale(1.22)}
 .cell.big .tile-value span{font-size:12px;color:#fff3a6;text-shadow:0 1px 0 #000,0 0 5px #ff9d1c}
-@keyframes bigcoin{to{filter:brightness(1.3)}}
 
 /* Round history */
 #histBar{display:flex;align-items:center;gap:3px;width:calc(100% - 10px);min-height:25px;margin:6px auto 0;padding:3px 5px;background:linear-gradient(#25203191,#10121ac9),#332941 url("assets/hud-gunmetal.png") center/cover;border:1px solid #655570;border-radius:8px;cursor:pointer}
@@ -528,8 +517,8 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2c
 .hchip.lose{background:#8a2c38}.hchip.part{background:#9a7420}.hchip.win{background:#1f8a4a}
 .hchip.big{background:linear-gradient(#ffd45a,#d9901a);color:#3b2500;text-shadow:none;box-shadow:0 0 8px #ffc83d99,inset 0 0 0 1px #fff6}
 .hchip.new{animation:pulse .5s}
-#histOv .card{background:#162019;border:2px solid #3a5040;border-radius:16px;padding:14px 16px;width:min(92vw,430px);max-height:85vh;overflow:auto}
-#histOv h3{margin:0 0 8px;color:var(--gold)}
+#histOv .card{padding:14px 16px;width:min(100%,430px)}
+#histOv h3{margin:0 0 8px}
 #histOv table{width:100%;border-collapse:collapse;font-size:12px}
 #histOv th{color:var(--muted);font-weight:800;font-size:10px;letter-spacing:.04em;padding:2px 4px}
 #histOv td{padding:5px 4px;border-top:1px solid #ffffff14;white-space:nowrap}
@@ -579,8 +568,96 @@ div.dun-knight{aspect-ratio:1;transition:left var(--dun-step-time) linear,top va
 #board.dragging{cursor:grabbing}
 .carried-knight{position:absolute;pointer-events:none;overflow:visible}
 </style>
+<style>
+/* Shared game interface. Scene artwork and gameplay cues keep their own colors. */
+button,input{font-family:inherit}
+button:focus-visible,#histBar:focus-visible,#dbgPos:focus-visible{
+  outline:2px solid var(--gold-ink);outline-offset:3px
+}
+#rollBtn:focus-visible{outline:none}
+.roll-focus{
+  position:absolute;z-index:1;top:12%;right:4%;display:none;place-items:center;
+  width:26px;height:24px;border:1px solid var(--brass);border-radius:7px;
+  background:var(--metal-inset);box-shadow:0 2px var(--metal-shadow);
+  font-size:15px;line-height:1;pointer-events:none
+}
+.roll-focus::before{
+  content:"";position:absolute;top:50%;left:-4px;width:6px;height:6px;
+  border-left:1px solid var(--brass);border-bottom:1px solid var(--brass);
+  background:var(--metal-inset);transform:translateY(-50%) rotate(45deg)
+}
+#rollBtn:focus-visible .roll-focus{display:grid}
+:is(.btn,#cashBtn,#startGameBtn){
+  border:1px solid var(--gold-ink);border-radius:var(--radius);
+  background:var(--gold-face);color:#33200e;
+  box-shadow:inset 0 1px #fff4cb,0 3px #805122;
+  font-weight:900;letter-spacing:.07em;text-shadow:none
+}
+:is(.btn,#cashBtn):disabled{opacity:.55;cursor:default}
+:is(#resetBtn,#soundBtn,#dbgBtn,.stepper button,#dbgOv button.d,.mini){
+  background:var(--metal);color:var(--ink);border:1px solid var(--metal-edge);
+  border-radius:var(--radius);box-shadow:inset 0 1px #c9b4dd36,0 2px var(--metal-shadow)
+}
+#soundBtn[aria-pressed="true"]{background:var(--metal-inset);color:var(--muted)}
+#dbgOv button.d.on{background:var(--gold-face);color:#33200e;border-color:var(--gold-ink)}
+:is(.hudStat,.economyCard,#histBar,#log,.dun-win){
+  color:var(--ink);background:var(--metal);border:1px solid var(--metal-edge);
+  border-radius:var(--radius);box-shadow:inset 0 1px #c9b4dd36,0 2px var(--metal-shadow)
+}
+:is(.hudStat small,.economyCard small,#histBar .hl,#histBar .he,.dun-win small){color:var(--muted)}
+:is(#bal,#betV,.dun-win b){color:var(--gold-ink)}
+:is(.hudStat b,.economyCard b,.dun-win b,.amt,#cashV,#loadingPercent){font-variant-numeric:tabular-nums}
+.dun-win b{font-family:inherit}
+:is(#xpTrack,#chainTrack,.loading-track,.jail-rules span,#dbgOv input){
+  background:var(--metal-inset);border-color:var(--metal-edge)
+}
+#levelTag{background:var(--metal-inset);color:var(--gold-ink)}
+#loadingFill,#xpFill{background:var(--gold-face)}
+#loadingStatus.load-error{background:var(--metal-inset);color:var(--ink)}
+#bossJackpot{background:var(--metal);border:1px solid var(--brass);border-radius:var(--radius);box-shadow:inset 0 1px #f5dba24d,0 3px var(--metal-shadow)}
+#bossJackpot small{color:var(--muted)}
+#bossJackpot b{color:var(--brass-light);font-variant-numeric:tabular-nums}
+#bossBubble,#bossBubble::after{background:var(--gold-ink);border-color:#634225}
+#banner div{background:linear-gradient(90deg,transparent,#1b1628f2 15% 85%,transparent);color:var(--gold-ink)}
+.ov{padding:10px;background:#0c0915d9}
+.ov .card{
+  background:var(--panel);border:1px solid var(--metal-edge);border-radius:var(--panel-radius);
+  box-shadow:var(--panel-shadow);min-width:0;max-width:100%;
+  max-height:100%;overflow:auto;overscroll-behavior:contain
+}
+.ov .card :is(h2,h3){
+  color:var(--gold-ink);
+  font-family:inherit;font-size:clamp(20px,5.5vw,29px);font-weight:900;
+  line-height:1.15;letter-spacing:.06em;text-shadow:0 2px var(--metal-shadow)
+}
+#resultOv .card,#dunWinOv .card{min-width:min(100%,270px)}
+#wheelOv .wheel-card{width:min(100%,400px);padding:14px;text-align:center}
+#wheelLvls{justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+#wheelLvls span{background:var(--metal-inset);color:var(--muted);border:1px solid var(--metal-edge)}
+#wheelLvls span.on{color:#15101b}
+#wheelBox{width:min(100%,310px,max(135px,calc(100dvh - 190px)));margin:0 auto}
+#wheelMsg{height:auto;min-height:28px;margin-top:8px;font-size:18px}
+#pointer{border-top-color:var(--gold-ink)}
+@media(prefers-reduced-motion:reduce){
+  .ov{transition:none}
+  #resultOv .card,#dunWinOv .card{animation:none}
+  .cell.dest-glow::after{animation:none}
+  .float{animation:floatFade .85s both}
+}
+@keyframes floatFade{0%,100%{opacity:0}20%,80%{opacity:1}}
+</style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <filter id="dicePalette" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values=".24 .54 .25 0 .06  .20 .55 .20 0 .04  .28 .57 .24 0 .09  0 0 0 1 0"/>
+    </filter>
+    <filter id="chestPalette" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values=".51 .42 .08 0 .025  .23 .77 .03 0 0  .64 -.52 .8 0 .025  0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
 <section id="loadingScreen" aria-labelledby="loadingTitle">
   <div class="loading-splash">
     <h1 id="loadingTitle">Dice Dungeon</h1>
@@ -604,7 +681,7 @@ div.dun-knight{aspect-ratio:1;transition:left var(--dun-step-time) linear,top va
       <div class="big hudStat" id="coins"><small>COIN</small><b>0</b></div>
       <div class="big hudStat" id="pot"><small>PAYOUT</small><b>0</b></div>
     </div>
-    <div id="histBar" role="button" aria-label="Recent round history"></div>
+  <div id="histBar" role="button" tabindex="0" aria-label="Recent round history"></div>
 
   </div>
   <div id="boardWrap">
@@ -647,7 +724,7 @@ div.dun-knight{aspect-ratio:1;transition:left var(--dun-step-time) linear,top va
     <div id="log">Choose a bet, then roll to start.</div>
     <div id="controls">
       <div id="mainActions">
-        <button id="rollBtn"><span id="dice" aria-hidden="true"><span class="die" id="d0"></span><span class="die" id="d1"></span></span><span id="rollLbl">ROLL</span></button>
+        <button id="rollBtn"><span id="dice" aria-hidden="true"><span class="die" id="d0"></span><span class="die" id="d1"></span></span><span id="rollLbl">ROLL</span><span class="roll-focus" aria-hidden="true">👈</span></button>
         <button id="resetBtn" title="Reset game" aria-label="Reset game">⟲</button>
         <button id="cashBtn" disabled hidden>CASH OUT<b id="cashV">0</b></button>
       </div>
@@ -662,11 +739,13 @@ div.dun-knight{aspect-ratio:1;transition:left var(--dun-step-time) linear,top va
 <div id="banner"><div><span id="bnT"></span><small id="bnS"></small></div></div>
 
 <div class="ov" id="wheelOv">
-  <h2>👑 BOSS FREED!</h2>
+  <div class="card wheel-card" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+  <h2 id="wheelTitle">👑 BOSS FREED!</h2>
   <div id="wheelLvls"></div>
   <div id="wheelBox"><div id="pointer"></div><svg viewBox="-110 -110 220 220"><g id="wheelRot"></g></svg><div id="hub">💎</div></div>
   <div id="wheelMsg"></div>
   <button class="btn" id="spinBtn">SPIN</button>
+  </div>
 </div>
 
 
@@ -722,7 +801,7 @@ div.dun-knight{aspect-ratio:1;transition:left var(--dun-step-time) linear,top va
 </div></div>
 
 <!-- Dungeon win popup (spine build): shown on EXIT when the dungeon paid something -->
-<div class="ov" id="dunWinOv"><div class="card"><h2 style="color:#ffcc3d">DUNGEON COMPLETE</h2><div class="amt" id="dwA"></div><p id="dwP"></p><button class="btn" id="dwBtn">COLLECT</button></div></div>
+<div class="ov" id="dunWinOv"><div class="card"><h2>DUNGEON COMPLETE</h2><div class="amt" id="dwA"></div><p id="dwP"></p><button class="btn" id="dwBtn">COLLECT</button></div></div>
 <div class="ov" id="resultOv"><div class="card"><h2 id="rsT"></h2><div class="amt" id="rsA"></div><div id="rsP"></div><button class="btn" id="rsBtn">PLAY AGAIN</button></div></div>
 
 <div class="ov" id="histOv"><div class="card">
@@ -1363,11 +1442,24 @@ const TILE_ART = {
     <path d="M5 16c3 2 6 2.5 9 2.5s6-.5 9-2.5M6 19c3 1.5 5.5 2 8 2s5-.5 8-2" stroke="#c48a4a" stroke-width="1.1" fill="none"/>
     <path d="M14 4v8M10.5 8.5 14 12l3.5-3.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
+  chain: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M12 9l3-3a4.9 4.9 0 0 1 7 7l-3 3m-3 3-3 3a4.9 4.9 0 0 1-7-7l3-3m1 6 8-8"
+          fill="none" stroke="var(--iron-dark)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M12 9l3-3a4.9 4.9 0 0 1 7 7l-3 3m-3 3-3 3a4.9 4.9 0 0 1-7-7l3-3m1 6 8-8"
+          fill="none" stroke="var(--iron-light)" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>`,
+  broken: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M15 7l2-2a4.2 4.2 0 0 1 6 6l-2 2m-8 8-2 2a4.2 4.2 0 0 1-6-6l2-2"
+          fill="none" stroke="var(--iron-dark)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M15 7l2-2a4.2 4.2 0 0 1 6 6l-2 2m-8 8-2 2a4.2 4.2 0 0 1-6-6l2-2"
+          fill="none" stroke="var(--iron)" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M12 9l1 3m3 4 3 1m-5 0 1 3" fill="none" stroke="var(--brass-light)" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>`,
   jail: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
-    <rect x="4" y="5" width="20" height="19" rx="2" fill="#2b2f3a" stroke="#11131a" stroke-width="1.5"/>
-    <path d="M4 9h20M4 20h20" stroke="#9aa3b5" stroke-width="2"/>
-    <path d="M8.5 5v19M14 5v19M19.5 5v19" stroke="#d7dce6" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="11" y="12" width="6" height="5" rx="1" fill="#ffcc3d" stroke="#7a5a10" stroke-width="1"/>
+    <path d="M5 24V12a9 9 0 0 1 18 0v12Z" fill="var(--iron-dark)" stroke="var(--iron-light)" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M10 7v16m4-19v19m4-16v16M5 12h18" fill="none" stroke="var(--iron)" stroke-width="1.7"/>
+    <rect x="11" y="14" width="6" height="6" rx="1" fill="var(--brass-light)" stroke="var(--brass-dark)" stroke-width="1.2"/>
+    <circle cx="14" cy="17" r=".8" fill="var(--iron-dark)"/>
   </svg>`,
   dungeon: `<svg class="tile-art" viewBox="0 0 28 28" aria-hidden="true">
     <path d="M4 25V12l3-3v-4h3v3h2V5h4v3h2V5h3v4l3 3v13Z" fill="#6c6f7c" stroke="#262833" stroke-width="1.4" stroke-linejoin="round"/>
@@ -1554,11 +1646,11 @@ const COIN_EMITTERS = (() => {
   const fxe = { duration: .55, life: .15, lifeVar: .3, angle: 360, angleVar: 360, startSize: 3.37, startSizeVar: 50, endSize: 30.32, endSizeVar: 0,
     startSpin: -47.37, startSpinVar: 0, endSpin: -47.37, endSpinVar: -142.11, posVar: [7, 7], gravity: [.25, .86], speed: 0, speedVar: 190.79,
     tangentialAccel: -92.11, tangentialAccelVar: 65.79, radialAccel: -671.05, radialAccelVar: 65.79,
-    startColor: [202, 200, 86, 163], startColorVar: [0, 0, 0, 0], endColor: [173, 161, 19, 214], endColorVar: [0, 0, 0, 0], additive: true, sprite: 'atom' };
+    startColor: [245, 219, 162, 163], startColorVar: [0, 0, 0, 0], endColor: [205, 171, 112, 190], endColorVar: [0, 0, 0, 0], additive: true, sprite: 'atom' };
   return [
     [{ ...coin, rate: 50, total: 20 }, { ...fxe, rate: 300, total: 100 }],
     [{ ...coin, rate: 150, total: 150 }, { ...fxe, rate: 500, total: 200 }],
-    [{ ...coin, rate: 700, total: 400 }, { ...fxe, rate: 900, total: 300, speedVar: 300, startColor: [202, 200, 86, 255] }],
+    [{ ...coin, rate: 700, total: 400 }, { ...fxe, rate: 900, total: 300, speedVar: 300, startColor: [245, 219, 162, 220] }],
   ];
 })();
 const COIN_IMG = (() => {
@@ -1674,17 +1766,22 @@ function setParallax() {}
 // one canvas, additive slots on another with mix-blend-mode plus-lighter (they add onto the sky).
 const BG = { image: { w: 1472, h: 2796 }, anim: 'animation', scale: .75, up: .15 };
 loadSpineSkeleton('anim_bg').then(data => {
-  const host = $('bgPar'), mk = blend => { const c = document.createElement('canvas'); if (blend) c.style.mixBlendMode = blend; host.appendChild(c); return c; };
+  const host = $('bgPar'), app = $('app');
+  const mk = blend => { const c = document.createElement('canvas'); if (blend) c.style.mixBlendMode = blend; host.appendChild(c); return c; };
   const cvN = mk(''), cvA = mk(CSS.supports('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen');
   const sk = new spine.Skeleton(data), state = new spine.AnimationState(new spine.AnimationStateData(data));
   state.setAnimation(0, BG.anim, true);
   const rr = c => { const r = new spine.canvas.SkeletonRenderer(c.getContext('2d')); r.triangleRendering = true; return r; };
   const rN = rr(cvN), rA = rr(cvA), tex = data.canvasTexture, isAdd = sl => sl.data.blendMode === spine.BlendMode.Additive;
-  let last = performance.now();
+  let last = 0;
   (function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min((now - last) / 1000, .1); last = now;
-    const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (app.inert) { last = 0; return; }
+    // Clouds and embers can run at 30 Hz while the foreground uses the display refresh rate.
+    if (last && now - last < 1000 / 30 - 1) return;
+    const dt = last ? Math.min((now - last) / 1000, .1) : 0;
+    last = now;
+    const W = host.clientWidth, H = host.clientHeight, dpr = 1;
     if (!W || !H) return;
     const s = Math.max(W / BG.image.w, H / BG.image.h) * BG.scale;
     state.update(dt); state.apply(sk);
@@ -1699,7 +1796,7 @@ loadSpineSkeleton('anim_bg').then(data => {
       sk.drawOrder = order.filter(sl => isAdd(sl) === pick); r.draw(sk);
     }
     sk.drawOrder = order;
-  })(last);
+  })(performance.now());
 }).catch(error => console.error('anim_bg', error));
 // Small camera shake (boss fire breath, chain breaks): the game's own .shake on the board
 function shakeBoard() { const b = $('board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
@@ -1785,6 +1882,7 @@ function bump(id) { const e = $(id); e.classList.remove('pulse'); void e.offsetW
 function updateHUD() {
   const bet = CFG.bets[betIdx];
   $('bal').textContent = fmt(balance); $('betV').textContent = bet;
+  $('bossJackpot').lastChild.textContent = fmt(jackpotMax(playing ? G.bet : bet));
   $('levelTag').textContent = 'LV. ' + (playing ? (PER_ROLL ? hudLap : G.laps) + 1 : 1);
   $('xpFill').style.width = (playing ? curIdx / curBoard.length * 100 : 0) + '%';
   $('mult').lastChild.textContent = 'x' + (playing ? (PER_ROLL ? hudMult : G.mult()) : 1);
@@ -2309,7 +2407,7 @@ async function playEvents(events) {
           const endCell = cellEls[tileXY(e.path.at(-1)).join(',')];
           if (endCell) playCoinProjectile(endCell.querySelector('.t') || endCell, $('bal'), e.gold * dispMult());
           const amount = fx(e.gold);
-          floatTxt('+' + amount, '#ffd84a', e.who);
+          floatTxt('+' + amount, 'var(--brass-light)', e.who);
           bump('coins'); bump('pot'); updateHUD(); log(`Collected ${amount}`);
         }
         break;
@@ -2317,7 +2415,7 @@ async function playEvents(events) {
         floatTxt('0x', '#c9d1d6', e.who); log('⬜ 0× tile. No payout this turn.'); await sleep(350); break;
       case 'jail':
         playSound('chain');
-        floatTxt('🔒 JAILED!', '#d7dce6', e.who); banner('🔒 JAILED!', 'Roll next turn to try to escape.');
+        floatTxt('🔒 JAILED!', 'var(--iron-light)', e.who); banner('🔒 JAILED!', 'Roll next turn to try to escape.');
         log('🔒 In jail. Roll next turn to try to escape.'); bossSay(0.7); await sleep(900); break;
       case 'dungeon':
         playSound('portal');
@@ -2451,7 +2549,7 @@ async function playEvents(events) {
         playSound('chain');
         BossAnimation.breakChain(e.id); hudChains = e.n; shakeBoard();
         if (e.n >= 2) focusChest(e.n === 4);
-        floatTxt(`⛓️‍💥 ${e.n}/4`, '#ffb43d'); updateHUD(); log(`Chains released: ${e.n}/4`);
+        floatTxt(`⛓️‍💥 ${e.n}/4`, 'var(--brass-light)'); updateHUD(); log(`Chains released: ${e.n}/4`);
         if (e.n < 4) { banner(`⛓️ CHAINS ${e.n}/4`, `Release ${quantity(4 - e.n, "more chain")} to free the boss.`); bossSay(0.9); }
         renderBoard(e.board, e.ringIdx ?? G.ringIdx, false);
         await sleep(e.n < 4 ? 1300 : 600); break;
@@ -2855,7 +2953,7 @@ function endRound(win, cause) {
   const jp = G.jackpot, coinPay = G.cashout(), total = coinPay + (cause === 'victory' ? jp : 0);
   balance += total;
   pushHistory({ label: `${quantity(G.rolls, "roll")} · ${quantity(G.laps, "lap")}`, bet: G.bet, payout: total, note: cause === 'victory' ? '👑' : '💰' });
-  $('rsT').textContent = cause === 'victory' ? '👑 BOSS FREED!' : '🏆 CASH OUT!'; $('rsT').style.color = '#ffcc3d';
+  $('rsT').textContent = cause === 'victory' ? '👑 BOSS FREED!' : '🏆 CASH OUT!';
   countUp($('rsA'), '+', total);
   $('rsP').innerHTML = `<p>${quantity(G.coins * G.bet, 'coin')} × x${G.mult()} = ${fmt(coinPay)}</p>` + (cause === 'victory' ? `<p style="color:#ffcf6a">Boss jackpot: +${fmt(jp)}</p>` : '');
   $('rsP').innerHTML += `<p>Laps completed: ${G.laps} · Chains released: ${G.chains}/4 · Rolls: ${G.rolls}</p>`;
@@ -2928,6 +3026,12 @@ $('resetBtn').onclick = () => {
   $('wheelOv').classList.remove('show'); previewBoard(); log('Game reset.');
 };
 $('histBar').onclick = () => $('histOv').classList.add('show');
+$('histBar').onkeydown = event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    $('histBar').click();
+  }
+};
 $('histClose').onclick = () => $('histOv').classList.remove('show');
 $('histOv').onclick = e => { if (e.target === $('histOv')) $('histOv').classList.remove('show'); };
 renderHistory();
@@ -2977,7 +3081,6 @@ function jackpotMax(bet) {
 function followJackpot() {
   const el = $('bossJackpot'), r = document.querySelector('.bossbb').getBoundingClientRect(), b = $('board').getBoundingClientRect();
   if (r.width) {
-    el.lastChild.textContent = fmt(jackpotMax(playing ? G.bet : CFG.bets[betIdx]));
     el.style.left = (r.left + r.width / 2 - b.left) + 'px';
     // bàn số 8: Boss đứng trên eo đường đi -> đặt nhãn trên đầu để không che ô eo
     el.style.top = (EIGHT ? r.top - b.top + r.height * .12 - el.offsetHeight : r.bottom - b.top + 4) + 'px';
@@ -3049,7 +3152,7 @@ function setupLoadingScreen() {
     'knight.png', 'tree-boss.png', 'boss-gold-mound-art.png', 'hud-gunmetal.png', 'spine/anim_knight/anim_knight.png',
     'spine/anim_boss/anim_boss.png', 'spine/anim_boss/anim_boss-art-hd.png', 'spine/anim_bird/anim_bird.png', 'spine/anim_wintier/anim_wintier.png', 'spine/anim_chest/anim_chest-art.png', 'spine/anim_dice/anim_dice-stone.png', 'spine/anim_bg/anim_bg.png', 'fx/coin_projectile/atom.png'
   ];
-  const scriptPath = 'boss-animation.js?v=hd-art';
+  const scriptPath = 'boss-animation.js?v=render-budget';
   const resources = [...images, scriptPath];
   const loaded = new Map();
   const meter = $('loadingMeter'), status = $('loadingStatus');

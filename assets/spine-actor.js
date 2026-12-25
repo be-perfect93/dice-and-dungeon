@@ -118,29 +118,40 @@ function tintedCrop(img, r, g, b, uvs) {
 }
 const baseDrawTriangles = spine.canvas.SkeletonRenderer.prototype.drawTriangles;
 spine.canvas.SkeletonRenderer.prototype.drawTriangles = function (skeleton) {
-  const slots = skeleton.drawOrder;
+  const order = skeleton.drawOrder;
+  // Invisible slots still carry meshes during FX timelines. Skip their vertex and triangle work.
+  const slots = order.filter(slot => {
+    const attachment = slot.getAttachment();
+    return slot.bone.active && slot.color.a > 0 && attachment && (!attachment.color || attachment.color.a > 0);
+  });
   const special = slot => {
     const a = slot.getAttachment();
     if (!(a instanceof spine.RegionAttachment || a instanceof spine.MeshAttachment)) return false;
     const c = a.color;
     return slot.data.blendMode === spine.BlendMode.Additive || c.r < 1 || c.g < 1 || c.b < 1;
   };
-  if (!slots.some(special)) return baseDrawTriangles.call(this, skeleton);
-  const order = skeleton.drawOrder;
-  // draw runs of ordinary slots with spine-canvas, special slots here, keeping the draw order
-  for (let i = 0; i < order.length;) {
-    if (!special(order[i])) {
-      let j = i;
-      while (j < order.length && !special(order[j])) j++;
-      skeleton.drawOrder = order.slice(i, j);
-      baseDrawTriangles.call(this, skeleton);
-      skeleton.drawOrder = order;
-      i = j;
-      continue;
+  try {
+    if (!slots.some(special)) {
+      skeleton.drawOrder = slots;
+      return baseDrawTriangles.call(this, skeleton);
     }
-    if (order[i].getAttachment() instanceof spine.MeshAttachment) this.drawSpecialMesh(order[i]);
-    else this.drawSpecialRegion(order[i]);
-    i++;
+    // Draw runs of ordinary slots with spine-canvas, keeping their order relative to special slots.
+    for (let i = 0; i < slots.length;) {
+      const slot = slots[i];
+      if (!special(slot)) {
+        let j = i + 1;
+        while (j < slots.length && !special(slots[j])) j++;
+        skeleton.drawOrder = slots.slice(i, j);
+        baseDrawTriangles.call(this, skeleton);
+        i = j;
+        continue;
+      }
+      if (slot.getAttachment() instanceof spine.MeshAttachment) this.drawSpecialMesh(slot);
+      else this.drawSpecialRegion(slot);
+      i++;
+    }
+  } finally {
+    skeleton.drawOrder = order;
   }
 };
 spine.canvas.SkeletonRenderer.prototype.drawSpecialRegion = function (slot) {
